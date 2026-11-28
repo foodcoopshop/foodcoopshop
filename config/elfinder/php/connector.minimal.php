@@ -4,7 +4,28 @@ declare(strict_types=1);
 @session_start();
 ini_set('upload_max_filesize', '100M');
 ini_set('post_max_size', '100M');
-if (empty($_SESSION['Auth'])) {
+// upload path needs to be set by the app (actions are protected by policies)
+if (empty($_SESSION['Auth']) || empty($_SESSION['ELFINDER']['uploadPath']) || empty($_SESSION['ELFINDER']['uploadUrl'])) {
+    exit(0);
+}
+
+function isSameOrigin(): bool
+{
+    $source = $_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? '';
+    $sourceHost = parse_url($source, PHP_URL_HOST);
+    $sourcePort = parse_url($source, PHP_URL_PORT);
+    if ($sourceHost === null || $sourceHost === false) {
+        return false;
+    }
+    if ($sourcePort !== null && $sourcePort !== false) {
+        $sourceHost .= ':' . $sourcePort;
+    }
+    return $sourceHost === ($_SERVER['HTTP_HOST'] ?? '');
+}
+
+// csrf protection for commands that change data
+$cmd = $_REQUEST['cmd'] ?? '';
+if (in_array($cmd, ['upload', 'rm'], true) && ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isSameOrigin())) {
     exit(0);
 }
 
@@ -26,7 +47,6 @@ require './autoload.php';
 // ===============================================
 
 // // Enable FTP connector netmount
-elFinder::$netDrivers['ftp'] = 'FTP';
 // ===============================================
 
 // // Required for Dropbox network mount
@@ -127,7 +147,10 @@ function access($attr, $path, $data, $volume, $isDir, $relpath) {
 // Documentation for connector options:
 // https://github.com/Studio-42/elFinder/wiki/Connector-configuration-options
 $allowed = array(
-    'image',
+    'image/jpeg',
+    'image/png',
+    'image/gif',
+    'image/webp',
     'text/plain',
     'application/pdf',
     'application/msword',
@@ -137,14 +160,8 @@ $allowed = array(
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'application/vnd.openxmlformats-officedocument.presentationml.presentation'
 );
-$uploadPath = $_SERVER['DOCUMENT_ROOT'] . '/files/kcfinder';
-if (isset($_SESSION['ELFINDER']['uploadPath'])) {
-    $uploadPath = $_SESSION['ELFINDER']['uploadPath'];
-}
-$uploadUrl = '/files/kcfinder/';
-if (isset($_SESSION['ELFINDER']['uploadUrl'])) {
-    $uploadUrl = $_SESSION['ELFINDER']['uploadUrl'];
-}
+$uploadPath = $_SESSION['ELFINDER']['uploadPath'];
+$uploadUrl = $_SESSION['ELFINDER']['uploadUrl'];
 mkdir($uploadPath, 0777, true);
 
 $opts = array(
@@ -172,7 +189,9 @@ $opts = array(
             'uploadDeny'    => array('all'),                // All Mimetypes not allowed to upload
             'uploadAllow'   => $allowed,// Mimetype `image` and `text/plain` allowed to upload
             'uploadOrder'   => array('deny', 'allow'),      // allowed Mimetype `image` and `text/plain` only
-            'accessControl' => 'access'                     // disable and hide dot starting files (OPTIONAL)
+            'accessControl' => 'access',                    // disable and hide dot starting files (OPTIONAL)
+            'acceptedName'  => '/^[^\.][^\/\\\\]*\.(jpe?g|png|gif|webp|txt|pdf|docx?|xlsx?|pptx?)$/i',
+            'disabled'      => array('archive', 'extract', 'mkdir', 'mkfile', 'put', 'edit', 'rename', 'paste', 'duplicate', 'resize', 'chmod', 'netmount', 'zipdl', 'callback'),
         ),
     )
 );
