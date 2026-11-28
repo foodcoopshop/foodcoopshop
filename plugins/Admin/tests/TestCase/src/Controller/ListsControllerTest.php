@@ -64,6 +64,10 @@ class ListsControllerTest extends AppCakeTestCase
         $this->assertResponseOk();
         $this->assertContentType('pdf');
 
+        $this->loginAsVegetableManufacturer();
+        $this->get($downloadUrl);
+        $this->assertAccessDeniedFlashMessage();
+
         // change admin to customer to test access from different customer
         $customersTable = $this->getTableLocator()->get('Customers');
         $customer = $customersTable->get(Configure::read('test.adminId'));

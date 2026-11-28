@@ -34,8 +34,9 @@ class ListsPolicy implements RequestPolicyInterface
 
         return match($request->getParam('action')) {
             'invoices' => !(bool) Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS') && $identity->isManufacturer(),
-            'getInvoice' => (bool) Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS') ||
-                ($identity->isSuperadmin() || $identity->isAdmin() || $identity->isManufacturer()),
+            'getInvoice' => (bool) Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS')
+                ? !$identity->isManufacturer()
+                : ($identity->isSuperadmin() || $identity->isAdmin() || $identity->isManufacturer()),
              default => $identity->isSuperadmin() || $identity->isAdmin() || $identity->isManufacturer(),
         };
 
