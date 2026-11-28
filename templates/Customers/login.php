@@ -40,7 +40,7 @@ if (Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS')) {
 if ($this->getRequest()->is('get')) {
     if ($identity !== null) {
         $this->element('addScript', ['script' =>
-            Configure::read('app.jsNamespace').".ModalLogout.init('" . ($this->getRequest()->getQuery('redirect') ?? $this->Slug->getLogin()) . "');"
+            Configure::read('app.jsNamespace').".ModalLogout.init(" . $this->MyHtml->jsonEncodeForScript((string) ($this->getRequest()->getQuery('redirect') ?? $this->Slug->getLogin())) . ");"
         ]);
         echo '<p>';
             echo __('You_are_already_signed_in.') . ' ';

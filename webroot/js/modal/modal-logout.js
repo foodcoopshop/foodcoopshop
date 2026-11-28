@@ -46,7 +46,7 @@ foodcoopshop.ModalLogout = {
     getSuccessHandler : function(redirect) {
         var redirectUrl = '/' + __('route_sign_out');
         if (redirect !== undefined) {
-            redirectUrl += '?redirect=' + redirect;
+            redirectUrl += '?redirect=' + encodeURIComponent(redirect);
         }
         document.location.href = redirectUrl;
     },

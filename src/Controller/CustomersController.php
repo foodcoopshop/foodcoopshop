@@ -529,8 +529,9 @@ class CustomersController extends FrontendController
 
         $this->Authentication->logout();
         $redirectUrl = '/';
-        if ($this->request->getQuery('redirect')) {
-            $redirectUrl = $this->request->getQuery('redirect');
+        $redirect = $this->request->getQuery('redirect');
+        if (StringComponent::isLocalRedirectPath($redirect)) {
+            $redirectUrl = $redirect;
         }
         return $this->redirect($redirectUrl);
 

@@ -363,6 +363,28 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $this->assertEquals(Customer::SELLING_PRICE, $customer->shopping_price);
     }
 
+    public function testLoginPageEscapesRedirectWhenSignedIn(): void
+    {
+        $this->loginAsCustomer();
+        $this->get($this->Slug->getLogin("/');alert(1);//"));
+        $this->assertResponseOk();
+        $this->assertResponseNotContains("init('/');alert(1);//')");
+        $this->assertResponseContains('ModalLogout.init("\\/\\u0027);alert(1);\\/\\/");');
+    }
+
+    public function testLogoutRedirectsOnlyToLocalPaths(): void
+    {
+        $this->loginAsCustomer();
+        $this->get($this->Slug->getLogout('/neue-produkte'));
+        $this->assertRedirect('/neue-produkte');
+
+        foreach (['https://example.com', '//example.com', '/\\example.com'] as $redirect) {
+            $this->loginAsCustomer();
+            $this->get($this->Slug->getLogout($redirect));
+            $this->assertRedirect('/');
+        }
+    }
+
     public function testLoginPageWithOutputStringReplacements(): void
     {
         Configure::write('app.outputStringReplacements',

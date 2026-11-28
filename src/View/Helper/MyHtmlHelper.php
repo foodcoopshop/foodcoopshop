@@ -139,6 +139,11 @@ class MyHtmlHelper extends HtmlHelper
         return $result;
     }
 
+    public function jsonEncodeForScript(mixed $value): string
+    {
+        return (string) json_encode($value, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP);
+    }
+
     public function removeTimestampFromFile(string $file): string
     {
         $file = explode('?', $file);
