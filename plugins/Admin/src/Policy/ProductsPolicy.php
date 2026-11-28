@@ -37,6 +37,10 @@ class ProductsPolicy implements RequestPolicyInterface
             return false;
         }
 
+        if (!$this->productAttributeBelongsToProduct($request)) {
+            return false;
+        }
+
         switch ($request->getParam('action')) {
             case 'myImport':
                 return $identity->isManufacturer();
@@ -94,6 +98,30 @@ class ProductsPolicy implements RequestPolicyInterface
                 return true;
         }
 
+    }
+
+    protected function productAttributeBelongsToProduct(ServerRequest $request): bool
+    {
+        switch ($request->getParam('action')) {
+            case 'editProductAttribute':
+                $productId = $request->getData('productId');
+                $productAttributeId = $request->getData('productAttributeId');
+                break;
+            case 'editDefaultAttribute':
+                $productId = $request->getParam('pass')[0] ?? null;
+                $productAttributeId = $request->getParam('pass')[1] ?? null;
+                break;
+            default:
+                return true;
+        }
+        if (!is_numeric($productId) || !is_numeric($productAttributeId)) {
+            return false;
+        }
+        $productAttributesTable = TableRegistry::getTableLocator()->get('ProductAttributes');
+        return $productAttributesTable->exists([
+            'ProductAttributes.id_product' => (int) $productId,
+            'ProductAttributes.id_product_attribute' => (int) $productAttributeId,
+        ]);
     }
 
     protected function productExists(ServerRequest $request): bool

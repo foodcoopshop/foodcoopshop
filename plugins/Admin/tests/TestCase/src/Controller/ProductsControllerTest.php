@@ -860,6 +860,20 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertEquals(APP_ON, $productsTable->get(ProductsFixture::ID_ARTICHOKE)->active);
     }
 
+    public function testDeleteProductAttributeOfOtherManufacturerWithOwnProductId(): void
+    {
+        $this->loginAsMeatManufacturer();
+        $this->ajaxPost('/admin/products/editProductAttribute', [
+            'productId' => ProductsFixture::ID_FRANKFURTERS,
+            'productAttributeId' => 10, // milk 0.5l of milk manufacturer
+            'deleteProductAttribute' => 1,
+        ]);
+        $this->assertAccessDeniedFlashMessage();
+
+        $productAttributesTable = TableRegistry::getTableLocator()->get('ProductAttributes');
+        $this->assertTrue($productAttributesTable->exists(['id_product_attribute' => 10]));
+    }
+
     public function testDuplicateDefault(): void
     {
         $this->loginAsSuperadmin();
