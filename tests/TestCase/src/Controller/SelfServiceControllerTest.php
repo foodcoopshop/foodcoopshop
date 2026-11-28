@@ -433,7 +433,7 @@ class SelfServiceControllerTest extends AppCakeTestCase
         $this->changeConfiguration('FCS_SEND_INVOICES_TO_CUSTOMERS', 1);
         $this->changeCustomer(Configure::read('test.selfServiceCustomerId'), 'invoices_per_email_enabled', 0);
         $this->loginAsSuperadmin();
-        $this->get('/admin/customers/changeStatus/' . Configure::read('test.selfServiceCustomerId'). '/1/0');
+        $this->post('/admin/customers/changeStatus/' . Configure::read('test.selfServiceCustomerId'). '/1/0', []);
         $this->loginAsSelfServiceCustomer();
         $this->addProductToSelfServiceCart(ProductsFixture::ID_ARTICHOKE, 1, 0);
         $this->addProductToSelfServiceCart(351, 1, '0,5');
@@ -453,7 +453,7 @@ class SelfServiceControllerTest extends AppCakeTestCase
         $this->changeConfiguration('FCS_SEND_INVOICES_TO_CUSTOMERS', 1);
         $this->changeCustomer(Configure::read('test.selfServiceCustomerId'), 'invoices_per_email_enabled', 0);
         $this->loginAsSuperadmin();
-        $this->get('/admin/customers/changeStatus/' . Configure::read('test.selfServiceCustomerId'). '/1/0');
+        $this->post('/admin/customers/changeStatus/' . Configure::read('test.selfServiceCustomerId'). '/1/0', []);
         $this->loginAsSelfServiceCustomer();
         $this->addProductToSelfServiceCart(ProductsFixture::ID_ARTICHOKE, 1, 0);
         $this->addProductToSelfServiceCart(351, 1, '0,5');

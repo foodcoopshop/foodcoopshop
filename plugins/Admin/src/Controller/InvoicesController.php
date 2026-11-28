@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Admin\Controller;
 
+use Cake\Event\EventInterface;
 use App\Model\Entity\Payment;
 use App\Services\HelloCash\HelloCashService;
 use App\Services\Invoice\GenerateInvoiceToCustomerService;
@@ -32,6 +33,15 @@ use App\Model\Table\InvoicesTable;
  */
 class InvoicesController extends AdminAppController
 {
+
+    public function beforeFilter(EventInterface $event): void
+    {
+        // post request without form fields from foodcoopshop.Helper.postForm, csrf token is still checked
+        if ($this->getRequest()->getParam('action') == 'generate') {
+            $this->formProtectionEnabled = false;
+        }
+        parent::beforeFilter($event);
+    }
 
     public function initialize(): void
     {
@@ -91,6 +101,7 @@ class InvoicesController extends AdminAppController
 
     public function generate(): Response
     {
+        $this->getRequest()->allowMethod(['post']);
 
         $customerId = (int) h($this->getRequest()->getQuery('customerId'));
         $paidInCash = h($this->getRequest()->getQuery('paidInCash'));

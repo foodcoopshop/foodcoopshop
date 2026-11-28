@@ -27,6 +27,7 @@ trait DeleteImageTrait
      */
     public function deleteImage(int $productId): ?Response
     {
+        $this->getRequest()->allowMethod(['post']);
         $this->request = $this->request->withParam('_ext', 'json');
 
         if ($productId == 0) {

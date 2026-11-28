@@ -84,8 +84,13 @@ class ProductsController extends AdminAppController
         
         // needs to be set in beforeFilter and this method can't be overwritten in trait
         if (in_array($this->getRequest()->getParam('action'), [
-                'export', 
-                'generateProductCards'
+                'export',
+                'generateProductCards',
+                'deleteImage',
+                'addProductAttribute',
+                'editDefaultAttribute',
+                'editStatus',
+                'editNewStatus',
             ])) {
             $this->formProtectionEnabled = false;
         }

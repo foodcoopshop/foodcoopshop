@@ -28,15 +28,22 @@ foodcoopshop.Helper = {
         }
     },
 
-    // https://stackoverflow.com/questions/2367979/pass-post-data-with-window-location-href
     postFormInNewWindow: function(path, params, method) {
+        this.postForm(path, params, method, '_blank');
+    },
+
+    // https://stackoverflow.com/questions/2367979/pass-post-data-with-window-location-href
+    postForm: function(path, params, method, target) {
         method = method || 'post';
-    
+        params = params || {};
+
         var form = document.createElement('form');
         form.setAttribute('method', method);
         form.setAttribute('action', path);
-        form.setAttribute('target', '_blank');
-    
+        if (target) {
+            form.setAttribute('target', target);
+        }
+
         var csrfToken = $('meta[name="csrfToken"]').attr('content');
         var csrfTokenHiddenField = document.createElement('input');
         csrfTokenHiddenField.setAttribute('type', 'hidden');
@@ -53,7 +60,7 @@ foodcoopshop.Helper = {
                 form.appendChild(hiddenField);
             }
         }
-    
+
         document.body.appendChild(form);
         form.submit();
     },

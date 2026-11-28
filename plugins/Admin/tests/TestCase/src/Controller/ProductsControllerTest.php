@@ -199,7 +199,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsSuperadmin();
         $productId = 60;
         $status = APP_ON;
-        $this->get('/admin/products/editNewStatus/' . $productId . '/' . $status);
+        $this->post('/admin/products/editNewStatus/' . $productId . '/' . $status, []);
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $product = $productsTable->find('all',
             conditions: [
@@ -214,7 +214,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsSuperadmin();
         $productId = 60;
         $status = APP_OFF;
-        $this->get('/admin/products/editNewStatus/' . $productId . '/' . $status);
+        $this->post('/admin/products/editNewStatus/' . $productId . '/' . $status, []);
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $product = $productsTable->find('all',
             conditions: [
@@ -224,12 +224,22 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertTrue($product->new->addDays((int)Configure::read('appDb.FCS_DAYS_SHOW_PRODUCT_AS_NEW') + 1)->isToday());
     }
 
+    public function testEditProductStatusWithGetIsNotAllowed(): void
+    {
+        $this->loginAsSuperadmin();
+        $productId = 60;
+        $this->get('/admin/products/editStatus/' . $productId . '/0/' . APP_OFF);
+        $this->assertResponseCode(405);
+        $product = TableRegistry::getTableLocator()->get('Products')->get($productId);
+        $this->assertEquals(APP_ON, $product->active);
+    }
+
     public function testEditProductStatus(): void
     {
         $this->loginAsSuperadmin();
         $productId = 60;
         $status = APP_OFF;
-        $this->get('/admin/products/editStatus/' . $productId . '/0/' . $status);
+        $this->post('/admin/products/editStatus/' . $productId . '/0/' . $status, []);
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $product = $productsTable->find('all',
             conditions: [
@@ -1382,7 +1392,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertNotEmpty($image);
 
         // START delete image
-        $this->get('/admin/products/deleteImage/' . ProductsFixture::ID_LUNG_STEW);
+        $this->post('/admin/products/deleteImage/' . ProductsFixture::ID_LUNG_STEW, []);
 
         foreach (Configure::read('app.productImageSizes') as $thumbSize => $options) {
             $thumbsFileName = $thumbsPath . DS . $imageId . $options['suffix'] . '.' . 'jpg';

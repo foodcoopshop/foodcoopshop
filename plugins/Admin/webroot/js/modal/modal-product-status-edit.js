@@ -64,7 +64,7 @@ foodcoopshop.ModalProductStatusEdit = {
     },
 
     getSuccessHandler : function(productId, previousProductId, newState) {
-        document.location.href = '/admin/products/editStatus/' + productId + '/' + previousProductId + '/' + newState;
+        foodcoopshop.Helper.postForm('/admin/products/editStatus/' + productId + '/' + previousProductId + '/' + newState);
     },
 
     getOpenHandler : function(modalSelector) {

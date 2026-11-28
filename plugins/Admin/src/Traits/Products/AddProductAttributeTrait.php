@@ -24,6 +24,7 @@ trait AddProductAttributeTrait
 
     public function addProductAttribute(int $productId, int $productAttributeId): Response
     {
+        $this->getRequest()->allowMethod(['post']);
         $productsTable = $this->getTableLocator()->get('Products');
         $oldProduct = $productsTable->find('all',
             conditions: [
