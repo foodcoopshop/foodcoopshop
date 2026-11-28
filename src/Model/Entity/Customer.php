@@ -31,7 +31,13 @@ class Customer extends AppEntity implements IdentityInterface
      */
     public ?array $cart;
     protected array $_virtual = ['name', 'manufacturer'];
-    protected array $_hidden = ['passwd'];
+    protected array $_hidden = [
+        'passwd',
+        'tmp_new_passwd',
+        'activate_new_password_code',
+        'activate_new_password_code_created',
+        'activate_email_code',
+    ];
 
     /**
      * @var array<string, bool>

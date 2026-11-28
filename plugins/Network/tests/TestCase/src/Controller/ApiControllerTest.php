@@ -78,6 +78,24 @@ class ApiControllerTest extends AppCakeTestCase
         $this->assertSameAsFile('products-for-demo-vegetable-manufacturer.json', $preparedResponse);
     }
 
+    public function testGetProductsAsManufacturerDoesNotContainActivationCodes(): void
+    {
+        $this->getTableLocator()->get('Customers')->updateAll([
+            'activate_new_password_code' => 'resetcode123',
+            'activate_email_code' => 'emailcode123',
+        ], []);
+        $this->configRequest([
+            'environment' => [
+                'PHP_AUTH_USER' => Configure::read('test.loginEmailVegetableManufacturer'),
+                'PHP_AUTH_PW' => Configure::read('test.loginPassword'),
+            ]
+        ]);
+        $this->get('/api/getProducts.json');
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('resetcode123');
+        $this->assertResponseNotContains('emailcode123');
+    }
+
     public function testUpdateProductsAsManufacturer(): void
     {
         $this->configRequest([
