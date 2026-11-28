@@ -848,6 +848,18 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertEquals($product->active, APP_ON);
     }
 
+    public function testDeleteProductAccessLoggedInAsWrongManufacturerWithOwnProductIdInUrl(): void
+    {
+        $this->loginAsMeatManufacturer();
+        $this->ajaxPost('/admin/products/delete/' . ProductsFixture::ID_FRANKFURTERS, [
+            'productIds' => [ProductsFixture::ID_ARTICHOKE],
+        ]);
+        $this->assertAccessDeniedFlashMessage();
+
+        $productsTable = TableRegistry::getTableLocator()->get('Products');
+        $this->assertEquals(APP_ON, $productsTable->get(ProductsFixture::ID_ARTICHOKE)->active);
+    }
+
     public function testDuplicateDefault(): void
     {
         $this->loginAsSuperadmin();

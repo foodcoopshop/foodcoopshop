@@ -117,44 +117,46 @@ class ProductsPolicy implements RequestPolicyInterface
 
         $productTable = TableRegistry::getTableLocator()->get('Products');
 
+        // all passed ids need to be checked, an action may use any of them
+        $productIds = [];
         // param productIds is passed via ajaxCall
         if (!empty($request->getData('productIds'))) {
-            $productIds = $request->getData('productIds');
+            foreach ((array) $request->getData('productIds') as $productId) {
+                if (!is_scalar($productId)) {
+                    return false;
+                }
+                $productIds[] = $productTable->getProductIdAndAttributeId($productId)['productId'];
+            }
         }
-        // param productId is passed via ajaxCall
-        if (!empty($request->getData('productId'))) {
-            $ids = $productTable->getProductIdAndAttributeId($request->getData('productId'));
-            $productIds = [$ids['productId']];
-        }
-        // param objectId is passed via ajaxCall
-        if (!empty($request->getData('objectId'))) {
-            $ids = $productTable->getProductIdAndAttributeId($request->getData('objectId'));
-            $productIds = [$ids['productId']];
+        // param productId and objectId are passed via ajaxCall
+        foreach (['productId', 'objectId'] as $field) {
+            if (!empty($request->getData($field))) {
+                if (!is_scalar($request->getData($field))) {
+                    return false;
+                }
+                $productIds[] = $productTable->getProductIdAndAttributeId($request->getData($field))['productId'];
+            }
         }
         // param productId is passed as first argument of url
         if (!empty($request->getParam('pass')[0])) {
-            $productIds = [$request->getParam('pass')[0]];
+            $productIds[] = (int) $request->getParam('pass')[0];
         }
-        if (!isset($productIds)) {
+        if (empty($productIds)) {
             return false;
         }
-        $result = true;
-        foreach($productIds as $productId) {
+
+        foreach (array_unique($productIds) as $productId) {
             $product = $productTable->find('all',
                 conditions: [
                     'Products.id_product' => $productId
                 ]
             )->first();
             if (empty($product) || $product->id_manufacturer != $identity->getManufacturerId()) {
-                $result = false;
-                break;
+                return false;
             }
         }
-        if ($result) {
-            return true;
-        }
 
-        return $result;
+        return true;
 
     }
 
