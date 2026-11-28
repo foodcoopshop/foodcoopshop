@@ -177,30 +177,6 @@ class CustomersTable extends AppTable
     {
         $validator->notEmptyString('email', __('Please_enter_your_email_address.'));
         $validator->email('email', true, __('The_email_address_is_not_valid.'));
-        $validator->add('email', 'exists', [
-            'rule' => function ($value, $context) {
-                $customersTable = TableRegistry::getTableLocator()->get('Customers');
-                return $customersTable->exists([
-                    'email' => $value
-                ]);
-            },
-            'message' => __('We_did_not_find_this_email_address.')
-        ]);
-        $validator->add('email', 'account_inactive', [
-            'rule' => function ($value, $context) {
-                $customersTable = TableRegistry::getTableLocator()->get('Customers');
-                $record  = $customersTable->find('all',
-                    conditions: [
-                        'email' => $value,
-                    ],
-                )->first();
-                if (!empty($record) && !$record->active) {
-                    return false;
-                }
-                return true;
-            },
-            'message' => __('Your_account_is_not_active_any_more._If_you_want_to_reactivate_it_please_write_an_email.')
-        ]);
         return $validator;
     }
 

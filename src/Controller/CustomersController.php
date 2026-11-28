@@ -10,6 +10,7 @@ use Authentication\PasswordHasher\DefaultPasswordHasher;
 use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Event\EventInterface;
 use Cake\Core\Configure;
+use Cake\I18n\DateTime;
 use Cake\Log\Log;
 use Cake\Http\Exception\NotFoundException;
 use App\Services\OrderCustomerService;
@@ -36,6 +37,8 @@ class CustomersController extends FrontendController
 {
 
     use RenewAuthSessionTrait;
+
+    const ACTIVATE_NEW_PASSWORD_CODE_VALID_HOURS = 24;
 
     private function isPostRequestToLoginPage(): bool
     {
@@ -219,30 +222,31 @@ class CustomersController extends FrontendController
                 $this->Flash->error(__('Errors_while_saving!'));
             } else {
 
-                $originalPrimaryKey = $customersTable->getPrimaryKey();
-                $customersTable->setPrimaryKey('email');
-                $entity = $customersTable->get($this->getRequest()->getData('Customers.email'));
-                $customersTable->setPrimaryKey($originalPrimaryKey);
-                $activateNewPasswordCode = $entity->activate_new_password_code;
+                // same response for unknown, inactive and active accounts to avoid revealing who is a member
+                $entity = $customersTable->find('all', conditions: [
+                    'Customers.email' => $this->getRequest()->getData('Customers.email'),
+                    'Customers.active' => APP_ON,
+                ])->first();
 
-                if ($activateNewPasswordCode == '') {
+                if (!empty($entity)) {
                     $activateNewPasswordCode = StringComponent::createRandomString(12);
+                    $entity->activate_new_password_code = $activateNewPasswordCode;
+                    $entity->activate_new_password_code_created = DateTime::now();
+                    $customersTable->save($entity);
+
+                    // send email
+                    $email = new AppMailer();
+                    $email->viewBuilder()->setTemplate('new_password_request_successful');
+                    $email->setSubject(__('New_password_request_for_{0}', [Configure::read('appDb.FCS_APP_NAME')]))
+                        ->setTo($entity->email)
+                        ->setViewVars([
+                            'activateNewPasswordCode' => $activateNewPasswordCode,
+                            'customer' => $entity,
+                        ]);
+                    $email->addToQueue();
                 }
-                $entity->activate_new_password_code = $activateNewPasswordCode;
-                $customersTable->save($entity);
 
-                // send email
-                $email = new AppMailer();
-                $email->viewBuilder()->setTemplate('new_password_request_successful');
-                $email->setSubject(__('New_password_request_for_{0}', [Configure::read('appDb.FCS_APP_NAME')]))
-                    ->setTo($this->getRequest()->getData('Customers.email'))
-                    ->setViewVars([
-                        'activateNewPasswordCode' => $activateNewPasswordCode,
-                        'customer' => $entity,
-                    ]);
-                $email->addToQueue();
-
-                $this->Flash->success(__('We_successfully_sent_the_activation_link_for_your_new_password_to_you.'));
+                $this->Flash->success(__('If this email address belongs to an active account, we sent you the activation link for your new password.'));
 
                 return $this->redirect('/');
             }
@@ -263,6 +267,7 @@ class CustomersController extends FrontendController
         $customersTable = $this->getTableLocator()->get('Customers');
         $customer = $customersTable->find('all', conditions: [
             'Customers.activate_new_password_code' => $activateNewPasswordCode,
+            'Customers.activate_new_password_code_created >' => DateTime::now()->subHours(self::ACTIVATE_NEW_PASSWORD_CODE_VALID_HOURS),
         ])->first();
 
         if (empty($customer)) {
@@ -276,12 +281,14 @@ class CustomersController extends FrontendController
                     'passwd' => (new DefaultPasswordHasher())->hash($newPassword),
                     'tmp_new_passwd' => null,
                     'activate_new_password_code' => null,
+                    'activate_new_password_code_created' => null,
                 ],
                 [
                     'accessibleFields' => [
                         'passwd' => true,
                         'tmp_new_passwd' => true,
                         'activate_new_password_code' => true,
+                        'activate_new_password_code_created' => true,
                     ],
                 ]
             );

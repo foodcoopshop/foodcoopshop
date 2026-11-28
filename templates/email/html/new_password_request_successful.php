@@ -30,6 +30,10 @@ use Cake\Core\Configure;
                     <a href="<?php echo Configure::read('App.fullBaseUrl').$this->Slug->getActivateNewPassword($activateNewPasswordCode); ?>"><?php echo Configure::read('App.fullBaseUrl').$this->Slug->getActivateNewPassword($activateNewPasswordCode); ?></a>
                 </p>
 
+                <p>
+                    <?php echo __('The link is valid for {0} hours.', [\App\Controller\CustomersController::ACTIVATE_NEW_PASSWORD_CODE_VALID_HOURS]); ?>
+                </p>
+
             </td>
 
         </tr>

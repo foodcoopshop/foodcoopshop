@@ -4969,12 +4969,6 @@ msgstr "Do you want to receive the newsletter via e-mail?"
 msgid "was_added_successfully_{0}:_{1}"
 msgstr "was added successfully {0}: {1}"
 
-msgid "We_did_not_find_this_email_address."
-msgstr "We did not find this email address."
-
-msgid "We_successfully_sent_the_activation_link_for_your_new_password_to_you."
-msgstr "We successfully sent the activation link for your new password to you."
-
 msgid "Website"
 msgstr "Website"
 
@@ -5163,9 +5157,6 @@ msgstr "Your account at {0} has just been activated."
 
 msgid "Your_account_has_been_deleted_successfully."
 msgstr "Your account has been deleted successfully."
-
-msgid "Your_account_is_not_active_any_more._If_you_want_to_reactivate_it_please_write_an_email."
-msgstr "Your account is not active any more. If you want to reactivate it, please write an email."
 
 msgid "Your_account_was_activated"
 msgstr "Your account was activated"

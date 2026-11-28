@@ -5,6 +5,7 @@ use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\LoginTrait;
 use Cake\Core\Configure;
+use Cake\I18n\DateTime;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\TestEmailTransport;
 use Cake\I18n\Date;
@@ -127,14 +128,34 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
 
     public function testNewPasswordRequestWithNonExistingEmail(): void
     {
-        $this->doPostNewPasswordRequest('test@test-fcs-test.at');
-        $this->assertResponseContains('Wir haben diese E-Mail-Adresse nicht gefunden.');
+        $this->doPostNewPasswordRequest('no-member-of-this-foodcoop@mailinator.com');
+        $this->assertFlashMessage('Falls diese E-Mail-Adresse zu einem aktiven Mitgliedskonto gehört, haben wir dir soeben den Aktivierungslink für dein neues Passwort gesendet.');
+        $this->runAndAssertQueue();
+        $this->assertMailCount(0);
+    }
+
+    public function testActivateNewPasswordWithExpiredCode(): void
+    {
+        $this->doPostNewPasswordRequest(Configure::read('test.loginEmailCustomer'));
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customer = $customersTable->find('all',
+            conditions: [
+                $customersTable->aliasField('email') => Configure::read('test.loginEmailCustomer')
+            ]
+        )->first();
+        $customersTable->updateAll([
+            'activate_new_password_code_created' => DateTime::now()->subHours(25),
+        ], ['id_customer' => $customer->id_customer]);
+
+        $this->get($this->Slug->getActivateNewPassword($customer->activate_new_password_code));
+        $this->assertFlashMessage('Dein neues Passwort wurde bereits aktiviert oder der Aktivierungscode war nicht gültig.');
+        $this->assertEquals($customer->passwd, $customersTable->get($customer->id_customer)->passwd);
     }
 
     public function testNewPasswordRequestWithValidEmail(): void
     {
         $this->doPostNewPasswordRequest(Configure::read('test.loginEmailCustomer'));
-        $this->assertFlashMessage('Wir haben dir soeben den Aktivierungslink für dein neues Passwort gesendet.');
+        $this->assertFlashMessage('Falls diese E-Mail-Adresse zu einem aktiven Mitgliedskonto gehört, haben wir dir soeben den Aktivierungslink für dein neues Passwort gesendet.');
 
         $customersTable = $this->getTableLocator()->get('Customers');
         $customer = $customersTable->find('all',

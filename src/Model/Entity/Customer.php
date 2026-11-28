@@ -50,6 +50,7 @@ class Customer extends AppEntity implements IdentityInterface
         'passwd' => false,
         'tmp_new_passwd' => false,
         'activate_new_password_code' => false,
+        'activate_new_password_code_created' => false,
         'activate_email_code' => false,
         'shopping_price' => false,
         'user_id_registrierkasse' => false,
