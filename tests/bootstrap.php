@@ -23,6 +23,14 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 
 require dirname(__DIR__) . '/config/bootstrap.php';
 
+// parallel test runs share the test database and break each other's fixtures
+// keep the handle in $GLOBALS, phpunit includes this file in a method scope and would release the lock
+$GLOBALS['testRunLock'] = fopen(TMP . 'phpunit.lock', 'c');
+if ($GLOBALS['testRunLock'] === false || !flock($GLOBALS['testRunLock'], LOCK_EX | LOCK_NB)) {
+    fwrite(STDERR, 'Another test run is still active (e.g. an aborted docker exec). Wait for it or kill it: pkill -f vendor/bin/phpunit' . PHP_EOL);
+    exit(1);
+}
+
 // 1) import structure
 $migrator = new Migrator();
 $migrator->runMany([
