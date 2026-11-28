@@ -34,7 +34,7 @@ class DepositsPolicy implements RequestPolicyInterface
 
         return match($request->getParam('action')) {
             'overviewDiagram' => Configure::read('app.isDepositEnabled') && $identity->isSuperadmin(),
-            'index', 'detail' => Configure::read('app.isDepositEnabled') && $identity->isSuperadmin() || $identity->isAdmin(),
+            'index', 'detail' => Configure::read('app.isDepositEnabled') && ($identity->isSuperadmin() || $identity->isAdmin()),
             'myIndex', 'myDetail' => Configure::read('app.isDepositEnabled') && $identity->isManufacturer(),
              default => Configure::read('app.isDepositEnabled') && $identity->isManufacturer(),
         };
