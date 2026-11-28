@@ -63,17 +63,7 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                     return true;
                 }
                 if ($identity->isCustomer()) {
-                    $orderDetailTable = TableRegistry::getTableLocator()->get('OrderDetails');
-                    $orderDetail = $orderDetailTable->find('all',
-                        conditions:  [
-                            'OrderDetails.id_order_detail' => $request->getData('orderDetailId')
-                        ]
-                    )->first();
-                    if (!empty($orderDetail)) {
-                        if ($orderDetail->id_customer == $identity->getId()) {
-                            return true;
-                        }
-                    }
+                    return $this->isOwnOrderDetail($identity, $request->getData('orderDetailId'));
                 }
                 return false;
             case 'editPickupDayComment':
@@ -98,7 +88,13 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                 }
                 return false;
             case 'setElFinderUploadPath':
-                return !$identity->isManufacturer();
+                if ($identity->isSuperadmin() || $identity->isAdmin()) {
+                    return true;
+                }
+                if ($identity->isCustomer()) {
+                    return $this->isOwnOrderDetail($identity, $request->getParam('pass')[0] ?? null);
+                }
+                return false;
             case 'delete':
             case 'editProductPrice':
             case 'editProductAmount':
@@ -160,6 +156,18 @@ class OrderDetailsPolicy implements RequestPolicyInterface
             }
         }
         return false;
+    }
+
+    private function isOwnOrderDetail(IdentityInterface $identity, mixed $orderDetailId): bool
+    {
+        if (empty($orderDetailId)) {
+            return false;
+        }
+        $orderDetailTable = TableRegistry::getTableLocator()->get('OrderDetails');
+        return $orderDetailTable->exists([
+            'OrderDetails.id_order_detail' => (int) $orderDetailId,
+            'OrderDetails.id_customer' => $identity->getId(),
+        ]);
     }
 
 }
