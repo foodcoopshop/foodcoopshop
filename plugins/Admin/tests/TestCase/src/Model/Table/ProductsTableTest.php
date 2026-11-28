@@ -269,7 +269,7 @@ class ProductsTableTest extends AppCakeTestCase
         $this->assertEquals($product->category_products[0]->id_category, Configure::read('app.categoryAllProducts'));
         $this->assertEquals($product->name, 'New product test');
         $this->assertEquals($product->description_short, 'description short');
-        $this->assertEquals($product->description, $description);
+        $this->assertEquals('description <img src="test.jpg" alt="test.jpg" />', $product->description);
         $this->assertEquals($product->unity, 'piece');
         $this->assertEquals($product->is_declaration_ok, $isDeclarationOk);
         $this->assertEquals($product->id_tax, $manufacturersTable->getOptionDefaultTaxId($manufacturer->default_tax_id));
@@ -736,7 +736,7 @@ class ProductsTableTest extends AppCakeTestCase
         $expectedResults = [
             'name' => 'test name',
             'unity' => 'test unity',
-            'description' => '<p>test <br /><strong><em>description</em></strong><img src="/test.jpg" /><img src="invalid-image" /></p>',
+            'description' => '<p>test <br /><strong><em>description</em></strong><img src="/test.jpg" alt="test.jpg" /><img src="invalid-image" alt="invalid-image" /></p>',
             'description_short' => '<p>test description<br /> <em>short</em></p>',
             'id_storage_location' => 2,
             'barcode' => '1234567890123',

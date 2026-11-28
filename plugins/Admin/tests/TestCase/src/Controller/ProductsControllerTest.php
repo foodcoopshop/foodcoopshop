@@ -1151,6 +1151,34 @@ class ProductsControllerTest extends AppCakeTestCase
 
     }
 
+    public function testEditNameRemovesUnsafeHtml(): void
+    {
+
+        $this->loginAsSuperadmin();
+
+        $this->ajaxPost('/admin/products/editName', [
+            'productId' => ProductsFixture::ID_ARTICHOKE,
+            'name' => '<b>new</b> name',
+            'description' => '<b>bold</b> <i>italic</i><br><img src="/files/images/test.jpg" onerror="alert(1)"><script>alert(2)</script>',
+            'descriptionShort' => '<strong>short</strong><img src="x" onerror="alert(3)">',
+            'unity' => 'new unity',
+        ]);
+        $this->assertJsonOk();
+
+        $productsTable = TableRegistry::getTableLocator()->get('Products');
+        $product = $productsTable->get(ProductsFixture::ID_ARTICHOKE);
+
+        $this->assertEquals('new name', $product->name);
+        $this->assertEquals('<b>bold</b> <i>italic</i><br /><img src="/files/images/test.jpg" alt="test.jpg" />', $product->description);
+        $this->assertEquals('<strong>short</strong>', $product->description_short);
+
+        $actionLogsTable = TableRegistry::getTableLocator()->get('ActionLogs');
+        $actionLogTexts = implode(' ', $actionLogsTable->find('all')->all()->extract('text')->toList());
+        $this->assertStringNotContainsString('onerror', $actionLogTexts);
+        $this->assertStringNotContainsString('<script', $actionLogTexts);
+
+    }
+
     public function testAjaxGetProductsForDropdown(): void
     {
         $this->loginAsSuperadmin();

@@ -23,8 +23,8 @@ use App\Services\CalculationService;
 
  class Product extends AppEntity {
 
-    const ALLOWED_TAGS_DESCRIPTION       = '<p><b><strong><i><em><br><img>';
-    const ALLOWED_TAGS_DESCRIPTION_SHORT = '<p><b><strong><i><em><br>';
+    const ALLOWED_HTML_DESCRIPTION       = 'p,b,strong,i,em,br,img[src|alt|width|height]';
+    const ALLOWED_HTML_DESCRIPTION_SHORT = 'p,b,strong,i,em,br';
     const ALLOWED_STATUSES = [APP_OFF, APP_ON];
     const NAME_SEPARATOR = ': ';
 
@@ -42,12 +42,12 @@ use App\Services\CalculationService;
 
     public function _setDescription(string $value): string
     {
-        return StringComponent::prepareWysiwygEditorHtml($value, self::ALLOWED_TAGS_DESCRIPTION);
+        return StringComponent::prepareWysiwygEditorHtml($value, self::ALLOWED_HTML_DESCRIPTION);
     }
 
     public function _setDescriptionShort(string $value): string
     {
-        return StringComponent::prepareWysiwygEditorHtml($value, self::ALLOWED_TAGS_DESCRIPTION_SHORT);
+        return StringComponent::prepareWysiwygEditorHtml($value, self::ALLOWED_HTML_DESCRIPTION_SHORT);
     }
 
     public function _setUnity(string $value): string

@@ -63,11 +63,11 @@ class StringComponent extends Component
         return preg_replace('/[<>;=#{}]/u', '', $string);
     }
 
-    public static function prepareWysiwygEditorHtml(string $string, string $allowedTags): string
+    public static function prepareWysiwygEditorHtml(string $string, string $allowedHtml): string
     {
         $sanitizeService = new SanitizeService();
         $string = $sanitizeService->stripBase64DataFromImageTag($string);
-        return strip_tags(htmlspecialchars_decode(trim($string)), $allowedTags);
+        return $sanitizeService->purifyAllowedHtml(htmlspecialchars_decode(trim($string)), $allowedHtml);
     }
 
     public static function br2space(string $string): string
