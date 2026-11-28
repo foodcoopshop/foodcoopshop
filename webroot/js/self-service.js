@@ -27,6 +27,10 @@ foodcoopshop.SelfService = {
 
     injectLoginButtons : function(buttonHtml) {
         $('.self-service-login-button-wrapper').append(atob(buttonHtml));
+        $('.self-service-auto-login-button').on('click', function(e) {
+            e.preventDefault();
+            foodcoopshop.Helper.postForm($(this).attr('href'));
+        });
     },
 
     initMobileBarcodeScanningWithCamera : function(afterElementForLoader, afterElementForCamera, callback) {

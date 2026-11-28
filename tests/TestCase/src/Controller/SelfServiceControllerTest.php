@@ -569,9 +569,25 @@ class SelfServiceControllerTest extends AppCakeTestCase
                 'customerId' => $selfServiceCustomerId,
             ],
         ]);
-        $this->get($this->Slug->getAutoLoginAsSelfServiceCustomer(1));
+        $this->post($this->Slug->getAutoLoginAsSelfServiceCustomer(1), []);
         $this->assertSession($selfServiceCustomerId, 'Auth');
         $this->assertRedirect($this->Slug->getSelfService());
+    }
+
+    public function testAutoLoginAsSelfServiceCustomerWithGetIsNotAllowed(): void
+    {
+        $selfServiceCustomerId = Configure::read('test.selfServiceCustomerId');
+        $this->changeCustomer($selfServiceCustomerId, 'active', 1);
+        Configure::write('app.selfServiceLoginCustomers', [
+            [
+                'id' => 1,
+                'label' => 'SB-Kunde',
+                'customerId' => $selfServiceCustomerId,
+            ],
+        ]);
+        $this->get($this->Slug->getAutoLoginAsSelfServiceCustomer(1));
+        $this->assertResponseCode(405);
+        $this->assertSessionNotHasKey('Auth');
     }
 
     public function testEmptyCartOnLogoutSelfServiceCustomer(): void
@@ -619,7 +635,7 @@ class SelfServiceControllerTest extends AppCakeTestCase
                 'customerId' => $selfServiceCustomerId,
             ],
         ]);
-        $this->get($this->Slug->getAutoLoginAsSelfServiceCustomer(1));
+        $this->post($this->Slug->getAutoLoginAsSelfServiceCustomer(1), []);
         $this->assertFlashMessage('Anmelden ist fehlgeschlagen.');
         $this->assertRedirect($this->Slug->getHome());
     }

@@ -74,7 +74,7 @@ if ($this->getRequest()->is('get')) {
                         '<i class="fas fa-sign-in-alt"></i> ' . $selfServiceLoginCustomer['label'],
                         $this->Slug->getAutoLoginAsSelfServiceCustomer($selfServiceLoginCustomer['id']),
                         [
-                            'class' => 'btn btn-success',
+                            'class' => 'btn btn-success self-service-auto-login-button',
                             'rel' => 'nofollow',
                             'escape' => false,
                         ],
