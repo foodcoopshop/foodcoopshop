@@ -33,6 +33,10 @@ class ProductsPolicy implements RequestPolicyInterface
             return false;
         }
 
+        if ($identity->isCustomer() && $request->getParam('action') != 'ajaxGetProductsForDropdown') {
+            return false;
+        }
+
         switch ($request->getParam('action')) {
             case 'myImport':
                 return $identity->isManufacturer();

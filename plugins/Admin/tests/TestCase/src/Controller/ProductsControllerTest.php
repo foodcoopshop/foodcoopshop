@@ -1111,6 +1111,22 @@ class ProductsControllerTest extends AppCakeTestCase
 
     }
 
+    public function testEditNameAsCustomerIsForbidden(): void
+    {
+        $this->loginAsCustomer();
+        $this->ajaxPost('/admin/products/editName', [
+            'productId' => ProductsFixture::ID_ARTICHOKE,
+            'name' => 'new name',
+            'description' => '',
+            'descriptionShort' => '',
+            'unity' => '',
+        ]);
+        $this->assertAccessDeniedFlashMessage();
+
+        $productsTable = TableRegistry::getTableLocator()->get('Products');
+        $this->assertEquals('Artischocke', $productsTable->get(ProductsFixture::ID_ARTICHOKE)->name);
+    }
+
     public function testEditNameOk(): void
     {
 
