@@ -47,6 +47,15 @@ class PagesControllerTest extends AppCakeTestCase
         $this->assertPagesForErrors($testUrls);
     }
 
+    public function testSearchInputInUserMenuEscapesKeyword(): void
+    {
+        $this->loginAsCustomer();
+        $this->get($this->Slug->getHome() . '?keyword=' . urlencode('"><script>alert(1)</script>'));
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('"><script>alert(1)</script>');
+        $this->assertResponseContains('value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"');
+    }
+
     /**
      * test urls that are only available for superadmins and / users that are logged in
      */

@@ -16,7 +16,10 @@ declare(strict_types=1);
  */
 use Cake\Core\Configure;
 
-$keyword = $keyword ?? $this->request->getQuery('keyword', '');
+if (!isset($keyword)) {
+    $keywordFromQuery = $this->request->getQuery('keyword', '');
+    $keyword = is_string($keywordFromQuery) ? h(trim($keywordFromQuery)) : '';
+}
 $isUserMenuPlacement = !empty($placement) && $placement === 'user-menu';
 
 $this->element('addScript', ['script' =>
