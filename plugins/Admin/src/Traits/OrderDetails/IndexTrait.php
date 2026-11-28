@@ -113,22 +113,7 @@ trait IndexTrait
         $query = $this->getOrderDetails($manufacturerId, $productId, $customerId, $pickupDay, $orderDetailId, $deposit, $groupBy, $cartType, $taxRate, $categoryIds);
 
         $orderDetails = $this->paginate($query, [
-            'sortableFields' => [
-                'OrderDetails.product_amount',
-                'OrderDetails.product_name',
-                'OrderDetails.total_price_tax_incl',
-                'OrderDetails.deposit',
-                'OrderDetails.order_state',
-                'OrderDetails.pickup_day',
-                'Manufacturers.name',
-                'CustomerNameForOrder',
-                'OrderDetailUnits.product_quantity_in_units',
-                'sum_price',
-                'sum_amount',
-                'sum_deposit',
-                'sum_units',
-                'Products.name',
-            ],
+            'sortableFields' => $this->getSortableFields(),
         ])->toArray();
 
         $orderDetails = $this->prepareGroupedOrderDetails($orderDetails, $groupBy);
