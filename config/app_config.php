@@ -103,6 +103,7 @@ return [
         'selfServiceModeAutoLogoutDesktopEnabled' => true,
         'selfServiceModeShowOnlyStockProducts' => true,
         'selfServiceModeAutoGenerateInvoice' => true,
+        'selfServiceModeAutoLoginInsecureModeEnabled' => false,
         'selfServiceLoginCustomers' => [
             // [
             //     'id' => 1,

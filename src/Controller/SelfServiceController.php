@@ -40,7 +40,11 @@ class SelfServiceController extends FrontendController
 
     public function autoLoginAsSelfServiceCustomer(): ?Response
     {
-        $this->getRequest()->allowMethod(['post']);
+        $allowedMethods = ['post'];
+        if (Configure::read('app.selfServiceModeAutoLoginInsecureModeEnabled')) {
+            $allowedMethods[] = 'get';
+        }
+        $this->getRequest()->allowMethod($allowedMethods);
 
         $this->disableAutoRender();
 
