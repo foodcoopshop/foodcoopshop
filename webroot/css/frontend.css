@@ -2120,6 +2120,12 @@ body.has-page-banner #content {
 .pw .btn-shopping-list:hover i.fa-heart {
     transform: scale(1.1);
 }
+#modal-shopping-list .shopping-list-intro {
+    margin-bottom: 15px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--theme-color);
+    background-color: color-mix(in srgb, var(--theme-color) 8%, transparent);
+}
 #modal-shopping-list .product-name {
     font-weight: 600;
     font-size: 17px;

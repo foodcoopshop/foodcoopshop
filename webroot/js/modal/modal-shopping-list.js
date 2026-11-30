@@ -126,6 +126,10 @@ foodcoopshop.ModalShoppingList = {
         });
 
         var body = $('<div class="shopping-list-modal-body"></div>');
+        // first list: explain what shopping lists are good for
+        if (shoppingLists.length === 0) {
+            body.append($('<p class="shopping-list-intro"></p>').text(__('Save your favourite products on a shopping list. Later you can add the whole list to your cart with one click.')));
+        }
         body.append($('<p class="product-name"></p>').text(this.getProductName(button)));
 
         // if the product is not on any list, the default list (or the first list) is suggested

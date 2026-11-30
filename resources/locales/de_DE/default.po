@@ -5978,3 +5978,6 @@ msgstr "Willst du deinen Warenkorb als Einkaufsliste „{0}“ speichern?"
 
 msgid "Your_cart_has_been_saved_as_shopping_list_{0}."
 msgstr "Dein Warenkorb wurde als Einkaufsliste {0} gespeichert."
+
+msgid "Save your favourite products on a shopping list. Later you can add the whole list to your cart with one click."
+msgstr "Speichere deine Lieblingsprodukte auf einer Einkaufsliste. Später kannst du die ganze Liste mit einem Klick in den Warenkorb legen."
