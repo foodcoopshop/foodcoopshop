@@ -162,7 +162,9 @@ class PagesController extends FrontendController
         $payload = h($this->getRequest()->getQuery('sso'));
         $signature = h($this->getRequest()->getQuery('sig'));
 
-        if (!($sso->validatePayload($payload, $signature))) {
+        // SSOHelper::validatePayload compares with === (not timing safe)
+        $expectedSignature = hash_hmac('sha256', urldecode((string) $payload), (string) $discourse_sso_secret);
+        if (!is_string($signature) || !hash_equals($expectedSignature, $signature)) {
             die('Bad SSO request');
         }
 

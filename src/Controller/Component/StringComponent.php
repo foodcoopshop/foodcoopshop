@@ -53,6 +53,17 @@ class StringComponent extends Component
         return $url;
     }
 
+    /**
+     * Prevents open redirects: only paths on the own host are allowed.
+     * - must start with "/" (no scheme like https: or javascript:)
+     * - second char must not be "/" or "\" (browsers treat "//host" and "/\host" as external host)
+     * - no control chars (browsers strip tab/newline, "/\t/host" becomes "//host"; prevents header injection)
+     */
+    public static function isLocalRedirectPath(mixed $path): bool
+    {
+        return is_string($path) && preg_match('/^\/(?![\/\\\\])[^\x00-\x1f]*$/', $path) === 1;
+    }
+
     public static function removeIdFromSlug(string $slug): string
     {
         return preg_replace('/^([\d]+)-(.*)$/', '$2', $slug);
@@ -63,11 +74,11 @@ class StringComponent extends Component
         return preg_replace('/[<>;=#{}]/u', '', $string);
     }
 
-    public static function prepareWysiwygEditorHtml(string $string, string $allowedTags): string
+    public static function prepareWysiwygEditorHtml(string $string, string $allowedHtml): string
     {
         $sanitizeService = new SanitizeService();
         $string = $sanitizeService->stripBase64DataFromImageTag($string);
-        return strip_tags(htmlspecialchars_decode(trim($string)), $allowedTags);
+        return $sanitizeService->purifyAllowedHtml(htmlspecialchars_decode(trim($string)), $allowedHtml);
     }
 
     public static function br2space(string $string): string
@@ -107,7 +118,7 @@ class StringComponent extends Component
         $characters = "abcdefghijkmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
         $randomString = '';
         for ($i = 0; $i < $n; $i++) {
-            $index = rand(0, strlen($characters) - 1);
+            $index = random_int(0, strlen($characters) - 1);
             $randomString .= $characters[$index];
         }
         return $randomString;

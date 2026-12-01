@@ -25,6 +25,7 @@ trait EditDefaultAttributeTrait
 
     public function editDefaultAttribute(int $productId, int $productAttributeId): Response
     {
+        $this->getRequest()->allowMethod(['post']);
 
         $productsTable = $this->getTableLocator()->get('Products');
         $productsTable->setDefaultAttributeId($productId, $productAttributeId);

@@ -44,8 +44,13 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                 if ($identity->isSuperadmin() || $identity->isAdmin()) {
                     return true;
                 }
-                if ($identity->isCustomer() && !Configure::read('app.isCustomerAllowedToEditOwnOrders')) {
-                    return true;
+                if ($identity->isCustomer() && Configure::read('app.isCustomerAllowedToModifyOwnOrders')) {
+                    // iframe actions only render the empty container and do not receive a customer id
+                    if (in_array($request->getParam('action'), ['iframeInstantOrder', 'iframeSelfServiceOrder'])) {
+                        return true;
+                    }
+                    $customerId = $request->getParam('pass')[0] ?? null;
+                    return (int) $customerId == $identity->getId();
                 }
                 return false;
             case 'editProductName':
@@ -58,21 +63,38 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                     return true;
                 }
                 if ($identity->isCustomer()) {
-                    $orderDetailTable = TableRegistry::getTableLocator()->get('OrderDetails');
-                    $orderDetail = $orderDetailTable->find('all',
-                        conditions:  [
-                            'OrderDetails.id_order_detail' => $request->getData('orderDetailId')
-                        ]
-                    )->first();
-                    if (!empty($orderDetail)) {
-                        if ($orderDetail->id_customer == $identity->getId()) {
-                            return true;
+                    return $this->isOwnOrderDetail($identity, $request->getData('orderDetailId'));
+                }
+                return false;
+            case 'editPickupDayComment':
+            case 'editProductsPickedUp':
+                if ($identity->isSuperadmin() || $identity->isAdmin()) {
+                    return true;
+                }
+                // customers are only allowed to change their own pickup day
+                if ($identity->isCustomer()) {
+                    $customerIds = $request->getParam('action') == 'editPickupDayComment'
+                        ? [$request->getData('customerId')]
+                        : (array) $request->getData('customerIds');
+                    if (empty($customerIds)) {
+                        return false;
+                    }
+                    foreach ($customerIds as $customerId) {
+                        if ((int) $customerId != $identity->getId()) {
+                            return false;
                         }
                     }
+                    return true;
                 }
                 return false;
             case 'setElFinderUploadPath':
-                return !$identity->isManufacturer();
+                if ($identity->isSuperadmin() || $identity->isAdmin()) {
+                    return true;
+                }
+                if ($identity->isCustomer()) {
+                    return $this->isOwnOrderDetail($identity, $request->getParam('pass')[0] ?? null);
+                }
+                return false;
             case 'delete':
             case 'editProductPrice':
             case 'editProductAmount':
@@ -90,11 +112,12 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                  * param orderDetailId / orderDetailIds is passed via ajaxCall
                  */
                 if (!empty($request->getData('orderDetailIds'))) {
-                    $accessAllowed = false;
-                    foreach ($request->getData('orderDetailIds') as $orderDetailId) {
-                        $accessAllowed |= $this->checkOrderDetailIdAccess((int) $orderDetailId, $identity);
+                    foreach ((array) $request->getData('orderDetailIds') as $orderDetailId) {
+                        if (!$this->checkOrderDetailIdAccess((int) $orderDetailId, $identity)) {
+                            return false;
+                        }
                     }
-                    return (bool) $accessAllowed;
+                    return true;
                 }
                 if (!empty($request->getData('orderDetailId'))) {
                     return $this->checkOrderDetailIdAccess((int) $request->getData('orderDetailId'), $identity);
@@ -127,12 +150,24 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                 if ($identity->isManufacturer() && $orderDetail->product->id_manufacturer == $identity->getManufacturerId()) {
                     return true;
                 }
-                if ($identity->isCustomer() && !Configure::read('isCustomerAllowedToModifyOwnOrders') && $orderDetail->id_customer == $identity->getId()) {
+                if ($identity->isCustomer() && Configure::read('app.isCustomerAllowedToModifyOwnOrders') && $orderDetail->id_customer == $identity->getId()) {
                     return true;
                 }
             }
         }
         return false;
+    }
+
+    private function isOwnOrderDetail(IdentityInterface $identity, mixed $orderDetailId): bool
+    {
+        if (empty($orderDetailId)) {
+            return false;
+        }
+        $orderDetailTable = TableRegistry::getTableLocator()->get('OrderDetails');
+        return $orderDetailTable->exists([
+            'OrderDetails.id_order_detail' => (int) $orderDetailId,
+            'OrderDetails.id_customer' => $identity->getId(),
+        ]);
     }
 
 }

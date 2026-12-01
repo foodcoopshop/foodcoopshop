@@ -28,6 +28,9 @@ class SelfServiceController extends FrontendController
 
     public function beforeFilter(EventInterface $event): void
     {
+        if ($this->getRequest()->getParam('action') == 'autoLoginAsSelfServiceCustomer') {
+            $this->formProtectionEnabled = false;
+        }
         parent::beforeFilter($event);
         $this->Authentication->allowUnauthenticated([
             'index',
@@ -37,6 +40,11 @@ class SelfServiceController extends FrontendController
 
     public function autoLoginAsSelfServiceCustomer(): ?Response
     {
+        $allowedMethods = ['post'];
+        if (Configure::read('app.selfServiceModeAutoLoginInsecureModeEnabled')) {
+            $allowedMethods[] = 'get';
+        }
+        $this->getRequest()->allowMethod($allowedMethods);
 
         $this->disableAutoRender();
 

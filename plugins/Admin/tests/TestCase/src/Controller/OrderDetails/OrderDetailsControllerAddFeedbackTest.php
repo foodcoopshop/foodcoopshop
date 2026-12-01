@@ -99,6 +99,19 @@ class OrderDetailsControllerAddFeedbackTest extends OrderDetailsControllerTestCa
         $this->assertMailSubjectContainsAt($mailIndex, 'Demo Mitglied hat ein Feedback zum Produkt "Artischocke : Stück" verfasst.');
     }
 
+    public function testSetElFinderUploadPathAsCustomer(): void
+    {
+        $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
+        $orderDetailsTable->updateAll(['id_customer' => Configure::read('test.customerId')], ['id_order_detail' => 1]);
+        $this->loginAsCustomer();
+
+        $this->ajaxPost('/admin/order-details/setElFinderUploadPath/1');
+        $this->assertJsonOk();
+
+        $this->ajaxPost('/admin/order-details/setElFinderUploadPath/2');
+        $this->assertAccessDeniedFlashMessage();
+    }
+
     private function addFeedbackToOrderDetail(int $orderDetailId, string $orderDetailFeedback): ?object
     {
         $this->ajaxPost(

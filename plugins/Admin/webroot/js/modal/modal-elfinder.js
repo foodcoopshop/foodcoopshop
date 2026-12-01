@@ -23,6 +23,7 @@ foodcoopshop.ModalElfinder = {
 
         var opts = {
             url : '/js/elfinder/php/connector.minimal.php',
+            requestType: 'post',
             cssAutoLoad: false,
             lang: foodcoopshop.config.defaultLocaleShort,
             i18nBaseUrl: '/js/elfinder/js/i18n/',

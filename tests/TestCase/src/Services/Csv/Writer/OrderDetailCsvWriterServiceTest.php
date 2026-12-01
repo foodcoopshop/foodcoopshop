@@ -61,4 +61,24 @@ class OrderDetailCsvWriterServiceTest extends AppCakeTestCase
 
     }
 
+    public function testWriteIgnoresSortFieldNotAllowed(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->setDummyRequest();
+
+        $writerService = new OrderDetailCsvWriterService();
+        $writerService->setRequestQueryParams([
+            'pickupDay' => [
+                '2018-02-02',
+            ],
+            'sort' => 'IF(1=1,OrderDetails.id_order_detail,0)',
+            'direction' => 'DESC',
+        ]);
+        $writerService->render();
+        $lines = explode("\n", $writerService->toString());
+
+        $ids = array_map(fn($line) => (int) explode(';', $line)[0], array_filter(array_slice($lines, 1)));
+        $this->assertEquals([1, 2, 3], array_values($ids));
+    }
+
 }

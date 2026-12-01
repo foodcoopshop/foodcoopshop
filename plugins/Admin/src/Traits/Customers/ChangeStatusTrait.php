@@ -27,6 +27,7 @@ trait ChangeStatusTrait
 
     public function changeStatus(int $customerId, int $status, bool $sendEmail): Response
     {
+        $this->getRequest()->allowMethod(['post']);
         if (! in_array($status, [
             APP_OFF,
             APP_ON

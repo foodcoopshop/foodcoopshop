@@ -83,7 +83,7 @@ foodcoopshop.ModalInvoiceForCustomerAdd = {
             foodcoopshop.Helper.addSpinnerToButton($(this), 'fa-exclamation-triangle');
             foodcoopshop.Helper.disableButton($(this));
             var paidInCash = foodcoopshop.ModalInvoiceForCustomerAdd.getPaidInCashValue();
-            document.location.href = '/admin/invoices/generate.pdf?customerId=' + customerId + '&paidInCash=' + paidInCash;
+            foodcoopshop.Helper.postForm('/admin/invoices/generate.pdf?customerId=' + customerId + '&paidInCash=' + paidInCash);
         });
 
         $(modalSelector + ' #givenAmount').keyup(function (e) {

@@ -24,7 +24,7 @@ foodcoopshop.ModalCustomerStatusEdit = {
     },
 
     getSuccessHandler: function(customerId, newState, sendMail) {
-        document.location.href = '/admin/customers/changeStatus/' + customerId + '/' + newState + '/' + sendMail;
+        foodcoopshop.Helper.postForm('/admin/customers/changeStatus/' + customerId + '/' + newState + '/' + sendMail);
     },
 
     getOpenHandler : function(button, modalSelector) {

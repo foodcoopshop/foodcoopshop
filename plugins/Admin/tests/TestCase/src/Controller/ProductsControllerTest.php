@@ -199,7 +199,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsSuperadmin();
         $productId = 60;
         $status = APP_ON;
-        $this->get('/admin/products/editNewStatus/' . $productId . '/' . $status);
+        $this->post('/admin/products/editNewStatus/' . $productId . '/' . $status, []);
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $product = $productsTable->find('all',
             conditions: [
@@ -214,7 +214,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsSuperadmin();
         $productId = 60;
         $status = APP_OFF;
-        $this->get('/admin/products/editNewStatus/' . $productId . '/' . $status);
+        $this->post('/admin/products/editNewStatus/' . $productId . '/' . $status, []);
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $product = $productsTable->find('all',
             conditions: [
@@ -224,12 +224,22 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertTrue($product->new->addDays((int)Configure::read('appDb.FCS_DAYS_SHOW_PRODUCT_AS_NEW') + 1)->isToday());
     }
 
+    public function testEditProductStatusWithGetIsNotAllowed(): void
+    {
+        $this->loginAsSuperadmin();
+        $productId = 60;
+        $this->get('/admin/products/editStatus/' . $productId . '/0/' . APP_OFF);
+        $this->assertResponseCode(405);
+        $product = TableRegistry::getTableLocator()->get('Products')->get($productId);
+        $this->assertEquals(APP_ON, $product->active);
+    }
+
     public function testEditProductStatus(): void
     {
         $this->loginAsSuperadmin();
         $productId = 60;
         $status = APP_OFF;
-        $this->get('/admin/products/editStatus/' . $productId . '/0/' . $status);
+        $this->post('/admin/products/editStatus/' . $productId . '/0/' . $status, []);
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $product = $productsTable->find('all',
             conditions: [
@@ -848,6 +858,32 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertEquals($product->active, APP_ON);
     }
 
+    public function testDeleteProductAccessLoggedInAsWrongManufacturerWithOwnProductIdInUrl(): void
+    {
+        $this->loginAsMeatManufacturer();
+        $this->ajaxPost('/admin/products/delete/' . ProductsFixture::ID_FRANKFURTERS, [
+            'productIds' => [ProductsFixture::ID_ARTICHOKE],
+        ]);
+        $this->assertAccessDeniedFlashMessage();
+
+        $productsTable = TableRegistry::getTableLocator()->get('Products');
+        $this->assertEquals(APP_ON, $productsTable->get(ProductsFixture::ID_ARTICHOKE)->active);
+    }
+
+    public function testDeleteProductAttributeOfOtherManufacturerWithOwnProductId(): void
+    {
+        $this->loginAsMeatManufacturer();
+        $this->ajaxPost('/admin/products/editProductAttribute', [
+            'productId' => ProductsFixture::ID_FRANKFURTERS,
+            'productAttributeId' => 10, // milk 0.5l of milk manufacturer
+            'deleteProductAttribute' => 1,
+        ]);
+        $this->assertAccessDeniedFlashMessage();
+
+        $productAttributesTable = TableRegistry::getTableLocator()->get('ProductAttributes');
+        $this->assertTrue($productAttributesTable->exists(['id_product_attribute' => 10]));
+    }
+
     public function testDuplicateDefault(): void
     {
         $this->loginAsSuperadmin();
@@ -1111,6 +1147,22 @@ class ProductsControllerTest extends AppCakeTestCase
 
     }
 
+    public function testEditNameAsCustomerIsForbidden(): void
+    {
+        $this->loginAsCustomer();
+        $this->ajaxPost('/admin/products/editName', [
+            'productId' => ProductsFixture::ID_ARTICHOKE,
+            'name' => 'new name',
+            'description' => '',
+            'descriptionShort' => '',
+            'unity' => '',
+        ]);
+        $this->assertAccessDeniedFlashMessage();
+
+        $productsTable = TableRegistry::getTableLocator()->get('Products');
+        $this->assertEquals('Artischocke', $productsTable->get(ProductsFixture::ID_ARTICHOKE)->name);
+    }
+
     public function testEditNameOk(): void
     {
 
@@ -1148,6 +1200,34 @@ class ProductsControllerTest extends AppCakeTestCase
         $actionLogsTable = TableRegistry::getTableLocator()->get('ActionLogs');
         $actionLogs = $actionLogsTable->find('all')->toArray();
         $this->assertEquals('Das Produkt <b>Artischocke</b> vom Hersteller <b>Demo Gemüse-Hersteller</b> wurde umbenannt in <i>"new name"</i>.', $actionLogs[0]->text);
+
+    }
+
+    public function testEditNameRemovesUnsafeHtml(): void
+    {
+
+        $this->loginAsSuperadmin();
+
+        $this->ajaxPost('/admin/products/editName', [
+            'productId' => ProductsFixture::ID_ARTICHOKE,
+            'name' => '<b>new</b> name',
+            'description' => '<b>bold</b> <i>italic</i><br><img src="/files/images/test.jpg" onerror="alert(1)"><script>alert(2)</script>',
+            'descriptionShort' => '<strong>short</strong><img src="x" onerror="alert(3)">',
+            'unity' => 'new unity',
+        ]);
+        $this->assertJsonOk();
+
+        $productsTable = TableRegistry::getTableLocator()->get('Products');
+        $product = $productsTable->get(ProductsFixture::ID_ARTICHOKE);
+
+        $this->assertEquals('new name', $product->name);
+        $this->assertEquals('<b>bold</b> <i>italic</i><br /><img src="/files/images/test.jpg" alt="test.jpg" />', $product->description);
+        $this->assertEquals('<strong>short</strong>', $product->description_short);
+
+        $actionLogsTable = TableRegistry::getTableLocator()->get('ActionLogs');
+        $actionLogTexts = implode(' ', $actionLogsTable->find('all')->all()->extract('text')->toList());
+        $this->assertStringNotContainsString('onerror', $actionLogTexts);
+        $this->assertStringNotContainsString('<script', $actionLogTexts);
 
     }
 
@@ -1312,7 +1392,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertNotEmpty($image);
 
         // START delete image
-        $this->get('/admin/products/deleteImage/' . ProductsFixture::ID_LUNG_STEW);
+        $this->post('/admin/products/deleteImage/' . ProductsFixture::ID_LUNG_STEW, []);
 
         foreach (Configure::read('app.productImageSizes') as $thumbSize => $options) {
             $thumbsFileName = $thumbsPath . DS . $imageId . $options['suffix'] . '.' . 'jpg';

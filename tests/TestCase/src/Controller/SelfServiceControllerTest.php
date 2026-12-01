@@ -433,7 +433,7 @@ class SelfServiceControllerTest extends AppCakeTestCase
         $this->changeConfiguration('FCS_SEND_INVOICES_TO_CUSTOMERS', 1);
         $this->changeCustomer(Configure::read('test.selfServiceCustomerId'), 'invoices_per_email_enabled', 0);
         $this->loginAsSuperadmin();
-        $this->get('/admin/customers/changeStatus/' . Configure::read('test.selfServiceCustomerId'). '/1/0');
+        $this->post('/admin/customers/changeStatus/' . Configure::read('test.selfServiceCustomerId'). '/1/0', []);
         $this->loginAsSelfServiceCustomer();
         $this->addProductToSelfServiceCart(ProductsFixture::ID_ARTICHOKE, 1, 0);
         $this->addProductToSelfServiceCart(351, 1, '0,5');
@@ -453,7 +453,7 @@ class SelfServiceControllerTest extends AppCakeTestCase
         $this->changeConfiguration('FCS_SEND_INVOICES_TO_CUSTOMERS', 1);
         $this->changeCustomer(Configure::read('test.selfServiceCustomerId'), 'invoices_per_email_enabled', 0);
         $this->loginAsSuperadmin();
-        $this->get('/admin/customers/changeStatus/' . Configure::read('test.selfServiceCustomerId'). '/1/0');
+        $this->post('/admin/customers/changeStatus/' . Configure::read('test.selfServiceCustomerId'). '/1/0', []);
         $this->loginAsSelfServiceCustomer();
         $this->addProductToSelfServiceCart(ProductsFixture::ID_ARTICHOKE, 1, 0);
         $this->addProductToSelfServiceCart(351, 1, '0,5');
@@ -569,9 +569,25 @@ class SelfServiceControllerTest extends AppCakeTestCase
                 'customerId' => $selfServiceCustomerId,
             ],
         ]);
-        $this->get($this->Slug->getAutoLoginAsSelfServiceCustomer(1));
+        $this->post($this->Slug->getAutoLoginAsSelfServiceCustomer(1), []);
         $this->assertSession($selfServiceCustomerId, 'Auth');
         $this->assertRedirect($this->Slug->getSelfService());
+    }
+
+    public function testAutoLoginAsSelfServiceCustomerWithGetIsNotAllowed(): void
+    {
+        $selfServiceCustomerId = Configure::read('test.selfServiceCustomerId');
+        $this->changeCustomer($selfServiceCustomerId, 'active', 1);
+        Configure::write('app.selfServiceLoginCustomers', [
+            [
+                'id' => 1,
+                'label' => 'SB-Kunde',
+                'customerId' => $selfServiceCustomerId,
+            ],
+        ]);
+        $this->get($this->Slug->getAutoLoginAsSelfServiceCustomer(1));
+        $this->assertResponseCode(405);
+        $this->assertSessionNotHasKey('Auth');
     }
 
     public function testEmptyCartOnLogoutSelfServiceCustomer(): void
@@ -619,7 +635,7 @@ class SelfServiceControllerTest extends AppCakeTestCase
                 'customerId' => $selfServiceCustomerId,
             ],
         ]);
-        $this->get($this->Slug->getAutoLoginAsSelfServiceCustomer(1));
+        $this->post($this->Slug->getAutoLoginAsSelfServiceCustomer(1), []);
         $this->assertFlashMessage('Anmelden ist fehlgeschlagen.');
         $this->assertRedirect($this->Slug->getHome());
     }

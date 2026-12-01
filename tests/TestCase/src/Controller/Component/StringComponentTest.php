@@ -180,4 +180,14 @@ class StringComponentTest extends AppCakeTestCase
             $this->assertEquals($test['slug'], $result);
         }
     }
+
+    public function testCreateRandomStringDoesNotDependOnSeed(): void
+    {
+        mt_srand(42);
+        $first = StringComponent::createRandomString(12);
+        mt_srand(42);
+        $second = StringComponent::createRandomString(12);
+        mt_srand();
+        $this->assertNotEquals($first, $second);
+    }
 }

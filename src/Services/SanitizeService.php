@@ -40,6 +40,20 @@ class SanitizeService
         return $item;
     }
 
+    public function purifyBasicFormatting(string $string): string
+    {
+        return $this->purifyAllowedHtml($string, 'b,strong,i,em,br');
+    }
+
+    public function purifyAllowedHtml(string $string, string $allowedHtml): string
+    {
+        $config = \HTMLPurifier_Config::createDefault();
+        $config->set('Cache.SerializerPath', TMP . 'cache' . DS . 'html_purifier');
+        $config->set('HTML.Allowed', $allowedHtml);
+        $purifier = new \HTMLPurifier($config);
+        return trim($purifier->purify($string));
+    }
+
     /**
      * @param array<string, mixed> $data
      * @param list<string> $excludedFields

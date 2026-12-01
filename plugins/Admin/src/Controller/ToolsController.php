@@ -162,8 +162,20 @@ class ToolsController extends AdminAppController
     {
         $this->request = $this->request->withParam('_ext', 'json');
 
+        $filename = (string) $this->getRequest()->getData('filename');
+        $tmpUploadImagesDir = Configure::read('app.tmpUploadImagesDir');
+        if (!preg_match('/^' . preg_quote($tmpUploadImagesDir . DS, '/') . '[a-zA-Z0-9]+\.[a-z]+$/', $filename)
+            || !is_file(WWW_ROOT . $filename)) {
+            $this->set([
+                'status' => 0,
+                'msg' => 'filename wrong',
+            ]);
+            $this->viewBuilder()->setOption('serialize', ['status', 'msg']);
+            return;
+        }
+
         // check if uploaded file is image file
-        $uploadedFile = $_SERVER['DOCUMENT_ROOT'] . $this->getRequest()->getData('filename');
+        $uploadedFile = WWW_ROOT . $filename;
 
         $direction = $this->getRequest()->getData('direction');
 
@@ -202,7 +214,7 @@ class ToolsController extends AdminAppController
             ->rotate($directionInDegrees)
             ->save($uploadedFile, quality: 100);
 
-        $rotatedImageSrc = $this->getRequest()->getData('filename') . '?' . StringComponent::createRandomString(3);
+        $rotatedImageSrc = $filename . '?' . StringComponent::createRandomString(3);
 
         $this->set([
             'status' => 1,

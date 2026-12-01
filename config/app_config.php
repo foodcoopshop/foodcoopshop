@@ -103,6 +103,7 @@ return [
         'selfServiceModeAutoLogoutDesktopEnabled' => true,
         'selfServiceModeShowOnlyStockProducts' => true,
         'selfServiceModeAutoGenerateInvoice' => true,
+        'selfServiceModeAutoLoginInsecureModeEnabled' => false,
         'selfServiceLoginCustomers' => [
             // [
             //     'id' => 1,
@@ -191,6 +192,15 @@ return [
         'confirmNewSuperadminPayments' => true,
 
         'isCustomerAllowedToModifyOwnOrders' => true,
+
+        /**
+         * max login attempts (email/password and barcode) per ip address within the given window (seconds)
+         * self-service terminals share one ip address, so the limit must not be too low
+         */
+        'loginRateLimit' => [
+            'limit' => 30,
+            'window' => 600,
+        ],
 
         'isCustomerAllowedToViewOwnOrders' => true,
 

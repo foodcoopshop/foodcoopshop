@@ -328,6 +328,21 @@ class PaymentsControllerTest extends AppCakeTestCase
         $this->assertRegExpWithUnquotedString('payment id ('.$addResponse->paymentId.') not correct or already approved (approval: 1)', $deleteResponse->msg);
     }
 
+    public function testDeletePaymentOfOtherCustomerAsCustomerIsForbidden(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->addCustomerPayment(Configure::read('test.superadminId'), '2,5', Payment::TYPE_PRODUCT, true);
+        $paymentId = $this->getJsonDecodedResponse()->paymentId;
+        $this->logout();
+
+        $this->loginAsCustomer();
+        $this->deletePayment($paymentId);
+        $this->assertAccessDeniedFlashMessage();
+
+        $paymentsTable = $this->getTableLocator()->get('Payments');
+        $this->assertEquals(APP_ON, $paymentsTable->get($paymentId)->status);
+    }
+
     public function testDeletePaymentAsCustomer(): void
     {
         $this->loginAsCustomer();

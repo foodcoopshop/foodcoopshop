@@ -78,8 +78,9 @@ class OrderDetailCsvWriterService extends BaseCsvWriterService
         $direction = $this->getRequestQuery('direction', 'ASC');
 
         $orderDetails = $this->getOrderDetails($manufacturerId, $productId, $customerId, $pickupDay, $orderDetailId, $deposit, $groupBy, $cartType, $taxRate, $categoryIds);
-        if (is_string($sort) && is_string($direction)) {
-            $orderDetails->orderBy([$sort => $direction]);
+        if (is_string($sort) && in_array($sort, $this->getSortableFields(), true)
+            && is_string($direction) && in_array(strtolower($direction), ['asc', 'desc'], true)) {
+            $orderDetails->orderBy([$sort => strtoupper($direction)]);
         }
         $orderDetails = $this->applyUngroupedDefaultSort($orderDetails->toArray());
 

@@ -4873,12 +4873,6 @@ msgstr "Хотите получать новости по эл.почте?"
 msgid "was_added_successfully_{0}:_{1}"
 msgstr "был успешно добавлен {0}: {1}"
 
-msgid "We_did_not_find_this_email_address."
-msgstr "Мы не нашли этот адрес эл.почты."
-
-msgid "We_successfully_sent_the_activation_link_for_your_new_password_to_you."
-msgstr "Мы успешно отправили вам ссылку для вашего нового пароля."
-
 msgid "Website"
 msgstr "Вебсайт"
 
@@ -5067,9 +5061,6 @@ msgstr "Ваша учётная запись на {0} была только чт
 
 msgid "Your_account_has_been_deleted_successfully."
 msgstr "Ваша учётная запись была успешно удалёна."
-
-msgid "Your_account_is_not_active_any_more._If_you_want_to_reactivate_it_please_write_an_email."
-msgstr "Ваша учётная запись больше не активна. Если вы хотите восстановить её, пожалуйста напишите нам эл.письмо."
 
 msgid "Your_account_was_activated"
 msgstr "Ваша учётная запись была активирована"

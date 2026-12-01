@@ -97,7 +97,7 @@ class ProductReaderServiceTest extends AppCakeTestCase
         // first product
         $this->assertEquals($manufacturerId, $productEntities[0]->id_manufacturer);
         $this->assertEquals('Brombeeren', $productEntities[0]->name);
-        $this->assertEquals('frisch geerntet alert(\'evil\')', $productEntities[0]->description_short);
+        $this->assertEquals('frisch geerntet', $productEntities[0]->description_short);
         $this->assertEquals('Brombeeren haben viel <b>Vitamin C</b> und sind sehr gesund', $productEntities[0]->description);
         $this->assertEquals('1 kg', $productEntities[0]->unity);
         $this->assertEquals(1, $productEntities[0]->is_declaration_ok);

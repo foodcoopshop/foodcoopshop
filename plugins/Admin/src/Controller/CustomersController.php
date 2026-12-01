@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Admin\Controller;
 
+use Cake\Event\EventInterface;
 use Admin\Traits\Customers\ChangePasswordTrait;
 use Admin\Traits\Customers\ChangeStatusTrait;
 use Admin\Traits\Customers\CreditBalanceSumTrait;
@@ -54,6 +55,15 @@ class CustomersController extends AdminAppController
     use RenewAuthSessionTrait;
     use ChangeShowOnlyProductsForNextWeekTrait;
     
+    public function beforeFilter(EventInterface $event): void
+    {
+        // post request without form fields from foodcoopshop.Helper.postForm, csrf token is still checked
+        if ($this->getRequest()->getParam('action') == 'changeStatus') {
+            $this->formProtectionEnabled = false;
+        }
+        parent::beforeFilter($event);
+    }
+
     public function initialize(): void
     {
         parent::initialize();

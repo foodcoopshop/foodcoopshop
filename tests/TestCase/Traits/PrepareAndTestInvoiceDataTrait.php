@@ -25,7 +25,7 @@ trait PrepareAndTestInvoiceDataTrait
 
     public function generateInvoice(int $customerId, int $paidInCash): void
     {
-        $this->get('/admin/invoices/generate.pdf?customerId='.$customerId.'&paidInCash='.$paidInCash.'&currentDay=2018-02-02');
+        $this->post('/admin/invoices/generate.pdf?customerId='.$customerId.'&paidInCash='.$paidInCash.'&currentDay=2018-02-02');
     }
 
     public function prepareOrdersAndPaymentsForInvoice(int $customerId): void

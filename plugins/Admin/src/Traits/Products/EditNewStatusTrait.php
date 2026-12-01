@@ -77,6 +77,7 @@ trait EditNewStatusTrait
 
     public function editNewStatus(int $productId, int $status): Response
     {
+        $this->getRequest()->allowMethod(['post']);
 
         $productsTable = $this->getTableLocator()->get('Products');
         $productsTable->changeNewStatus(

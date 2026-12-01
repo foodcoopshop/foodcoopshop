@@ -339,6 +339,13 @@ class CustomersControllerTest extends AppCakeTestCase
         $this->assertEquals($expectedDropdownData, $response->dropdownData);
     }
 
+    public function testGetCustomersForDropdownAsManufacturerIsForbidden(): void
+    {
+        $this->loginAsVegetableManufacturer();
+        $this->ajaxGet('/admin/customers/getCustomersForDropdown/1');
+        $this->assertAccessDeniedFlashMessage();
+    }
+
     public function testEditGroupAsSuperadmin(): void
     {
         $customersTable = $this->getTableLocator()->get('Customers');

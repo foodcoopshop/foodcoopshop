@@ -51,7 +51,6 @@ trait ChangeStatusTrait
             return;
         }
 
-        // TODO add payment owner check (also for manufacturers!)
         $paymentsTable->save(
             $paymentsTable->patchEntity(
                 $payment,

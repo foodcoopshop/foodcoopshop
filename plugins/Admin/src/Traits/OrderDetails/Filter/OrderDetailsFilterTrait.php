@@ -24,6 +24,29 @@ use App\Controller\Component\StringComponent;
  */
 trait OrderDetailsFilterTrait
 {
+    /**
+     * @return list<string>
+     */
+    public function getSortableFields(): array
+    {
+        return [
+            'OrderDetails.product_amount',
+            'OrderDetails.product_name',
+            'OrderDetails.total_price_tax_incl',
+            'OrderDetails.deposit',
+            'OrderDetails.order_state',
+            'OrderDetails.pickup_day',
+            'Manufacturers.name',
+            'CustomerNameForOrder',
+            'OrderDetailUnits.product_quantity_in_units',
+            'sum_price',
+            'sum_amount',
+            'sum_deposit',
+            'sum_units',
+            'Products.name',
+        ];
+    }
+
     public function getDefaultOrderDetailId(): string
     {
         return '';

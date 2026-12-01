@@ -302,7 +302,7 @@ foodcoopshop.Upload = {
                 imageUploadForm.find('a.img-delete').on('click', function (e) {
                     var result = confirm(__('Really_delete_image?'));
                     if (result) {
-                        document.location.href = '/admin/products/deleteImage/' + objectId;
+                        foodcoopshop.Helper.postForm('/admin/products/deleteImage/' + objectId);
                     }
                 });
             }

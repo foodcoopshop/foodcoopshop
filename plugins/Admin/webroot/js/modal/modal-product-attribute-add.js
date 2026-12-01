@@ -63,7 +63,7 @@ foodcoopshop.ModalProductAttributeAdd = {
     },
 
     getSuccessHandler : function(modalSelector, productId) {
-        document.location.href = '/admin/products/addProductAttribute/' + productId + '/' + $(modalSelector + ' select.product-attributes-dropdown').val();
+        foodcoopshop.Helper.postForm('/admin/products/addProductAttribute/' + productId + '/' + $(modalSelector + ' select.product-attributes-dropdown').val());
     },
 
     getOpenHandler : function(modalSelector) {

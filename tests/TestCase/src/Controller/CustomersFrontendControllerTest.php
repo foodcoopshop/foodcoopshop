@@ -5,6 +5,7 @@ use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\LoginTrait;
 use Cake\Core\Configure;
+use Cake\I18n\DateTime;
 use Cake\TestSuite\EmailTrait;
 use Cake\TestSuite\TestEmailTransport;
 use Cake\I18n\Date;
@@ -229,14 +230,34 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
 
     public function testNewPasswordRequestWithNonExistingEmail(): void
     {
-        $this->doPostNewPasswordRequest('test@test-fcs-test.at');
-        $this->assertResponseContains('Wir haben diese E-Mail-Adresse nicht gefunden.');
+        $this->doPostNewPasswordRequest('no-member-of-this-foodcoop@mailinator.com');
+        $this->assertFlashMessage('Falls diese E-Mail-Adresse zu einem aktiven Mitgliedskonto gehört, haben wir dir soeben den Aktivierungslink für dein neues Passwort gesendet.');
+        $this->runAndAssertQueue();
+        $this->assertMailCount(0);
+    }
+
+    public function testActivateNewPasswordWithExpiredCode(): void
+    {
+        $this->doPostNewPasswordRequest(Configure::read('test.loginEmailCustomer'));
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customer = $customersTable->find('all',
+            conditions: [
+                $customersTable->aliasField('email') => Configure::read('test.loginEmailCustomer')
+            ]
+        )->first();
+        $customersTable->updateAll([
+            'activate_new_password_code_created' => DateTime::now()->subHours(25),
+        ], ['id_customer' => $customer->id_customer]);
+
+        $this->get($this->Slug->getActivateNewPassword($customer->activate_new_password_code));
+        $this->assertFlashMessage('Dein neues Passwort wurde bereits aktiviert oder der Aktivierungscode war nicht gültig.');
+        $this->assertEquals($customer->passwd, $customersTable->get($customer->id_customer)->passwd);
     }
 
     public function testNewPasswordRequestWithValidEmail(): void
     {
         $this->doPostNewPasswordRequest(Configure::read('test.loginEmailCustomer'));
-        $this->assertFlashMessage('Wir haben dir soeben den Aktivierungslink für dein neues Passwort gesendet.');
+        $this->assertFlashMessage('Falls diese E-Mail-Adresse zu einem aktiven Mitgliedskonto gehört, haben wir dir soeben den Aktivierungslink für dein neues Passwort gesendet.');
 
         $customersTable = $this->getTableLocator()->get('Customers');
         $customer = $customersTable->find('all',
@@ -427,6 +448,43 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
 
         $this->assertFlashMessage('Deine E-Mail-Adresse wurde erfolgreich aktiviert, dein Passwort wurde dir soeben zugeschickt.');
 
+    }
+
+    public function testRegistrationIgnoresProtectedFieldsOnTopLevel(): void
+    {
+        $this->registrationDataEmpty['antiSpam'] = 4;
+        $this->addValidRegistrationData();
+
+        // protected fields outside of "Customers" are merged by the marshaller and must not be applied either
+        $this->registrationDataEmpty['id_default_group'] = Customer::GROUP_SUPERADMIN;
+        $this->registrationDataEmpty['active'] = APP_ON;
+        $this->registrationDataEmpty['shopping_price'] = Customer::ZERO_PRICE;
+
+        $email = 'new-foodcoopshop-member-3@mailinator.com';
+        $customer = $this->saveAndCheckValidCustomer($this->registrationDataEmpty, $email);
+        $this->assertEquals(Customer::SELLING_PRICE, $customer->shopping_price);
+    }
+
+    public function testLoginPageEscapesRedirectWhenSignedIn(): void
+    {
+        $this->loginAsCustomer();
+        $this->get($this->Slug->getLogin("/');alert(1);//"));
+        $this->assertResponseOk();
+        $this->assertResponseNotContains("init('/');alert(1);//')");
+        $this->assertResponseContains('ModalLogout.init("\\/\\u0027);alert(1);\\/\\/");');
+    }
+
+    public function testLogoutRedirectsOnlyToLocalPaths(): void
+    {
+        $this->loginAsCustomer();
+        $this->get($this->Slug->getLogout('/neue-produkte'));
+        $this->assertRedirect('/neue-produkte');
+
+        foreach (['https://example.com', '//example.com', '/\\example.com'] as $redirect) {
+            $this->loginAsCustomer();
+            $this->get($this->Slug->getLogout($redirect));
+            $this->assertRedirect('/');
+        }
     }
 
     public function testLoginPageWithOutputStringReplacements(): void
