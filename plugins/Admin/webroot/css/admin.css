@@ -374,15 +374,16 @@ input.datepicker {
 body.order_details.index .pickup-day-filter-wrapper {
     display: flex;
     float: left;
-    width: 270px;
+    min-width: 270px;
     gap: 3px;
     align-items: baseline;
 }
 body.order_details.index .pickup-day-filter-wrapper.two-pickup-days {
-    width: 345px;
+    min-width: 345px;
 }
 body.order_details.index .weekday-as-name {
     text-align: right;
+    white-space: nowrap;
     flex-grow: 1;
 }
 body.order_details.index .add-payment-deposit-button-wrapper {
