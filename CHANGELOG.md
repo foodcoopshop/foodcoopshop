@@ -7,9 +7,9 @@
 Das Format basiert auf [keepachangelog.com](http://keepachangelog.com) und verwendet [Semantic Versioning](http://semver.org/).
 
 ## v4.3.1
-- Zahlreiche Security-Fixes.
+- Zahlreiche Security-Fixes, dieses Update sollte zeitnah installiert werden.
 
-Datum: 27.11.2026 /  [Alle Änderungen anzeigen](https://github.com/foodcoopshop/foodcoopshop/compare/v4.3.0...v4.3.1)
+Datum: 01.12.2026 /  [Alle Änderungen anzeigen](https://github.com/foodcoopshop/foodcoopshop/compare/v4.3.0...v4.3.1)
 
 ## v4.3
 
