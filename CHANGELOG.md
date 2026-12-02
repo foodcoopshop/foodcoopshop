@@ -18,7 +18,7 @@ Das Format basiert auf [keepachangelog.com](http://keepachangelog.com) und verwe
 - Die PDF-Bibliothek TCPDF wurde durch den Nachfolger tc-lib-pdf ersetzt. [I#1260](https://github.com/foodcoopshop/foodcoopshop/issues/1260) / [PR#1286](https://github.com/foodcoopshop/foodcoopshop/pull/1286) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 
 ## v4.3.1
-- Zahlreiche Security-Fixes, dieses Update sollte zeitnah installiert werden.
+- Zahlreiche Security-Fixes, dieses Update sollte zeitnah installiert werden. Die zugrundeliegende Sicherheitsanalyse stammt von @dartmann. <a href="https://github.com/dartmann"><img src="https://github.com/dartmann.png" width="20"></a>
 
 Datum: 01.12.2026 /  [Alle Änderungen anzeigen](https://github.com/foodcoopshop/foodcoopshop/compare/v4.3.0...v4.3.1)
 
