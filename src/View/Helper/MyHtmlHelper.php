@@ -584,19 +584,34 @@ class MyHtmlHelper extends HtmlHelper
      */
     public function getGroups(): array
     {
-        $groups = [];
-        if (Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS')) {
-            $groups[Customer::GROUP_SELF_SERVICE_CUSTOMER] = __('Self_service_customer');
+        $groups = $this->getAllGroups();
+        if (!Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS')) {
+            unset($groups[Customer::GROUP_SELF_SERVICE_CUSTOMER]);
         }
-        $groups[Customer::GROUP_MEMBER] = __('Member');
-        $groups[Customer::GROUP_ADMIN] = __('Admin');
-        $groups[Customer::GROUP_SUPERADMIN] = __('Superadmin');
         return $groups;
+    }
+
+    /**
+     * Complete group id => label map, independent of which groups are
+     * currently assignable. Used for label lookups so that an existing
+     * customer's group always resolves to a name, even if new assignments
+     * to that group are disabled (e.g. self service without invoices).
+     *
+     * @return array<int, string>
+     */
+    private function getAllGroups(): array
+    {
+        return [
+            Customer::GROUP_SELF_SERVICE_CUSTOMER => __('Self_service_customer'),
+            Customer::GROUP_MEMBER => __('Member'),
+            Customer::GROUP_ADMIN => __('Admin'),
+            Customer::GROUP_SUPERADMIN => __('Superadmin'),
+        ];
     }
 
     public function getGroupName(int $groupId): string
     {
-        return $this->getGroups()[$groupId];
+        return $this->getAllGroups()[$groupId] ?? '';
     }
 
     public function getCartIdFromCartFinishedUrl(string $url): int
