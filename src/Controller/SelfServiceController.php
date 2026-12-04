@@ -39,6 +39,7 @@ class SelfServiceController extends FrontendController
     {
 
         $this->disableAutoRender();
+        $a = 0;
 
         $id = (int) $this->getRequest()->getParam('id');
 
