@@ -487,6 +487,21 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         }
     }
 
+    public function testLogoutShowsFlashMessageWhenLoggedIn(): void
+    {
+        $this->loginAsCustomer();
+        $this->get($this->Slug->getLogout());
+        $this->assertRedirect('/');
+        $this->assertFlashMessage('Du hast dich erfolgreich abgemeldet.');
+    }
+
+    public function testLogoutShowsNoFlashMessageWhenNotLoggedIn(): void
+    {
+        $this->get($this->Slug->getLogout());
+        $this->assertRedirect('/');
+        $this->assertEmpty($_SESSION['Flash']['flash'] ?? null);
+    }
+
     public function testLoginPageWithOutputStringReplacements(): void
     {
         Configure::write('app.outputStringReplacements',

@@ -522,10 +522,14 @@ class CustomersController extends FrontendController
     public function logout(): Response
     {
 
+        $wasLoggedIn = $this->identity !== null;
+
         $this->emptyCartOnSelfServiceLogout();
 
         $this->getRequest()->getSession()->destroy();
-        $this->Flash->success(__('You_have_been_signed_out.'));
+        if ($wasLoggedIn) {
+            $this->Flash->success(__('You_have_been_signed_out.'));
+        }
 
         $this->Authentication->logout();
         $redirectUrl = '/';
