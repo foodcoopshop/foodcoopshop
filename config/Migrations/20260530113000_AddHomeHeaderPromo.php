@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use Cake\Core\Configure;
+use Cake\Validation\Validation;
 use App\Model\Entity\Page;
 use Cake\ORM\TableRegistry;
 use Migrations\BaseMigration;
@@ -30,6 +31,16 @@ class AddHomeHeaderPromo extends BaseMigration
             return;
         }
 
+        // The call-to-action button needs an absolute login URL, which the
+        // HeaderPromos validation enforces via urlWithProtocol (protocol +
+        // routable host). On the CLI (`migrations migrate`) App.fullBaseUrl may
+        // be empty or non-routable (e.g. http://localhost), so the built URL
+        // can fail that rule and abort the whole migration through saveOrFail.
+        // Only attach the button when the URL is actually valid; otherwise add
+        // the promo without it (an admin can add the link later).
+        $loginHref = Configure::read('App.fullBaseUrl') . Configure::read('app.slugHelper')->getLogin();
+        $hasLoginLink = Validation::url($loginHref, true);
+
         /** @var HeaderPromosTable $headerPromosTable */
         $headerPromosTable = TableRegistry::getTableLocator()->get('HeaderPromos');
         $headerPromo = $headerPromosTable->newEntity([
@@ -37,8 +48,8 @@ class AddHomeHeaderPromo extends BaseMigration
             'title' => mb_substr($title, 0, 55),
             'lead_text' => __('Come by and join us!'),
             'text' => __('Become part of our food coop and help shape a fair, regional food supply. Here you will find fresh, sustainable products directly from producers.'),
-            'primary_label' => __('Become a member'),
-            'primary_href' => Configure::read('App.fullBaseUrl') . Configure::read('app.slugHelper')->getLogin(),
+            'primary_label' => $hasLoginLink ? __('Become a member') : null,
+            'primary_href' => $hasLoginLink ? $loginHref : null,
         ]);
 
         $headerPromosTable->saveOrFail($headerPromo);

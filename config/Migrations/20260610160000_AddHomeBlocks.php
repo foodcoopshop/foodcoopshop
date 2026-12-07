@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 use Cake\I18n\I18n;
 use Cake\Core\Configure;
+use Cake\Validation\Validation;
 use App\Model\Entity\Block;
 use App\Model\Table\BlocksTable;
 use Cake\ORM\TableRegistry;
@@ -19,6 +20,16 @@ class AddHomeBlocks extends BaseMigration
         if ($this->hasExistingBlocks()) {
             return;
         }
+
+        // The "Jetzt anmelden!" button needs an absolute login URL, which the
+        // Blocks validation enforces via urlWithProtocol (protocol + routable
+        // host). On the CLI (`migrations migrate`) App.fullBaseUrl may be empty
+        // or non-routable (e.g. http://localhost), so the built URL can fail
+        // that rule and abort the whole migration through saveOrFail. Only
+        // attach the button when the URL is actually valid; otherwise create
+        // the block without it (an admin can add the link later).
+        $loginHref = Configure::read('App.fullBaseUrl') . Configure::read('app.slugHelper')->getLogin();
+        $hasLoginLink = Validation::url($loginHref, true);
 
         $blockRows = [
             [
@@ -39,8 +50,8 @@ class AddHomeBlocks extends BaseMigration
                 'image_position' => Block::IMAGE_POSITION_LEFT,
                 'heading' => "So funktioniert's!",
                 'content' => '<p>Als Mitglied kannst du jede Woche bis Dienstag Mitternacht bequem online deine Lebensmittel bestellen und sie freitags gesammelt im Abholraum abholen. Du hilfst bei kleinen organisatorischen Aufgaben mit - zum Beispiel bei der Ausgabe, Planung oder Kommunikation. Dadurch bleibt die FoodCoop unabhängig und gemeinschaftlich organisiert. Du musst kein Profi sein: Jede Person bringt ein, was möglich ist.<br></p>',
-                'primary_label' => 'Jetzt anmelden!',
-                'primary_href' => Configure::read('App.fullBaseUrl') . Configure::read('app.slugHelper')->getLogin(),
+                'primary_label' => $hasLoginLink ? 'Jetzt anmelden!' : null,
+                'primary_href' => $hasLoginLink ? $loginHref : null,
                 'secondary_label' => null,
                 'secondary_href' => null,
                 'position' => 1,
