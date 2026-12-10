@@ -592,11 +592,6 @@ class MyHtmlHelper extends HtmlHelper
     }
 
     /**
-     * Complete group id => label map, independent of which groups are
-     * currently assignable. Used for label lookups so that an existing
-     * customer's group always resolves to a name, even if new assignments
-     * to that group are disabled (e.g. self service without invoices).
-     *
      * @return array<int, string>
      */
     private function getAllGroups(): array
