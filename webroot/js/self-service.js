@@ -17,7 +17,7 @@ foodcoopshop.SelfService = {
     currentLogoutTimer : 0,
 
     init : function() {
-        foodcoopshop.ModalLogout.init(document.location.href);
+        foodcoopshop.ModalLogout.init(document.location.pathname + document.location.search);
         foodcoopshop.ColorMode.init();
         this.initWindowResize();
         this.initSearchForm();
@@ -265,7 +265,7 @@ foodcoopshop.SelfService = {
                 foodcoopshop.SelfService.currentLogoutTimer--;
                 foodcoopshop.SelfService.renderTimer();
                 if (foodcoopshop.SelfService.currentLogoutTimer == 0) {
-                    document.location.href = '/' + __('route_sign_out') + '?redirect=' + document.location.href;
+                    document.location.href = '/' + __('route_sign_out') + '?redirect=' + encodeURIComponent(document.location.pathname + document.location.search);
                 }
             },
             recurIdleCall : true,
