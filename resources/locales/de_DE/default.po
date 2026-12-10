@@ -1488,18 +1488,6 @@ msgstr "Datum der Aufladung"
 msgid "Date_when_payment_was_received_on_bank_account"
 msgstr "Datum des Zahlungseinganges am Bankkonto"
 
-msgid "datepicker_close"
-msgstr "schließen"
-
-msgid "datepicker_next"
-msgstr "vor"
-
-msgid "datepicker_prev"
-msgstr "zurück"
-
-msgid "datepicker_today"
-msgstr "heute"
-
 msgid "Day_of_month"
 msgstr "Tag (Monat)"
 

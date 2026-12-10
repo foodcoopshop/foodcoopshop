@@ -38,6 +38,7 @@
     "tom-select": "^2.7.0",
     "tooltipster": "^4.2.8",
     "uglify-js": "^3.19.3",
+    "vanilla-calendar-pro": "^3.4.2",
     "webrtc-adapter": "^9.0.6"
   }
 }

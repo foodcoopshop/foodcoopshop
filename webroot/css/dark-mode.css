@@ -277,9 +277,6 @@ body.dark.admin .vertical.menu > li img.logo {
 body.dark ul.menu.vertical:not(#user-menu):not(#footer-menu) a:hover,
 body.dark ul.menu.vertical:not(#user-menu):not(#footer-menu) a.active,
 body.dark #footer a:hover,
-body.dark .ui-datepicker-calendar .ui-state-active {
-    text-decoration: underline ! important;
-}
 body.dark .blog-wrapper .swiper-button-prev,
 body.dark .blog-wrapper .swiper-button-next,
 body.dark #scroll-to-top a {

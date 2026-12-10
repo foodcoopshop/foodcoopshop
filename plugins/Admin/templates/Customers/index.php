@@ -22,8 +22,7 @@ use Cake\ORM\TableRegistry;
 <div id="customers-list">
     <?php
     $this->element('addScript', [
-        'script' => Configure::read('app.jsNamespace') . ".Helper.initDatepicker();
-            $('input.datepicker').datepicker();".
+        'script' => Configure::read('app.jsNamespace') . ".Helper.initDatepicker('input.datepicker');".
             Configure::read('app.jsNamespace') . ".Admin.init();" .
             Configure::read('app.jsNamespace') . ".ModalCustomerStatusEdit.init();" .
             Configure::read('app.jsNamespace') . ".ModalCustomerGroupEdit.init();" .

@@ -221,8 +221,7 @@ foodcoopshop.ModalPaymentAdd = {
 
         $(modalSelector + ' input[type="number"]').focus();
 
-        foodcoopshop.Helper.initDatepicker();
-        $(modalSelector).find('input.datepicker').datepicker({  maxDate: '0'});
+        foodcoopshop.Helper.initDatepicker($(modalSelector).find('input.datepicker'), {dateMax: 'today'});
 
     }
 

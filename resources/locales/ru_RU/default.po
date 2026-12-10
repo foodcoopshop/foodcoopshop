@@ -1360,18 +1360,6 @@ msgstr "Дата загрузки"
 msgid "Date_when_payment_was_received_on_bank_account"
 msgstr "Дата поступления платежа на банковский счёт"
 
-msgid "datepicker_close"
-msgstr "закрыть"
-
-msgid "datepicker_next"
-msgstr "след"
-
-msgid "datepicker_prev"
-msgstr "пред"
-
-msgid "datepicker_today"
-msgstr "сегодня"
-
 msgid "Day_of_month"
 msgstr "День месяца"
 

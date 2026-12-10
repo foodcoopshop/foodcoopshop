@@ -19,8 +19,7 @@ use Cake\Core\Configure;
 use App\Model\Entity\Payment;
 
 $this->element('addScript', [
-    'script' => Configure::read('app.jsNamespace') . ".Helper.initDatepicker();
-        $('input.datepicker').datepicker();" .
+    'script' => Configure::read('app.jsNamespace') . ".Helper.initDatepicker('input.datepicker');" .
         Configure::read('app.jsNamespace') . ".Admin.init();".
         Configure::read('app.jsNamespace') . ".Helper.initTooltip('.payment-approval-comment');".
         Configure::read('app.jsNamespace') . ".Admin.selectMainMenuAdmin('".__('Website_administration')."', '".__('Financial_reports')."');".

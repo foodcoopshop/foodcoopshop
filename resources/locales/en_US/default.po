@@ -1411,18 +1411,6 @@ msgstr "Date of upload"
 msgid "Date_when_payment_was_received_on_bank_account"
 msgstr "Date when payment was received on the bank account"
 
-msgid "datepicker_close"
-msgstr "close"
-
-msgid "datepicker_next"
-msgstr "next"
-
-msgid "datepicker_prev"
-msgstr "prev"
-
-msgid "datepicker_today"
-msgstr "today"
-
 msgid "Day_of_month"
 msgstr "Day of month"
 

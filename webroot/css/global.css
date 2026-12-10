@@ -728,3 +728,34 @@ tr.selected > td > div > i.far, table:not(.no-hover) tr:hover > td > div > i.far
 button:focus:not(:focus-visible) {
     box-shadow: none;
 }
+
+/* vanilla-calendar-pro (datepicker) */
+.vc[data-vc-input] {
+    z-index: 100001; /* above .modal */
+}
+.vc[data-vc-input][data-vc-calendar-hidden] {
+    transition: none; /* hide immediately, eg. when clicking into another date field */
+}
+.vc {
+    font-family: inherit;
+    --vc-date-selected-bg: var(--theme-color);
+    --vc-date-selected-color: #fff;
+    --vc-date-weekend-selected-bg: var(--theme-color);
+    --vc-date-weekend-selected-color: #fff;
+    --vc-months-years-bg-selected: var(--theme-color);
+    --vc-months-years-color-selected: #fff;
+}
+[data-vc-theme=dark].vc {
+    --vc-bg: var(--dark-mode-main-bg-color);
+    --vc-date-bg: var(--dark-mode-main-bg-color);
+    --vc-date-color: #bbb;
+    --vc-date-hover-bg: #2a2a2a;
+    --vc-date-bg-hover: #2a2a2a;
+    --vc-date-today-bg: #2a2a2a;
+    --vc-date-hover-edge-bg: #2a2a2a;
+    --vc-date-weekend-hover-edge-bg: #2a2a2a;
+    --vc-date-selected-outside-bg: #2a2a2a;
+    --vc-date-weekend-outside-bg: var(--dark-mode-main-bg-color);
+    --vc-date-weekend-outside-hover-bg: #2a2a2a;
+    border: 1px solid #444;
+}

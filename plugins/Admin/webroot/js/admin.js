@@ -592,23 +592,22 @@ foodcoopshop.Admin = {
 
     initNextAndPreviousDayLinks: function () {
         $('.btn-previous-day').on('click', function () {
-            var datepicker = $(this).next();
-            var date = datepicker.datepicker('getDate');
-            date.setDate(date.getDate() - 1);
-            datepicker.datepicker('setDate', date);
-            if ($(this).closest('.filter-container').length > 0) {
-                foodcoopshop.Admin.triggerFilter();
-            }
+            foodcoopshop.Admin.changeDateOfDatepickerInput($(this).next(), -1);
         });
         $('.btn-next-day').on('click', function () {
-            var datepicker = $(this).prev();
-            var date = datepicker.datepicker('getDate');
-            date.setDate(date.getDate() + 1);
-            datepicker.datepicker('setDate', date);
-            if ($(this).closest('.filter-container').length > 0) {
-                foodcoopshop.Admin.triggerFilter();
-            }
+            foodcoopshop.Admin.changeDateOfDatepickerInput($(this).prev(), 1);
         });
+    },
+
+    changeDateOfDatepickerInput: function (input, days) {
+        var date = foodcoopshop.Helper.parseDatepickerDate(input.val()) || new Date();
+        date.setDate(date.getDate() + days);
+        input.val(foodcoopshop.Helper.formatDatepickerDate(date));
+        // do not trigger change event, filter form would be submitted twice
+        foodcoopshop.Helper.syncDatepickerWithInput(input.get(0));
+        if (input.closest('.filter-container').length > 0) {
+            foodcoopshop.Admin.triggerFilter();
+        }
     },
 
     setProductUnitData : function(elementToAttach, productUnitObject) {
