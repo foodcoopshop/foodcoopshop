@@ -1698,6 +1698,12 @@ body.pages.home .home-block-text h3 {
 body.pages.home .home-block-text li {
     line-height: 1.45 !important;
 }
+body.pages.home .home-block-text small {
+    display: inline-block;
+    font-size: 14px;
+    line-height: 1.4;
+    margin-top: 16px;
+}
 
 body.pages.home .home-block-text img,
 body.pages.home .home-block-text video,

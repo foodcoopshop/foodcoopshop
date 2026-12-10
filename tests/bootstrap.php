@@ -51,6 +51,7 @@ $markAsMigratedMigrations = [
     '20261015140100_AddConfigurationInfoChannels',
     '20261019120000_AddConfigurationMemberTypesEnabled',
     '20261118120000_AddConfigurationPickupDayExceptions',
+    '20261210120000_UpdateHomeBlocks',
 ];
 foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);
