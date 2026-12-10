@@ -14,8 +14,10 @@ declare(strict_types=1);
  * @copyright     Copyright (c) Mario Rothauer, https://www.rothauer-it.com
  * @link          https://www.foodcoopshop.com
  */
+use App\Model\Entity\Customer;
 use App\Test\TestCase\AppCakeTestCase;
 use App\View\Helper\MyHtmlHelper;
+use Cake\Core\Configure;
 use PHPUnit\Framework\Attributes\DataProvider;
 use App\View\AppView;
 
@@ -50,6 +52,32 @@ class MyHtmlHelperTest extends AppCakeTestCase
     public function testRemoveTimestampFromFile(string $filename, string $result): void
     {
         $this->assertEquals($result, $this->MyHtmlHelper->removeTimestampFromFile($filename));
+    }
+
+    public function testGetGroupNameReturnsSelfServiceLabelWhenInvoicesDisabled(): void
+    {
+        Configure::write('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS', 0);
+        $this->assertEquals(
+            __('Self_service_customer'),
+            $this->MyHtmlHelper->getGroupName(Customer::GROUP_SELF_SERVICE_CUSTOMER),
+        );
+    }
+
+    public function testGetGroupNameReturnsEmptyStringForUnknownGroup(): void
+    {
+        $this->assertSame('', $this->MyHtmlHelper->getGroupName(999));
+    }
+
+    public function testGetGroupsExcludesSelfServiceWhenInvoicesDisabled(): void
+    {
+        Configure::write('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS', 0);
+        $this->assertArrayNotHasKey(Customer::GROUP_SELF_SERVICE_CUSTOMER, $this->MyHtmlHelper->getGroups());
+    }
+
+    public function testGetGroupsContainsSelfServiceWhenInvoicesEnabled(): void
+    {
+        Configure::write('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS', 1);
+        $this->assertArrayHasKey(Customer::GROUP_SELF_SERVICE_CUSTOMER, $this->MyHtmlHelper->getGroups());
     }
 
     /**
