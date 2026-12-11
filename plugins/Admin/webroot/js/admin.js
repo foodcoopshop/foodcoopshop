@@ -600,11 +600,11 @@ foodcoopshop.Admin = {
     },
 
     changeDateOfDatepickerInput: function (input, days) {
-        var date = foodcoopshop.Helper.parseDatepickerDate(input.val()) || new Date();
+        var date = foodcoopshop.Datepicker.parseDate(input.val()) || new Date();
         date.setDate(date.getDate() + days);
-        input.val(foodcoopshop.Helper.formatDatepickerDate(date));
+        input.val(foodcoopshop.Datepicker.formatDate(date));
         // do not trigger change event, filter form would be submitted twice
-        foodcoopshop.Helper.syncDatepickerWithInput(input.get(0));
+        foodcoopshop.Datepicker.syncWithInput(input.get(0));
         if (input.closest('.filter-container').length > 0) {
             foodcoopshop.Admin.triggerFilter();
         }

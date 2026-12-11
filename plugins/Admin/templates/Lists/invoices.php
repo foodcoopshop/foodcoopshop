@@ -21,7 +21,7 @@ use Cake\Core\Configure;
 
         <?php
         $this->element('addScript', [
-        'script' => Configure::read('app.jsNamespace') . ".Helper.initDatepicker('input.datepicker');".
+        'script' => Configure::read('app.jsNamespace') . ".Datepicker.init('input.datepicker');".
             Configure::read('app.jsNamespace') . ".Admin.init();
         "
         ]);

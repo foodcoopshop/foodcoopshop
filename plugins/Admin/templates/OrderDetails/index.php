@@ -22,7 +22,7 @@ use App\Model\Entity\OrderDetail;
 
     <?php
     $this->element('addScript', [
-        'script' => Configure::read('app.jsNamespace') . ".Helper.initDatepicker('input.datepicker');".
+        'script' => Configure::read('app.jsNamespace') . ".Datepicker.init('input.datepicker');".
             Configure::read('app.jsNamespace').".Admin.init();" .
             Configure::read('app.jsNamespace').".Helper.setFullBaseUrl('" . Configure::read('App.fullBaseUrl') . "');" .
             Configure::read('app.jsNamespace').".Helper.setIsManufacturer(" . $identity->isManufacturer() . ");" .

@@ -124,7 +124,7 @@ foodcoopshop.ModalOrderDetailPickupDayEdit = {
 
         var datepickerInput = $('#dialogChangePickupDay');
         datepickerInput.val($('.filter-container input[name="pickupDay[]"]').val());
-        foodcoopshop.Helper.initDatepicker(datepickerInput);
+        foodcoopshop.Datepicker.init(datepickerInput);
 
         foodcoopshop.Editor.initSmall('dialogEditPickupDayReason', true);
 

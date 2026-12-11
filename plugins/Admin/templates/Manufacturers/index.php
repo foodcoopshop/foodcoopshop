@@ -22,7 +22,7 @@ use Cake\ORM\TableRegistry;
     <?php
     $this->element('addScript', [
         'script' =>
-            Configure::read('app.jsNamespace') . ".Helper.initDatepicker('input.datepicker');".
+            Configure::read('app.jsNamespace') . ".Datepicker.init('input.datepicker');".
             Configure::read('app.jsNamespace') . ".Admin.init();" .
             Configure::read('app.jsNamespace') . ".Admin.initEmailToAllButton();" .
             Configure::read('app.jsNamespace') . ".ModalImage.init('a.open-with-modal');" .

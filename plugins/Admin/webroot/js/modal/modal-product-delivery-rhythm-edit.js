@@ -136,15 +136,15 @@ foodcoopshop.ModalProductDeliveryRhythmEdit = {
 
         var firstDeliveryDayInput = $(modalSelector + ' #dialogDeliveryRhythmFirstDeliveryDay');
         firstDeliveryDayInput.val(selectedFirstDeliveryDay);
-        foodcoopshop.Helper.initDatepicker(firstDeliveryDayInput);
+        foodcoopshop.Datepicker.init(firstDeliveryDayInput);
 
         var orderPossibleUntilInput = $(modalSelector + ' #dialogDeliveryRhythmOrderPossibleUntil');
         orderPossibleUntilInput.val(selectedOrderPossibleUntil);
-        foodcoopshop.Helper.initDatepicker(orderPossibleUntilInput);
+        foodcoopshop.Datepicker.init(orderPossibleUntilInput);
 
         var sendOrderListDayInput = $(modalSelector + ' #dialogDeliveryRhythmSendOrderListDay');
         sendOrderListDayInput.val(selectedSendOrderListDay);
-        foodcoopshop.Helper.initDatepicker(sendOrderListDayInput);
+        foodcoopshop.Datepicker.init(sendOrderListDayInput);
 
         foodcoopshop.Modal.bindSuccessButton(modalSelector, function() {
             foodcoopshop.ModalProductDeliveryRhythmEdit.getSuccessHandler(modalSelector, productIds);

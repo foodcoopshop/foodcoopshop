@@ -18,7 +18,7 @@ declare(strict_types=1);
 use Cake\Core\Configure;
 
 $this->element('addScript', [
-    'script' => Configure::read('app.jsNamespace') . ".Helper.initDatepicker('input.datepicker');" .
+    'script' => Configure::read('app.jsNamespace') . ".Datepicker.init('input.datepicker');" .
         Configure::read('app.jsNamespace') . ".Admin.init();".
         Configure::read('app.jsNamespace') . ".Admin.selectMainMenuAdmin('".__('Website_administration')."', '".__('Financial_reports')."');".
         Configure::read('app.jsNamespace') . ".Admin.initCustomerMultiDropdown(" . json_encode($customerIds) . ", 0, 1);".

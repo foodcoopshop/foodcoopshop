@@ -73,6 +73,7 @@ class AssetsProvider
             'asset-separator.js',
             'jquery-ui/dist/jquery-ui.js',
             'vanilla-calendar-pro/index.js',
+            'datepicker.js',
             'blueimp-file-upload/js/jquery.fileupload.js',
             'jquery-backstretch/jquery.backstretch.js',
             'tooltipster/dist/js/tooltipster.bundle.js',

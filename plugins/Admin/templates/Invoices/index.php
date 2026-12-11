@@ -19,7 +19,7 @@ use Cake\Core\Configure;
 use Cake\I18n\DateTime;
 
 $this->element('addScript', [
-    'script' => Configure::read('app.jsNamespace') . ".Helper.initDatepicker('input.datepicker');" .
+    'script' => Configure::read('app.jsNamespace') . ".Datepicker.init('input.datepicker');" .
         Configure::read('app.jsNamespace') . ".Admin.init();".
         Configure::read('app.jsNamespace') . ".Admin.initCustomerMultiDropdown(" . json_encode($customerIds) . ", 0, 1);".
         Configure::read('app.jsNamespace') . ".ModalInvoiceForCustomerCancel.init();".
