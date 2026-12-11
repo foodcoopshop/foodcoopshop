@@ -81,7 +81,7 @@ a:not([href]):not([tabindex]):focus {
 }
 table.list a:not(.btn),
 body.admin form .input a:not(.btn),
-body.admin.modal-open .modal a:not(.btn):not(.upload-button),
+body.admin.modal-open .modal a:not(.btn):not(.upload-button):not(.modify-icon),
 body.admin h2 span a,
 .tooltipster-box .tooltipster-content a {
     color: #333 ! important;
@@ -104,7 +104,7 @@ body.admin h2 span a:hover,
 .btn-success:active {
     border-color: transparent;
 }
-a:not(.btn):not(.btn-arrow):not(.swiper-button-prev):not(.swiper-button-next):not(.dropdown-item):hover:not(.pagination-link):hover {
+a:not(.btn):not(.btn-arrow):not(.swiper-button-prev):not(.swiper-button-next):not(.dropdown-item):not(.modify-icon):hover:not(.pagination-link):hover {
     text-decoration: underline ! important;
 }
 .swiper-button-next,

@@ -52,7 +52,7 @@ foodcoopshop.SyncProducts = {
     },
 
     showLocalProductList : function (products) {
-        products = $.parseJSON(products);
+        products = JSON.parse(products);
         this.renderProductList(products, 'local');
     },
 

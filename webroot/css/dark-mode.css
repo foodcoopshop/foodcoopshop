@@ -172,7 +172,7 @@ body.dark .btn-success {
     color: var(--dark-mode-2nd-font-color);
 }
 body.dark .vertical.menu a,
-body.dark.admin.modal-open .modal a:not(.btn):not(.upload-button),
+body.dark.admin.modal-open .modal a:not(.btn):not(.upload-button):not(.modify-icon),
 body.dark.admin table.list a:not(.btn),
 body.dark.admin h2 span a,
 body.dark.admin form .input a:not(.btn),
@@ -378,4 +378,9 @@ body.dark #modal-shopping-list .shopping-list-rows,
 body.dark #modal-shopping-list .shopping-list-row + .shopping-list-row,
 body.dark #modal-shopping-list-edit .shopping-list-rows {
     border-color: var(--dark-mode-2nd-bg-color);
+}
+
+/* FilePond uses light-dark() for its colors */
+body.dark file-pond {
+    color-scheme: dark;
 }

@@ -611,7 +611,7 @@ foodcoopshop.Admin = {
     },
 
     setProductUnitData : function(elementToAttach, productUnitObject) {
-        elementToAttach.data('product-unit-object', $.parseJSON(productUnitObject));
+        elementToAttach.data('product-unit-object', JSON.parse(productUnitObject));
     },
 
     getParentLocation: function() {

@@ -80,6 +80,7 @@ if ($this->plugin != 'Admin') {
 }
 echo $this->element('localizedJavascript');
 echo $this->element('renderJs', ['configs' => $jsConfigs]);
+echo $this->Html->script('filepond-init', ['type' => 'module']);
 
 if ($isMobile) {
     echo '<div class="is-mobile-detector"></div>';

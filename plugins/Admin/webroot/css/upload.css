@@ -60,29 +60,41 @@
     margin-top: -26px;
     font-weight: 600;
 }
+/* dark translucent background works on any image, in light and dark mode */
 .modal .mini-upload-form .modify-icon {
     position: absolute;
-    top: 0px;
-    border: 1px solid transparent;
-    padding: 10px;
-    line-height: 10px;
-    opacity:0.7;
-}
-.modal .mini-upload-form .modify-icon {
-    border: 1px solid black;
-    background: white;
+    top: 8px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    background: rgba(0, 0, 0, 0.6);
 }
 .modal .mini-upload-form .modify-icon:hover {
-    background: #ccc;
+    background: rgba(0, 0, 0, 0.85);
+}
+/* fa-lg sets a tiny line-height and shifts the icon down, which breaks vertical centering */
+.modal .mini-upload-form .modify-icon i {
+    line-height: 1;
+    vertical-align: 0;
+}
+.modal .mini-upload-form .img-rotate-acw i,
+.modal .mini-upload-form .img-rotate-cw i {
+    color: #fff;
 }
 .modal .mini-upload-form .img-rotate-acw {
-    left: 0px;
+    left: 8px;
 }
 .modal .mini-upload-form .img-rotate-cw {
-    left: 42px;
+    left: 52px;
 }
 .modal .mini-upload-form .img-delete {
-    right: 0px;
+    right: 8px;
 }
 .add-image-button {
     float: left;

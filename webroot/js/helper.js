@@ -182,7 +182,7 @@ foodcoopshop.Helper = {
 
     setFutureOrderDetails: function(futureOrderDetails) {
 
-        futureOrderDetails = $.parseJSON(futureOrderDetails);
+        futureOrderDetails = JSON.parse(futureOrderDetails);
 
         if (futureOrderDetails.length == 0) {
             return;

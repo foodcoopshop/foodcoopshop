@@ -109,8 +109,8 @@ foodcoopshop.SyncProductData = {
         var localStorageCredentialsCount = foodcoopshop.SyncBase.loadCredentialsFromLocalStorage();
         foodcoopshop.SyncBase.showSyncForm();
         foodcoopshop.SyncBase.reformatProductListRows($('table.list'), true);
-        this.syncProducts = $.parseJSON(syncProducts);
-        this.products = $.parseJSON(products);
+        this.syncProducts = JSON.parse(syncProducts);
+        this.products = JSON.parse(products);
         this.bindSyncProductDataButton();
         this.bindShowPreviewButton();
 
@@ -617,7 +617,7 @@ foodcoopshop.SyncProductData = {
                                     if (product.localProductId == syncProduct.id_product) {
                                         var dataIndex = $(this)[0].data;
                                         var newValue;
-                                        if ($.type(dataIndex) == 'string') {
+                                        if (typeof dataIndex === 'string') {
                                             newValue = foodcoopshop.Helper.resolveIndex(dataIndex, syncProduct);
                                             if ($.inArray(attributeName, ['active', 'is_stock_product']) !== -1) {
                                                 newValue = newValue ? 1 : 0; // transform true or false to 1 or 0
@@ -631,7 +631,7 @@ foodcoopshop.SyncProductData = {
                                             attributes[attributeName] = newValue;
                                         }
                                         // if data is an object (eg. quantity)
-                                        if ($.type(dataIndex) == 'object') {
+                                        if ($.isPlainObject(dataIndex)) {
                                             attributes[attributeName] = [];
                                             var dataIndexKeys = Object.keys(dataIndex);
                                             newValue = [];
@@ -639,15 +639,13 @@ foodcoopshop.SyncProductData = {
                                                 var newIndex = dataIndexKeys[index];
                                                 newValue[newIndex] = foodcoopshop.Helper.resolveIndex(dataIndex[dataI], syncProduct);
 
-                                                if ($.type(newValue[newIndex] == 'string')) {
-                                                    // converting delivery_rhythm_first_delivery_day and delivery_rhythm_order_possible_until to 'YYYY-mm-dd'
-                                                    var regex = new RegExp(/00:00:00+00:00/);
-                                                    if (regex.test(newValue[newIndex])) {
-                                                        newValue[newIndex] = newValue[newIndex].substr(0, 10);
-                                                    }
-                                                    if ($.inArray(dataI, ['stock_available_always_available']) !== -1) {
-                                                        newValue[newIndex] = newValue[newIndex] ? 1 : 0; // transform true or false to 1 or 0
-                                                    }
+                                                // converting delivery_rhythm_first_delivery_day and delivery_rhythm_order_possible_until to 'YYYY-mm-dd'
+                                                var regex = new RegExp(/00:00:00+00:00/);
+                                                if (regex.test(newValue[newIndex])) {
+                                                    newValue[newIndex] = newValue[newIndex].substr(0, 10);
+                                                }
+                                                if ($.inArray(dataI, ['stock_available_always_available']) !== -1) {
+                                                    newValue[newIndex] = newValue[newIndex] ? 1 : 0; // transform true or false to 1 or 0
                                                 }
 
                                             });

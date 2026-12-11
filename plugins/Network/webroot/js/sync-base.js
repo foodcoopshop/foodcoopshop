@@ -85,7 +85,7 @@ foodcoopshop.SyncBase = {
             return 0;
         }
 
-        var storedCredentials = $.parseJSON(credentials);
+        var storedCredentials = JSON.parse(credentials);
         for (var credential of storedCredentials) {
             var loginForm = $('form.sync-login-form[data-sync-domain=\'' + credential.domain +'\']');
             loginForm.find('input.username').val(credential.username);
@@ -163,7 +163,7 @@ foodcoopshop.SyncBase = {
                     foodcoopshop.Helper.removeFlashMessage();
 
                     // "arguments" have different data strucure when only one login form is available or used
-                    var oneRequest = $.type(arguments[1]) === 'string';
+                    var oneRequest = typeof arguments[1] === 'string';
                     var responseObjects = [];
 
                     if (!oneRequest) {
