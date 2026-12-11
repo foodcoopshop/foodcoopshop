@@ -1,7 +1,7 @@
 module.exports = [
     {
         languageOptions: {
-            ecmaVersion: 2020,
+            ecmaVersion: 2022,
             globals: {
                 bootstrap: true,
                 Chart: true,
