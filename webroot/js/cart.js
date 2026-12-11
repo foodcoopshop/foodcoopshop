@@ -54,7 +54,7 @@ foodcoopshop.Cart = {
      */
     initCartProducts: function (cartProducts) {
 
-        cartProducts = $.parseJSON(cartProducts).reverse();
+        cartProducts = JSON.parse(cartProducts).reverse();
         if (cartProducts.length == 0) {
             return;
         }
@@ -103,7 +103,7 @@ foodcoopshop.Cart = {
     },
 
     initCartErrors: function (cartErrors) {
-        cartErrors = $.parseJSON(cartErrors);
+        cartErrors = JSON.parse(cartErrors);
         for (var key in cartErrors) {
             var container;
             var errorMessageString = '<ul class="error-message ' + key + '"><li>' + cartErrors[key].join('</li><li>') + '</li></ul>';

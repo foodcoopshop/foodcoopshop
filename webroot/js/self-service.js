@@ -219,7 +219,7 @@ foodcoopshop.SelfService = {
     },
 
     initCartErrors: function (cartErrors) {
-        cartErrors = $.parseJSON(cartErrors);
+        cartErrors = JSON.parse(cartErrors);
         for (var key in cartErrors) {
             var container;
             var errorMessageString = '<ul class="error-message ' + key + '"><li>' + cartErrors[key].join('</li><li>') + '</li></ul>';
@@ -255,21 +255,22 @@ foodcoopshop.SelfService = {
         this.resetTimer();
         this.renderTimer();
 
-        $(document).idle({
-            startAtIdle : true,
-            onActive: function(){
-                foodcoopshop.SelfService.resetTimer();
-                foodcoopshop.SelfService.renderTimer();
-            },
-            onIdle: function() {
-                foodcoopshop.SelfService.currentLogoutTimer--;
-                foodcoopshop.SelfService.renderTimer();
-                if (foodcoopshop.SelfService.currentLogoutTimer == 0) {
-                    document.location.href = '/' + __('route_sign_out') + '?redirect=' + encodeURIComponent(document.location.pathname + document.location.search);
-                }
-            },
-            recurIdleCall : true,
-            idle: 1000
+        var onIdleTick = function() {
+            foodcoopshop.SelfService.currentLogoutTimer--;
+            foodcoopshop.SelfService.renderTimer();
+            if (foodcoopshop.SelfService.currentLogoutTimer == 0) {
+                document.location.href = '/' + __('route_sign_out') + '?redirect=' + encodeURIComponent(document.location.pathname + document.location.search);
+            }
+        };
+
+        var intervalId = setInterval(onIdleTick, 1000);
+
+        // any user activity resets the countdown and restarts the 1-second interval
+        $(document).on('mousemove keydown mousedown touchstart', function() {
+            clearInterval(intervalId);
+            foodcoopshop.SelfService.resetTimer();
+            foodcoopshop.SelfService.renderTimer();
+            intervalId = setInterval(onIdleTick, 1000);
         });
 
     },

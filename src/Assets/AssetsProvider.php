@@ -67,6 +67,7 @@ class AssetsProvider
         $result = array_merge($result, [
             'i18n.js',
             'jquery/dist/jquery.js',
+            'jquery-compat.js',
             '@popperjs/core/dist/umd/popper.js',
             'bootstrap/dist/js/bootstrap.min.js',
             'tom-select/dist/js/tom-select.complete.js',

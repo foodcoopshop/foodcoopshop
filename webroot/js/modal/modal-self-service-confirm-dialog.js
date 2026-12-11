@@ -17,7 +17,7 @@ foodcoopshop.ModalSelfServiceConfirmDialog = {
 
         var modalSelector = '#self-service-confirm-dialog';
         var buttons = [];
-        dialogbuttons = $.parseJSON(dialogbuttons);
+        dialogbuttons = JSON.parse(dialogbuttons);
 
         if (dialogbuttons.length == 0) {
             return;
