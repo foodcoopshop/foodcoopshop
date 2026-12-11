@@ -67,7 +67,6 @@ class AssetsProvider
         $result = array_merge($result, [
             'i18n.js',
             'jquery/dist/jquery.js',
-            'jquery-compat.js',
             '@popperjs/core/dist/umd/popper.js',
             'bootstrap/dist/js/bootstrap.min.js',
             'tom-select/dist/js/tom-select.complete.js',
@@ -75,7 +74,6 @@ class AssetsProvider
             'jquery-ui/dist/jquery-ui.js',
             'vanilla-calendar-pro/index.js',
             'datepicker.js',
-            'blueimp-file-upload/js/jquery.fileupload.js',
             'tooltipster/dist/js/tooltipster.bundle.js',
             'jquery.scrollto/jquery.scrollTo.js',
             'modal/modal.js',

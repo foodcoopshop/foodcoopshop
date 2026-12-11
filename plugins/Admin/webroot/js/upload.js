@@ -183,57 +183,109 @@ foodcoopshop.Upload = {
         foodcoopshop.ModalUploadForm.init(button, saveMethod, 'file');
     },
 
-    initUploadButtonFile: function (modalSelector, fileUploadForm, objectId) {
+    /**
+     * FilePond is loaded as ES module (see filepond-init.js) and therefore might not be ready yet
+     */
+    whenFilePondReady : function (callback) {
+        if (foodcoopshop.FilePond) {
+            callback();
+            return;
+        }
+        $(document).one('fcs:filepond-ready', callback);
+    },
 
-        var ul = fileUploadForm.find('ul');
+    /**
+     * Replaces the file input in the upload form with a <file-pond> element that uploads
+     * the file immediately to the form's action url and calls onDone with the parsed json response
+     */
+    initFilePond : function (uploadForm, onDone) {
 
-        var button = fileUploadForm.find('.drop a.upload-button');
-        button.off('click');
-        button.on('click', function () {
-            // Simulate a click on the file input button to show the file browser dialog
-            $(this).parent().find('input').trigger('click');
-        });
+        var drop = uploadForm.find('.drop');
+        var input = drop.find('input[type="file"]');
 
-        // Initialize the jQuery File Upload plugin
-        fileUploadForm.fileupload({
+        foodcoopshop.Upload.whenFilePondReady(function () {
 
-            // This element will accept file drag/drop uploading
-            dropZone: fileUploadForm.find('.drop'),
+            var pond = document.createElement('file-pond');
+            pond.setAttribute('noattribution', '');
+            input.before(pond);
+            pond.appendChild(input[0]);
 
-            autoUpload: false,
+            var sheet = new CSSStyleSheet();
+            sheet.replaceSync(
+                // FilePond uses line-height 1.15 with overflow hidden, which cuts off descenders (g, p...) of Open Sans
+                'file-pond-entry-list::part(entry-info-main), file-pond-entry-list::part(entry-info-sub) { line-height: 1.4; }' +
+                // browse button ("PC durchsuchen") next to the drop hint, styled like the former upload button
+                'file-pond-source-description { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }' +
+                'file-pond-source-description button[data-browse] { background-color: var(--theme-color); color: #fff; font-weight: 700; font-size: 14px; line-height: 1; padding: 12px 26px; border-radius: 5px; text-decoration: none; }' +
+                'file-pond-source-description button[data-browse]:hover { opacity: 0.8; }'
+            );
+            pond.shadowRoot.adoptedStyleSheets = pond.shadowRoot.adoptedStyleSheets.concat([sheet]);
 
-            add: function (e, data) {
-                foodcoopshop.Upload.fileUploadAdd(e, data, ul);
-            },
-
-            progress: foodcoopshop.Upload.fileUploadProgress,
-
-            done: function (e, data) {
-
-                fileUploadForm.find('ul li').remove();
-                foodcoopshop.Helper.removeFlashMessage();
-
-                var result = data.result;
-                if (result.status) {
-                    var container = fileUploadForm.find('.drop');
-                    container.find('a').not('.upload-button').remove();
-                    container.prepend($('<a />').
-                        attr('href', result.filename).
-                        addClass('uploadedFile').
-                        attr('target', '_blank').
-                        text(result.text));
-                    fileUploadForm.find('ul li').remove();
-                } else {
-                    fileUploadForm.find('ul li').remove();
-                    foodcoopshop.Modal.appendFlashMessageError(modalSelector, result.msg);
-                    foodcoopshop.Modal.resetButtons(modalSelector);
+            // hide the remove / undo / cancel buttons and their "tap to ..." hints
+            var hiddenNodes = ['entry-activity-indicator-buttons', 'file-store-busy-info-sub', 'file-store-complete-info-sub'];
+            pond.EntryListView = {
+                beforeRenderNode: function (node) {
+                    if (hiddenNodes.indexOf(node.key) !== -1) {
+                        return false;
+                    }
+                    // vertically center the status text ("Upload abgeschlossen") next to file name and size
+                    if (node.key === 'entry-info' && node.props && node.props.subattrs) {
+                        node.props.subattrs = $.extend({}, node.props.subattrs, { style: 'align-items: center' });
+                    }
+                    // status texts have no part attribute, so line-height is set inline
+                    if (/^file-store-.*-info-main$/.test(node.key) && node.attrs) {
+                        node.attrs = $.extend({}, node.attrs, { style: 'line-height: 1.4' });
+                    }
+                    return node;
                 }
-            },
+            };
 
-            fail: function (e, data) {
-                // Something has gone wrong!
-                data.context.addClass('error');
-            }
+            pond.extensions = [[foodcoopshop.FilePond.FcsUploadStore, {
+                url: uploadForm.attr('action'),
+                name: input.attr('name'),
+                csrfToken: uploadForm.find('input[name="_csrfToken"]').val(),
+                // upload immediately after a file was added
+                shouldStore: function () {
+                    return true;
+                },
+                // if status is false, FilePond marks the entry as failed (removed by the entrieschange listener below)
+                onResponse: function (result, entry) {
+                    foodcoopshop.Helper.removeFlashMessage();
+                    onDone(result);
+                    if (result.status) {
+                        removeEntryDelayed(entry);
+                    }
+                }
+            }]];
+
+            // file type is validated by the server, which returns a proper error message;
+            // FilePond's own validation would only show a short hint and never upload the file
+            var skipValidation = { shouldValidate: function () { return Promise.resolve(false); } };
+            pond.FileMimeTypeValidator = skipValidation;
+            pond.FileExtensionValidator = skipValidation;
+
+            // only one file is allowed, so a finished or failed entry would block browse / drop for the next file;
+            // the uploaded image / file is shown in the form anyway, errors are shown as flash message
+            var scheduledEntryIds = {};
+            var removeEntryDelayed = function (entry) {
+                if (scheduledEntryIds[entry.id]) {
+                    return;
+                }
+                scheduledEntryIds[entry.id] = true;
+                setTimeout(function () {
+                    pond.removeEntries(entry.id);
+                }, 1000);
+            };
+            pond.addEventListener('entrieschange', function (e) {
+                e.detail.forEach(function (entry) {
+                    var hasError = Object.values(entry.extensionState || {}).some(function (extension) {
+                        return extension && extension.status && extension.status.type === 'error';
+                    });
+                    if (hasError) {
+                        removeEntryDelayed(entry);
+                    }
+                });
+            });
 
         });
 
@@ -244,53 +296,23 @@ foodcoopshop.Upload = {
 
     },
 
-    /**
-     * This function is called when a file is added to the queue;
-     * either via the browse button, or via drag/drop:
-     */
-    fileUploadAdd : function (e, data, ul) {
+    initUploadButtonFile: function (modalSelector, fileUploadForm, objectId) {
 
-        var tpl = $('<li class="working"><p></p><input type="text" value="0" data-width="48" data-height="48"'+
-            ' data-fgColor="#0788a5" data-readOnly="1" data-bgColor="#3e4043" /></li><div class="sc"></div>');
-
-        // Append the file name and file size
-        tpl.find('p').text(data.files[0].name);
-
-        // Add the HTML to the UL element
-        data.context = tpl.appendTo(ul);
-
-        // Initialize the knob plugin
-        tpl.find('input').knob();
-
-        // Listen for clicks on the cancel icon
-        tpl.find('span').on('click', function () {
-
-            if (tpl.hasClass('working')) {
-                jqXHR.abort();
+        foodcoopshop.Upload.initFilePond(fileUploadForm, function (result) {
+            if (result.status) {
+                var container = fileUploadForm.find('.drop');
+                container.find('a.existingFile, a.uploadedFile').remove();
+                container.prepend($('<a />').
+                    attr('href', result.filename).
+                    addClass('uploadedFile').
+                    attr('target', '_blank').
+                    text(result.text));
+            } else {
+                foodcoopshop.Modal.appendFlashMessageError(modalSelector, result.msg);
+                foodcoopshop.Modal.resetButtons(modalSelector);
             }
-
-            tpl.fadeOut(function () {
-                tpl.remove();
-            });
-
         });
 
-        // Automatically upload the file once it is added to the queue
-        var jqXHR = data.submit();
-    },
-
-    fileUploadProgress : function (e, data) {
-
-        // Calculate the completion percentage of the upload
-        var progress = parseInt(data.loaded / data.total * 100, 10);
-
-        // Update the hidden input field and trigger a change
-        // so that the jQuery knob plugin knows to update the dial
-        data.context.find('input').val(progress).change();
-
-        if (progress == 100) {
-            data.context.removeClass('working');
-        }
     },
 
     initUploadButtonImage : function (modalSelector, imageUploadForm, objectId) {
@@ -308,74 +330,31 @@ foodcoopshop.Upload = {
             }
         }
 
-        var ul = imageUploadForm.find('ul');
+        foodcoopshop.Upload.initFilePond(imageUploadForm, function (result) {
+            imageUploadForm.find('img.uploadedImage').remove();
+            imageUploadForm.find('.modify-icon').remove();
+            if (result.status) {
+                var container = imageUploadForm.find('.drop');
+                container.find('img').remove();
+                container.prepend($('<img />').
+                    attr('src', result.filename).
+                    addClass('uploadedImage'));
+                container.append('<a title="' + __('rotate_anti_clockwise?') + '" class="modify-icon img-rotate-acw" href="javascript:void(0);"><i class="fas fa-undo fa-lg"></a>');
+                container.append('<a title="' + __('rotate_clockwise?') + '" class="modify-icon img-rotate-cw" href="javascript:void(0);"><i class="fas fa-redo fa-lg"></a>');
 
-        var button = imageUploadForm.find('.drop a.upload-button');
-        button.off('click');
-        button.on('click', function () {
-            // Simulate a click on the file input button to show the file browser dialog
-            $(this).parent().find('input').trigger('click');
-        });
+                container.find('.img-rotate-acw').on('click', function () {
+                    foodcoopshop.Upload.rotateImage($(this), 'CW'); //SIC
+                });
 
+                container.find('.img-rotate-cw').on('click', function () {
+                    foodcoopshop.Upload.rotateImage($(this), 'ACW'); //SIC
+                });
 
-        // Initialize the jQuery File Upload plugin
-        imageUploadForm.fileupload({
-
-            // This element will accept file drag/drop uploading
-            dropZone: imageUploadForm.find('.drop'),
-
-            autoUpload: false,
-
-            add: function (e, data) {
-                foodcoopshop.Upload.fileUploadAdd(e, data, ul);
-            },
-
-            progress: foodcoopshop.Upload.fileUploadProgress,
-
-            done: function (e, data) {
-
-                imageUploadForm.find('ul li').remove();
-                imageUploadForm.find('img.uploadedImage').remove();
-                imageUploadForm.find('.modify-icon').remove();
-                foodcoopshop.Helper.removeFlashMessage();
-
-                var result = data.result;
-                if (result.status) {
-                    var container = imageUploadForm.find('.drop');
-                    container.find('img').remove();
-                    container.prepend($('<img />').
-                        attr('src', result.filename).
-                        addClass('uploadedImage'));
-                    container.append('<a title="' + __('rotate_anti_clockwise?') + '" class="modify-icon img-rotate-acw" href="javascript:void(0);"><i class="fas fa-undo fa-lg"></a>');
-                    container.append('<a title="' + __('rotate_clockwise?') + '" class="modify-icon img-rotate-cw" href="javascript:void(0);"><i class="fas fa-redo fa-lg"></a>');
-
-                    container.find('.img-rotate-acw').on('click', function () {
-                        foodcoopshop.Upload.rotateImage($(this), 'CW'); //SIC
-                    });
-
-                    container.find('.img-rotate-cw').on('click', function () {
-                        foodcoopshop.Upload.rotateImage($(this), 'ACW'); //SIC
-                    });
-
-                    imageUploadForm.find('ul li').remove();
-                    imageUploadForm.find('button.deleteImage').remove();
-                } else {
-                    imageUploadForm.find('ul li').remove();
-                    foodcoopshop.Modal.appendFlashMessageError(modalSelector, result.msg);
-                    foodcoopshop.Modal.resetButtons(modalSelector);
-                }
-            },
-
-            fail: function (e, data) {
-                // Something has gone wrong!
-                data.context.addClass('error');
+                imageUploadForm.find('button.deleteImage').remove();
+            } else {
+                foodcoopshop.Modal.appendFlashMessageError(modalSelector, result.msg);
+                foodcoopshop.Modal.resetButtons(modalSelector);
             }
-
-        });
-
-        // Prevent the default action when a file is dropped on the window
-        $(document).on('drop dragover', function (e) {
-            e.preventDefault();
         });
 
     },

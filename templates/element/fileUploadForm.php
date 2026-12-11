@@ -29,8 +29,6 @@ declare(strict_types=1);
             <?php echo '<a class="existingFile" target="_blank" href="' . $existingFileUploadSrc . '" />'.$fileName.'</a>'; ?>
         <?php } ?>
         <br /><br />
-        <a class="upload-button"><?php echo __('Search_PC'); ?></a>
         <input type="file" name="upload"  accept="application/pdf" />
     </div>
-    <ul><!-- The file uploads will be shown here --></ul>
 </form>

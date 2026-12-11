@@ -31,8 +31,6 @@ use Cake\Core\Configure;
             <?php echo '<img class="existingImage loading" src="/img/ajax-loader.gif" data-src="' . $existingImageSrc . '" />'; ?>
         <?php } ?>
         <p class="overlay-info"><?php echo __('Image_upload_legal_hint.'); ?></p>
-        <a class="upload-button"><?php echo __('Search_PC'); ?></a>
         <input type="file" name="upload"  accept="<?php echo join(',', Configure::read('app.allowedImageMimeTypes')); ?>" />
     </div>
-    <ul><!-- The file uploads will be shown here --></ul>
 </form>
