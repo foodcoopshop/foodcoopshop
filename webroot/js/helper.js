@@ -909,7 +909,9 @@ foodcoopshop.Helper = {
             dateMin: '2014-01-01',
             dateMax: maxYear + '-12-31',
             onShow: function (self) {
-                self.context.mainElement.setAttribute('data-vc-theme', foodcoopshop.Helper.getDatepickerTheme());
+                var theme = foodcoopshop.Helper.getDatepickerTheme();
+                self.selectedTheme = theme;
+                self.context.mainElement.setAttribute('data-vc-theme', theme);
             },
             onClickDate: function (self) {
                 var selectedDate = self.context.selectedDates[0];

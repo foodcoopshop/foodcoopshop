@@ -757,5 +757,8 @@ button:focus:not(:focus-visible) {
     --vc-date-selected-outside-bg: #2a2a2a;
     --vc-date-weekend-outside-bg: var(--dark-mode-main-bg-color);
     --vc-date-weekend-outside-hover-bg: #2a2a2a;
+    --vc-months-years-bg: var(--dark-mode-main-bg-color);
+    --vc-months-years-bg-hover: #2a2a2a;
+    --vc-months-years-color: #bbb;
     border: 1px solid #444;
 }
