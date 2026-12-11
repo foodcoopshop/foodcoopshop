@@ -1157,7 +1157,8 @@ ul.nav-tabs li.active a {
 a.btn-arrow {
     display: inline-block;
     position: absolute;
-    top: 6px;
+    top: 50%;
+    transform: translateY(-50%);
     color: #ccc ! important;
     width: 15px;
 }
