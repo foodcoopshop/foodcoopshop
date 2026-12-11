@@ -22,7 +22,6 @@ $this->element('addScript', [
     'script' =>
         Configure::read('app.jsNamespace') . ".ColorMode.init();" .
         Configure::read('app.jsNamespace') . ".Helper.showContent();" .
-        Configure::read('app.jsNamespace') . ".Helper.initAnystretch();" .
         Configure::read('app.jsNamespace') . ".Admin.setMenuFixed();" .
         Configure::read('app.jsNamespace') . ".Helper.initMenu();" .
         Configure::read('app.jsNamespace') . ".Helper.initScrolltopButton();" .
@@ -30,6 +29,7 @@ $this->element('addScript', [
         Configure::read('app.jsNamespace') . ".ModalLogout.init();"
 ]);
 
+echo '<div class="background-image"></div>';
 echo '<div id="home">';
 echo $this->Flash->render();
 echo $this->Flash->render('auth');

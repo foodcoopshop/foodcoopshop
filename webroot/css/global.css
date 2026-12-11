@@ -762,3 +762,15 @@ button:focus:not(:focus-visible) {
     --vc-months-years-color: #bbb;
     border: 1px solid #444;
 }
+
+.background-image {
+    position: fixed;
+    inset: 0;
+    z-index: -999999;
+    background: url('/img/background-image.jpg') center top / cover no-repeat;
+    pointer-events: none;
+    animation: background-image-fade-in 400ms;
+}
+@keyframes background-image-fade-in {
+    from { opacity: 0; }
+}

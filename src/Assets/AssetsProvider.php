@@ -75,7 +75,6 @@ class AssetsProvider
             'vanilla-calendar-pro/index.js',
             'datepicker.js',
             'blueimp-file-upload/js/jquery.fileupload.js',
-            'jquery-backstretch/jquery.backstretch.js',
             'tooltipster/dist/js/tooltipster.bundle.js',
             'jquery.scrollto/jquery.scrollTo.js',
             'modal/modal.js',

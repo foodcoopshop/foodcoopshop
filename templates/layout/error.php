@@ -49,6 +49,8 @@ use Cake\Core\Configure;
 </head>
 <body>
 
+    <div class="background-image"></div>
+
     <div id="container">
 
             <div id="content">
@@ -82,12 +84,7 @@ use Cake\Core\Configure;
     // do not use AssetCompressPlugin here (not loaded for errors!)
     echo $this->Html->script([
         '/node_modules/jquery/dist/jquery.min.js',
-        '/node_modules/jquery-backstretch/jquery.backstretch.js',
         'helper.js',
-    ]);
-
-    $this->element('addScript', ['script' =>
-        Configure::read('app.jsNamespace').".Helper.initAnystretch();"
     ]);
 
     $scripts = $this->fetch('script');

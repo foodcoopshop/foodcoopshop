@@ -4,8 +4,6 @@
 SCRIPT=$(readlink -f "$0")
 APP=$(dirname "$SCRIPT")/..
 
-rm -Rf $APP/webroot/node_modules/jquery-backstretch/examples
-rm -Rf $APP/webroot/node_modules/jquery-backstretch/test
 rm -Rf $APP/webroot/node_modules/@fortawesome/fontawesome-free/js
 rm -Rf $APP/webroot/node_modules/@fortawesome/fontawesome-free/metadata
 rm -Rf $APP/webroot/node_modules/@fortawesome/fontawesome-free/svgs

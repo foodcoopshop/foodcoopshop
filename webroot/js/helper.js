@@ -797,16 +797,6 @@ foodcoopshop.Helper = {
         this.paymentMethods = paymentMethods;
     },
 
-    initAnystretch: function () {
-        $.backstretch(
-            '/img/bg-v4.1.jpg',
-            {
-                positionY: 'top',
-                transitionDuration: 400
-            }
-        );
-    },
-
     initTooltip: function (container) {
         var trigger = 'hover';
         if (this.isMobile()) {
