@@ -53,7 +53,6 @@ class ProductsPolicy implements RequestPolicyInterface
             case 'export':
                 return $identity->isSuperadmin() || $identity->isAdmin();
             case 'editPrice':
-            case 'changePricesByPercentage':
             case 'editDeposit':
             case 'editTax':
                 if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
@@ -74,6 +73,14 @@ class ProductsPolicy implements RequestPolicyInterface
                     }
                 }
                 return false;
+            case 'changePricesByPercentage':
+                if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
+                    return false;
+                }
+                if (!($identity->isSuperadmin() || $identity->isAdmin() || $identity->isManufacturer())) {
+                    return false;
+                }
+                return $this->manufacturerIsProductOwner($identity, $request);
             case 'duplicate': 
                 if ($identity->isSuperadmin() || $identity->isAdmin()) {
                     return true;

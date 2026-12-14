@@ -5296,8 +5296,6 @@ msgstr "Процент"
 msgid "Positive values raise the prices, negative values lower them. Variants and prices per unit (e.g. per kg) are changed as well, gross prices are rounded to 2 decimals. Tax rates and deposits remain unchanged."
 msgstr "Положительные значения повышают цены, отрицательные — снижают. Варианты и цены за единицу (например, за кг) также изменяются, цены брутто округляются до 2 знаков после запятой. Ставки налога и залог не изменяются."
 
-msgid "Purchase prices remain unchanged."
-msgstr "Закупочные цены не изменяются."
 
 msgid "Errors occurred while changing the prices."
 msgstr "При изменении цен произошли ошибки."

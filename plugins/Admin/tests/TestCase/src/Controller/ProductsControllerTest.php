@@ -1419,6 +1419,16 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertAccessDeniedFlashMessage();
     }
 
+    public function testChangePricesByPercentageAsSuperadminWithPurchasePriceEnabled(): void
+    {
+        $this->changeConfiguration('FCS_PURCHASE_PRICE_ENABLED', 1);
+        $this->loginAsSuperadmin();
+        $this->changePricesByPercentage([ProductsFixture::ID_ARTICHOKE], '10');
+        $this->assertAccessDeniedFlashMessage();
+        $product = $this->getProductWithPrices(ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals(1.652893, $product->price);
+    }
+
     public function testChangePricesByPercentageAsCustomer(): void
     {
         $this->loginAsCustomer();

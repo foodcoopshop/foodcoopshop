@@ -13,7 +13,7 @@
  */
 foodcoopshop.ModalProductChangePricesByPercentage = {
 
-    init : function(purchasePriceEnabled) {
+    init : function() {
 
         var modalSelector = '#modal-product-change-prices-by-percentage';
 
@@ -34,11 +34,7 @@ foodcoopshop.ModalProductChangePricesByPercentage = {
             html += '<label for="dialogProductPercentage">' + __('Percentage') + '</label>';
             html += '<input type="number" step="0.01" min="-99.99" name="dialogProductPercentage" id="dialogProductPercentage" value="" />';
             html += '</div>';
-            var infoText = __('Positive values raise the prices, negative values lower them. Variants and prices per unit (e.g. per kg) are changed as well, gross prices are rounded to 2 decimals. Tax rates and deposits remain unchanged.');
-            if (purchasePriceEnabled) {
-                infoText += ' ' + __('Purchase prices remain unchanged.');
-            }
-            html += '<p class="small">' + infoText + '</p>';
+            html += '<p class="small">' + __('Positive values raise the prices, negative values lower them. Variants and prices per unit (e.g. per kg) are changed as well, gross prices are rounded to 2 decimals. Tax rates and deposits remain unchanged.') + '</p>';
             html += '<p>' + __('Be_careful_there_is_no_way_back!') + '</p>';
             foodcoopshop.Modal.appendModalToDom(
                 modalSelector,

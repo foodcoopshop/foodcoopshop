@@ -5982,8 +5982,6 @@ msgstr "Prozentsatz"
 msgid "Positive values raise the prices, negative values lower them. Variants and prices per unit (e.g. per kg) are changed as well, gross prices are rounded to 2 decimals. Tax rates and deposits remain unchanged."
 msgstr "Positive Werte erhöhen die Preise, negative Werte senken sie. Varianten und Preise nach Gewicht bzw. Einheit (z.B. pro kg) werden ebenfalls geändert, die Bruttopreise werden auf 2 Nachkommastellen gerundet. Steuersätze und Pfand bleiben unverändert."
 
-msgid "Purchase prices remain unchanged."
-msgstr "Einkaufspreise bleiben unverändert."
 
 msgid "Errors occurred while changing the prices."
 msgstr "Beim Ändern der Preise sind Fehler aufgetreten."

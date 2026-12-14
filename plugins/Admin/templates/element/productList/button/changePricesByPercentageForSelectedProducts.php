@@ -16,11 +16,11 @@ declare(strict_types=1);
  */
 use Cake\Core\Configure;
 
-if (empty($products) || ($identity->isManufacturer() && Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED'))) {
+if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED') || empty($products)) {
     return false;
 }
 
 $this->element('addScript', [
-    'script' => Configure::read('app.jsNamespace') . ".ModalProductChangePricesByPercentage.init(" . (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED') ? 1 : 0) . ");"
+    'script' => Configure::read('app.jsNamespace') . ".ModalProductChangePricesByPercentage.init();"
 ]);
 echo '<a id="changePricesByPercentageForSelectedProducts" class="dropdown-item" href="javascript:void(0);"><i class="fa-fw fas fa-percent"></i> ' . __('Change prices by percentage') . '</a>';
