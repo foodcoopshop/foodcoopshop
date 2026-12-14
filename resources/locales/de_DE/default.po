@@ -5972,3 +5972,41 @@ msgstr "Speichere deine Lieblingsprodukte auf einer Einkaufsliste. Später kanns
 
 msgid "Scan this QR code with your banking app to prefill the bank transfer."
 msgstr "Scanne diesen QR-Code mit deiner Banking-App, um die Überweisung automatisch auszufüllen."
+
+msgid "Change prices by percentage"
+msgstr "Preise prozentuell ändern"
+
+msgid "Percentage"
+msgstr "Prozentsatz"
+
+msgid "Positive values raise the prices, negative values lower them. Variants and prices per unit (e.g. per kg) are changed as well, gross prices are rounded to 2 decimals. Tax rates and deposits remain unchanged."
+msgstr "Positive Werte erhöhen die Preise, negative Werte senken sie. Varianten und Preise nach Gewicht bzw. Einheit (z.B. pro kg) werden ebenfalls geändert, die Bruttopreise werden auf 2 Nachkommastellen gerundet. Steuersätze und Pfand bleiben unverändert."
+
+
+msgid "Errors occurred while changing the prices."
+msgstr "Beim Ändern der Preise sind Fehler aufgetreten."
+
+msgid "Please select at least one product."
+msgstr "Bitte wähle mindestens ein Produkt aus."
+
+
+msgid "None of the selected products has a price that can be changed."
+msgstr "Keines der ausgewählten Produkte hat einen Preis, der geändert werden kann."
+
+msgid "The prices of {0} products were changed by {1}."
+msgstr "Die Preise von {0} Produkten wurden um {1} geändert."
+
+msgid "Please enter a percentage."
+msgstr "Bitte gib einen Prozentsatz ein."
+
+msgid "The percentage must be a number."
+msgstr "Der Prozentsatz muss eine Zahl sein."
+
+msgid "The percentage must not be 0."
+msgstr "Der Prozentsatz darf nicht 0 sein."
+
+msgid "The percentage must be greater than -100."
+msgstr "Der Prozentsatz muss größer als -100 sein."
+
+msgid "Selected products: {0}"
+msgstr "Ausgewählte Produkte: {0}"

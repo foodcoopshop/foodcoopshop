@@ -6,6 +6,7 @@ namespace Admin\Controller;
 use Admin\Traits\Products\AddProductAttributeTrait;
 use Admin\Traits\Products\AddTrait;
 use Admin\Traits\Products\CalculateSellingChargeWithSurchargeTrait;
+use Admin\Traits\Products\ChangePricesByPercentageTrait;
 use Admin\Traits\Products\DeleteImageTrait;
 use Admin\Traits\Products\DeleteTrait;
 use Admin\Traits\Products\DuplicateTrait;
@@ -50,6 +51,7 @@ class ProductsController extends AdminAppController
     use AddTrait;
     use AddProductAttributeTrait;
     use CalculateSellingChargeWithSurchargeTrait;
+    use ChangePricesByPercentageTrait;
     use DeleteTrait;
     use DeleteImageTrait;
     use EditCategoriesTrait;

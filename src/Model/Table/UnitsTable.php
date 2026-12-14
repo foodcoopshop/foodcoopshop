@@ -53,6 +53,9 @@ class UnitsTable extends AppTable
         return in_array($value, ['kg', 'g', 'l'], true);
     }
 
+    /**
+     * @param array<string, mixed> $saveOptions
+     */
     public function saveUnits(
         int $productId,
         int $productAttributeId,
@@ -62,6 +65,7 @@ class UnitsTable extends AppTable
         string|int $amount,
         string|float $quantityInUnits,
         bool|int|string $useWeightAsAmount,
+        array $saveOptions = [],
         ): EntityInterface|false
     {
 
@@ -101,7 +105,7 @@ class UnitsTable extends AppTable
             throw new \Exception(join(' ', $this->getAllValidationErrors($entity)));
         }
 
-        $result = $this->save($patchedEntity);
+        $result = $this->save($patchedEntity, $saveOptions);
 
         return $result;
     }
