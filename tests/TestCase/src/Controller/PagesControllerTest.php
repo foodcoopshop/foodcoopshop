@@ -113,7 +113,6 @@ class PagesControllerTest extends AppCakeTestCase
             $this->Slug->getTaxesList(),
             $this->Slug->getTaxAdd(),
             $this->Slug->getTaxEdit(2),
-            $this->Slug->getSlidersList(),
             $this->Slug->getStatistics(),
             $this->Slug->getStatistics(4),
             $this->Network->getSyncDomainAdd(),

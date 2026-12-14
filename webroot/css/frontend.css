@@ -150,29 +150,6 @@ body.categories div.description-wrapper {
     margin-bottom: 10px;
     clear: both;
 }
-#slider {
-    position: relative;
-    overflow: hidden;
-    margin-left: 10px;
-    width: 908px;
-    margin-top: 10px;
-    margin-bottom: -5px;
-    z-index: 200;
-}
-#slider a.swiper-slide:hover {
-    opacity: 0.8;
-}
-#slider .swiper-button-next,
-#slider .swiper-button-prev {
-    text-shadow: 2px 2px 5px #d6d4d4;
-    color: #fff;
-}
-#slider .swiper-button-next {
-    right: 20px ! important;
-}
-#slider .swiper-button-prev {
-    left: 20px ! important;
-}
 .vertical.menu {
     float: left;
     margin-bottom: 10px;

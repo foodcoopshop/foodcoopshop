@@ -162,9 +162,6 @@ return [
         'categoryImageSizes' => [
             '717' => ['suffix' => '-category_default'], // detail AND lightbox
         ],
-        'sliderImageSizes' => [
-            '908' => ['suffix' => '-slider'], // detail AND lightbox
-        ],
         'blockImageSizes' => [
             '500' => ['suffix' => '-block', 'scaleDown' => true],
         ],

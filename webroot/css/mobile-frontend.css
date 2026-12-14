@@ -414,13 +414,6 @@
         float: right ! important;
         margin: 5px 5px 5px 3px ! important;
     }
-    #slider {
-        margin-left: 0 ! important;
-    }
-    #slider,
-    #slider img {
-        width: 100% ! important;
-    }
     /**
      * sidebar-left: menu starts here
      */

@@ -21,9 +21,6 @@ class InitDataSeed extends BaseSeed
         ";
         $this->execute($query);
 
-        $query = "INSERT INTO `fcs_sliders` VALUES (1,'demo-slider.jpg',NULL,0,0,1);";
-        $this->execute($query);
-
         $query = "
             INSERT INTO `fcs_configuration` (active, name, value, type, position) VALUES
             (1,'FCS_PRODUCT_AVAILABILITY_LOW','10','number',600),

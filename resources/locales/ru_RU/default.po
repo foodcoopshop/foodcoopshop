@@ -316,15 +316,6 @@ msgstr "Заказ: размещение заказа самообслужива
 msgid "Action_Log_Setting_changed"
 msgstr "Настройки: изменены"
 
-msgid "Action_Log_Slider_added"
-msgstr "Слайдер: Добавлен"
-
-msgid "Action_Log_Slider_changed"
-msgstr "Слайдер: Изменён"
-
-msgid "Action_Log_Slider_deleted"
-msgstr "Слайдер: Удалён"
-
 msgid "Action_Log_Superadmin_deploy_successful"
 msgstr "Суперадмин: Успешно развёрнуто"
 
@@ -465,9 +456,6 @@ msgstr "Добавить дистанционный сервер"
 
 msgid "Add_return_of_empty_glasses"
 msgstr "Добавить возврат пустой тары"
-
-msgid "Add_slider"
-msgstr "Добавить слайдер"
 
 msgid "Add_tax_rate"
 msgstr "Добавить налоговую ставку"
@@ -1471,9 +1459,6 @@ msgstr "Удалить изображение профиля?"
 msgid "Delete_remote_foodcoop"
 msgstr "Удалить дистанционный сервер"
 
-msgid "Delete_slider_image?"
-msgstr "Удалить изображение слайдер?"
-
 msgid "Delete_upload?"
 msgstr "Удалить загрузку?"
 
@@ -1740,9 +1725,6 @@ msgstr "Редактировать настройки"
 
 msgid "Edit_settings"
 msgstr "Редактировать настройки"
-
-msgid "Edit_slider"
-msgstr "Редактировать слайдер"
 
 msgid "Edit_status"
 msgstr "Редактировать статус"
@@ -3871,12 +3853,6 @@ msgstr "Для самообслуживания покупателей без у
 msgid "Since_{0}_there_was_no_deposit_delivered_or_returned."
 msgstr "Поскольку {0} депозит не был получен или возвращён."
 
-msgid "Slider_image"
-msgstr "Изображение слайдер"
-
-msgid "Slideshow"
-msgstr "Слайдшоу"
-
 msgid "Sold_out_limit"
 msgstr "Уведомление, если количество меньше"
 
@@ -4482,9 +4458,6 @@ msgstr "Недопустимый тип цены."
 
 msgid "The_short_description_of_the_product_{0}_from_manufacturer_{1}_was_changed:_{2}"
 msgstr "Короткое описание товара {0} от производителя {1} было изменено: {2}"
-
-msgid "The_slider_{0}_has_been_{1}."
-msgstr "Слайдер {0} был {1}."
 
 msgid "The_sold_out_quantity_needs_to_be_a_number."
 msgstr "Количество для отправки уведомления списка заказов должно быть числом."

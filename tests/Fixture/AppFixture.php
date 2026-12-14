@@ -62,7 +62,6 @@ abstract class AppFixture extends ChecksumTestFixture {
         'app.QueueProcesses',
         'app.ShoppingLists',
         'app.ShoppingListProducts',
-        'app.Sliders',
         'app.StockAvailables',
         'app.StorageLocations',
         'app.SyncDomains',

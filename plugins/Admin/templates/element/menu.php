@@ -187,13 +187,6 @@ if ($identity->isSuperadmin() || $identity->isAdmin()) {
             'fa-icon' => 'fa-fw ok fa-chevron-circle-right'
         ]
     ];
-    $homepageAdministrationElement['children'][] = [
-        'slug' => $this->Slug->getSlidersList(),
-        'name' => __('Slideshow'),
-        'options' => [
-            'fa-icon' => 'fa-fw ok fa-image'
-        ]
-    ];
 
     if ($identity->isSuperadmin()) {
 

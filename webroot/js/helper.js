@@ -580,32 +580,6 @@ foodcoopshop.Helper = {
         this.selectMainMenu('#main-menu', pageTitle);
     },
 
-    initSlider: function () {
-
-        var selector = '#slider';
-        var hasOnlyOneSlide = $(selector).find('.swiper-slide').length == 1;
-        if (hasOnlyOneSlide) {
-            return;
-        }
-
-        $(selector).append('<a href="javascript:void(0);" class="swiper-button-prev"></a>');
-        $(selector).append('<a href="javascript:void(0);" class="swiper-button-next"></a>');
-
-        var mySwiper = new Swiper(selector, {
-            loop: true,
-            autoHeight: true,
-            speed: 1500,
-            autoplay: {
-                delay: 7000
-            },
-            navigation: {
-                nextEl: '.swiper-button-next',
-                prevEl: '.swiper-button-prev'
-            }
-        });
-
-    },
-
     initScrolltopButton: function () {
 
         $('#scroll-to-top').hide();

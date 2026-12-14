@@ -120,8 +120,7 @@ body.pages a.uploaded img {
     width: 245px;
     height: auto;
 }
-body.categories a.uploaded img,
-body.sliders a.uploaded img {
+body.categories a.uploaded img {
     width: auto;
     max-width: 758px;
     height: auto;
@@ -130,7 +129,6 @@ body.manufacturers form.mini-upload-form a.img-delete,
 body.blog_posts form.mini-upload-form a.img-delete,
 body.pages form.mini-upload-form a.img-delete,
 body.categories form.mini-upload-form a.img-delete,
-body.sliders form.mini-upload-form a.img-delete,
 body.customers form.mini-upload-form a.img-delete {
     display: none;
 }

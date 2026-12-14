@@ -103,20 +103,6 @@ foodcoopshop.Upload = {
         foodcoopshop.Modal.destroy(modalSelector);
     },
 
-    saveSliderTmpImageInForm : function (modalSelector) {
-        var image = foodcoopshop.Upload.checkForEmptyImage(modalSelector);
-        if (image.length == 0) {
-            return;
-        }
-        $('body.sliders input[name="Sliders[tmp_image]"]').val(image.attr('src'));
-        var button = $('body.sliders a.add-image-button');
-        button.removeClass('uploaded').addClass('uploaded');
-        button.html('');
-        var newImage = $('<img />').attr('src', image.attr('src'));
-        button.append(newImage);
-        foodcoopshop.Modal.destroy(modalSelector);
-    },
-
     saveBlockTmpImageInForm : function (modalSelector) {
         var image = foodcoopshop.Upload.checkForEmptyImage(modalSelector);
         if (image.length == 0) {
