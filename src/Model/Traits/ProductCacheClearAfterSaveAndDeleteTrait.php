@@ -32,6 +32,10 @@ trait ProductCacheClearAfterSaveAndDeleteTrait
      */
     public function afterSave(EventInterface $event, EntityInterface $entity, ArrayObject $options): void
     {
+        // bulk operations save with ['clearProductCache' => false] and clear the cache only once at the end
+        if (($options['clearProductCache'] ?? true) === false) {
+            return;
+        }
         $this->clearProductCache();
     }
 

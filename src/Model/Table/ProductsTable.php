@@ -460,9 +460,14 @@ class ProductsTable extends AppTable
         }
 
         // all or nothing: e.g. an invalid price per unit must not lead to partially changed prices
-        return $this->getConnection()->transactional(function () use ($products) {
+        $success = $this->getConnection()->transactional(function () use ($products) {
             return $this->savePrices($products);
         });
+
+        // clearing the cache after each save is slow when many prices are changed
+        $this->clearProductCache();
+
+        return $success;
 
     }
 
@@ -508,7 +513,8 @@ class ProductsTable extends AppTable
                 ];
                 $entity = $this->get($ids['productId']);
                 $result = $this->save(
-                    $this->patchEntity($entity, $product2update)
+                    $this->patchEntity($entity, $product2update),
+                    ['clearProductCache' => false],
                 );
                 $success |= is_object($result);
             }
@@ -535,6 +541,7 @@ class ProductsTable extends AppTable
                     $quantityInUnits == -1 ? 0 : $quantityInUnits,
                     // editPrice uses "use_weight_as_amount", other callers (e.g. surcharge calculation, network sync) "unit_product_use_weight_as_amount"
                     $product[$productId]['use_weight_as_amount'] ?? $product[$productId]['unit_product_use_weight_as_amount'] ?? 0,
+                    ['clearProductCache' => false],
                 );
             }
 
