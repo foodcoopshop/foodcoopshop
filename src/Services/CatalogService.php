@@ -494,10 +494,27 @@ class CatalogService
             if (I18n::getLocale() == 'de_DE') {
                 $searchValue = new StringExpression('%'.$keyword.'%', 'utf8mb4_german2_ci');
             }
+            $productIdsWithMatchingAttribute = TableRegistry::getTableLocator()->get('ProductAttributes')->find()
+                ->select(['ProductAttributes.id_product'])
+                ->innerJoinWith('ProductAttributeCombinations.Attributes')
+                ->innerJoinWith('StockAvailables')
+                ->where(function (QueryExpression $exp, Query $q) use ($searchValue) {
+                    return $exp->and([
+                        $q->expr()->like('Attributes.name', $searchValue),
+                        $exp->or([
+                            $q->expr()->eq('StockAvailables.always_available', APP_ON),
+                            $q->expr()->gt(
+                                $q->expr('StockAvailables.quantity - StockAvailables.quantity_limit'),
+                                0
+                            ),
+                        ]),
+                    ]);
+                });
             $or = [
                 $q->expr()->like('Products.name', $searchValue),
                 $q->expr()->like('Products.description_short', $searchValue),
                 $q->expr()->eq('Products.id_product', (int) $keyword),
+                $q->expr()->in('Products.id_product', $productIdsWithMatchingAttribute),
             ];
             if (Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED')) {
                 $or = array_merge($or, [

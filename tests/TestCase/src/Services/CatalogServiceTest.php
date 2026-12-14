@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 
 use App\Services\CatalogService;
+use App\Test\Fixture\ProductsFixture;
 use App\Test\TestCase\AppCakeTestCase;
 use Cake\Core\Configure;
 
@@ -41,6 +42,28 @@ class CatalogServiceTest extends AppCakeTestCase
         $catalogService = new CatalogService();
         $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'));
         $this->assertCount(14, $products);
+    }
+
+    public function testGetProductsSearchesInAttributeNames(): void
+    {
+        $this->setDummyRequest();
+        $catalogService = new CatalogService();
+        $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, '0,5l');
+        $productIds = array_map(fn($product) => $product->id_product, $products);
+        $this->assertEquals([ProductsFixture::ID_MILK], $productIds);
+    }
+
+    public function testGetProductsSearchesInAttributeNamesIgnoresNotAvailableAttributes(): void
+    {
+        $stockAvailablesTable = $this->getTableLocator()->get('StockAvailables');
+        $stockAvailablesTable->updateAll(
+            ['quantity' => 0],
+            ['id_product' => ProductsFixture::ID_MILK, 'id_product_attribute' => 10],
+        );
+        $this->setDummyRequest();
+        $catalogService = new CatalogService();
+        $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, '0,5l');
+        $this->assertEmpty($products);
     }
 
     public function testGetProductsWithShowOnlyProductsForNextWeekEnabled(): void
