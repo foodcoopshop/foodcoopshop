@@ -4,7 +4,9 @@ declare(strict_types=1);
 namespace Admin\Traits\Payments;
 
 use App\Model\Entity\Payment;
+use App\Services\EpcQrCodeService;
 use Cake\Core\Configure;
+use Cake\Http\Exception\NotFoundException;
 use Cake\Http\Response;
 
 /**
@@ -35,8 +37,34 @@ trait OverviewTrait
             $this->set('personalTransactionCode', $personalTransactionCode);
         }
 
+        $this->set('showEpcQrCode', $this->getEpcQrCodePayload() !== null);
+
         $this->product();
         return $this->render('product');
+    }
+
+    public function epcQrCode(): Response
+    {
+        $payload = $this->getEpcQrCodePayload((float) $this->getRequest()->getQuery('amount', 0));
+        if ($payload === null) {
+            throw new NotFoundException();
+        }
+        return $this->response->withType('png')->withStringBody((new EpcQrCodeService())->getPng($payload));
+    }
+
+    private function getEpcQrCodePayload(float $amount = 0): ?string
+    {
+        $remittance = (string) $this->identity->decoded_name;
+        if (!Configure::read('app.configurationHelper')->isCashlessPaymentTypeManual()) {
+            $customersTable = $this->getTableLocator()->get('Customers');
+            $remittance = (string) $customersTable->getPersonalTransactionCode($this->identity->getId());
+        }
+        return (new EpcQrCodeService())->getPayload(
+            (string) Configure::read('appDb.FCS_BANK_ACCOUNT_DATA'),
+            (string) Configure::read('appDb.FCS_APP_NAME'),
+            $remittance,
+            $amount,
+        );
     }
 
 }

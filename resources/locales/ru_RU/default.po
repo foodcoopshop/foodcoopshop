@@ -5283,3 +5283,6 @@ msgstr "shopping-list"
 
 msgid "route_shopping_lists"
 msgstr "shopping-lists"
+
+msgid "Scan this QR code with your banking app to prefill the bank transfer."
+msgstr "Отсканируйте этот QR-код в банковском приложении, чтобы автоматически заполнить перевод."

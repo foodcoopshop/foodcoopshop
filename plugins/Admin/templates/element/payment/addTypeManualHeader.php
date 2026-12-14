@@ -37,6 +37,7 @@ use App\Model\Entity\Payment;
     </div>
 
     <p style="padding-top:10px;"><b><?php echo __('Bank_account_data'); ?>: </b><?php echo $extraInfo; ?></p>
+    <?php echo $this->element('payment/epcQrCode'); ?>
 
 <?php
 

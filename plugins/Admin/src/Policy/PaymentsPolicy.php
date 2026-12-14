@@ -35,7 +35,7 @@ class PaymentsPolicy implements RequestPolicyInterface
         }
 
         return match($request->getParam('action')) {
-            'overview' => Configure::read('app.htmlHelper')->paymentIsCashless() && !$identity->isManufacturer(),
+            'overview', 'epcQrCode' => Configure::read('app.htmlHelper')->paymentIsCashless() && !$identity->isManufacturer(),
             'product' => $identity->isSuperadmin(),
             'edit', 'previewEmail' => $identity->isSuperadmin(),
             'addCustomerPayment' => $this->canAddCustomerPayment($identity, $request),
