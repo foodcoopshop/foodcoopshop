@@ -32,4 +32,5 @@ $this->element('addScript', [
 <p style="padding-top:10px;">
     <b><?php echo __('Bank_account_data'); ?>: </b><?php echo Configure::read('appDb.FCS_BANK_ACCOUNT_DATA'); ?><br />
 </p>
+<?php echo $this->element('payment/epcQrCode'); ?>
 <?php echo $this->element('payment/personalTransactionCode', ['personalTransactionCode' => $personalTransactionCode]); ?>

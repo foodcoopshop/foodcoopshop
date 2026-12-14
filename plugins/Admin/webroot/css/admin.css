@@ -588,14 +588,62 @@ table.list td.amount > .has-separator:after {
 #manufacturer-options-edit-form input.full-width {
     width: 100%;
 }
+body.payments.overview #content {
+    padding-left: 5px;
+}
 body.payments.product table.list,
 body.payments.overview table.list,
 body.payments .bottom-button-container,
 body.payments h2 {
     width: 800px;
 }
+h2.personal-transaction-code {
+    position: relative;
+    padding-right: 50px;
+}
+h2.personal-transaction-code .btn-clipboard {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    transform: translateY(-50%);
+}
 body.payments.product h2.personal-transaction-code {
     margin-top: 10px;
+}
+body.payments .epc-qr-code {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 5px 0 10px;
+}
+body.payments .epc-qr-code img {
+    width: 150px;
+    height: 150px;
+    border: 1px solid #d6d4d4;
+}
+body.payments .epc-qr-code p {
+    max-width: 300px;
+}
+body.payments .epc-qr-code-amount {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    color: #777;
+}
+body.payments .epc-qr-code-amount input {
+    width: 140px;
+    padding: 6px 10px;
+    font-size: 20px;
+    font-weight: bold;
+    color: #333;
+    border-radius: 4px;
+}
+@media print {
+    body.payments .epc-qr-code {
+        display: none;
+    }
 }
 body.payments .bottom-button-container {
     float: left;

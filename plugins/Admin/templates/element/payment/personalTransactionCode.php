@@ -31,7 +31,6 @@ $this->element('addScript', [
             'data-clipboard-text' => $personalTransactionCode,
             'class' => 'btn btn-outline-light btn-clipboard',
             'title' => __('Copy_to_clipboard'),
-            'style' => 'float:right;margin-top:-5px;margin-right:-3px;',
             'escape' => false
         ]
     );
