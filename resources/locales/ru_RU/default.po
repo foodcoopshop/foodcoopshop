@@ -5286,3 +5286,43 @@ msgstr "shopping-lists"
 
 msgid "Scan this QR code with your banking app to prefill the bank transfer."
 msgstr "Отсканируйте этот QR-код в банковском приложении, чтобы автоматически заполнить перевод."
+
+msgid "Change prices by percentage"
+msgstr "Изменить цены в процентах"
+
+msgid "Percentage"
+msgstr "Процент"
+
+msgid "Positive values raise the prices, negative values lower them. Variants and prices per unit (e.g. per kg) are changed as well, gross prices are rounded to 2 decimals. Tax rates and deposits remain unchanged."
+msgstr "Положительные значения повышают цены, отрицательные — снижают. Варианты и цены за единицу (например, за кг) также изменяются, цены брутто округляются до 2 знаков после запятой. Ставки налога и залог не изменяются."
+
+msgid "Purchase prices remain unchanged."
+msgstr "Закупочные цены не изменяются."
+
+msgid "Errors occurred while changing the prices."
+msgstr "При изменении цен произошли ошибки."
+
+msgid "Please select at least one product."
+msgstr "Пожалуйста, выберите хотя бы один продукт."
+
+
+msgid "None of the selected products has a price that can be changed."
+msgstr "Ни у одного из выбранных продуктов нет цены, которую можно изменить."
+
+msgid "The prices of {0} products were changed by {1}."
+msgstr "Цены {0} продуктов были изменены на {1}."
+
+msgid "Please enter a percentage."
+msgstr "Пожалуйста, введите процент."
+
+msgid "The percentage must be a number."
+msgstr "Процент должен быть числом."
+
+msgid "The percentage must not be 0."
+msgstr "Процент не должен быть равен 0."
+
+msgid "The percentage must be greater than -100."
+msgstr "Процент должен быть больше -100."
+
+msgid "Selected products: {0}"
+msgstr "Выбрано продуктов: {0}"

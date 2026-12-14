@@ -6,6 +6,7 @@ namespace App\Model\Table;
 use Cake\Core\Configure;
 use App\Services\FolderService;
 use Cake\Validation\Validator;
+use Cake\Datasource\EntityInterface;
 use App\Services\DeliveryRhythmService;
 use App\Services\PickupDayExceptionService;
 use App\Services\RemoteFileService;
@@ -96,6 +97,23 @@ class ProductsTable extends AppTable
     {
         $validator->notEmptyString('name', __('Please_enter_a_name.'));
         $validator->minLength('name', 2, __('The_name_of_the_product_needs_to_be_at_least_{0}_characters_long.', [2]));
+        return $validator;
+    }
+
+    /**
+     * percentage needs to be passed with "." as decimal separator
+     */
+    public function validationChangePricesByPercentage(Validator $validator): Validator
+    {
+        // only one error message per field (e.g. "abc" is not a number, no need to compare it with 0 and -100)
+        $validator->setStopOnFailure(true);
+        $validator->requirePresence('productIds', true, __('Please select at least one product.'));
+        $validator->notEmptyArray('productIds', __('Please select at least one product.'));
+        $validator->requirePresence('percentage', true, __('Please enter a percentage.'));
+        $validator->notEmptyString('percentage', __('Please enter a percentage.'));
+        $validator->numeric('percentage', __('The percentage must be a number.'));
+        $validator->notEquals('percentage', 0, __('The percentage must not be 0.'));
+        $validator->greaterThan('percentage', -100, __('The percentage must be greater than -100.'));
         return $validator;
     }
 
@@ -441,6 +459,19 @@ class ProductsTable extends AppTable
             }
         }
 
+        // all or nothing: e.g. an invalid price per unit must not lead to partially changed prices
+        return $this->getConnection()->transactional(function () use ($products) {
+            return $this->savePrices($products);
+        });
+
+    }
+
+    /**
+     * @param array<int, array<int|string, mixed>> $products
+     */
+    private function savePrices(array $products): bool
+    {
+
         $success = false;
         $productAttributesTable = TableRegistry::getTableLocator()->get('ProductAttributes');
         foreach ($products as $product) {
@@ -502,13 +533,145 @@ class ProductsTable extends AppTable
                     $product[$productId]['unit_product_name'],
                     $product[$productId]['unit_product_amount'],
                     $quantityInUnits == -1 ? 0 : $quantityInUnits,
-                    $product[$productId]['use_weight_as_amount'] ?? 0,
+                    // editPrice uses "use_weight_as_amount", other callers (e.g. surcharge calculation, network sync) "unit_product_use_weight_as_amount"
+                    $product[$productId]['use_weight_as_amount'] ?? $product[$productId]['unit_product_use_weight_as_amount'] ?? 0,
                 );
             }
 
         }
 
         return (bool) $success;
+
+    }
+
+    /**
+     * @return list<array{id: string, label: string, netPrice: float, unit: ?EntityInterface, attribute: ?EntityInterface}>
+     */
+    public function getPriceItems(Product $product): array
+    {
+        $manufacturerName = $product->manufacturer->name ?? '';
+        $getLabel = fn(string $name, string $id) => '<b>' . $name . '</b>: ID ' . $id . ', ' . $manufacturerName;
+
+        if (empty($product->product_attributes)) {
+            $id = (string) $product->id_product;
+            return [[
+                'id' => $id,
+                'label' => $getLabel($product->name, $id),
+                'netPrice' => (float) $product->price,
+                'unit' => $product->unit_product,
+                'attribute' => null,
+            ]];
+        }
+
+        $items = [];
+        foreach ($product->product_attributes as $attribute) {
+            $id = (string) $this->getCompositeProductIdAndAttributeId($product->id_product, $attribute->id_product_attribute);
+            $attributeName = $attribute->product_attribute_combination->attribute->name ?? '';
+            $items[] = [
+                'id' => $id,
+                'label' => $getLabel($product->name . ': ' . $attributeName, $id),
+                'netPrice' => (float) $attribute->price,
+                'unit' => $attribute->unit_product_attribute,
+                'attribute' => $attribute,
+            ];
+        }
+        return $items;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getChangePriceData(float $grossPrice, ?EntityInterface $unit, ?float $priceInclPerUnit): array
+    {
+        $data = [
+            'gross_price' => $grossPrice,
+        ];
+        if (empty($unit) || !$unit->price_per_unit_enabled || is_null($priceInclPerUnit)) {
+            return $data;
+        }
+        return $data + [
+            'unit_product_price_per_unit_enabled' => 1,
+            'unit_product_price_incl_per_unit' => $priceInclPerUnit,
+            'unit_product_name' => $unit->name,
+            'unit_product_amount' => $unit->amount,
+            'unit_product_quantity_in_units' => $unit->quantity_in_units,
+            'unit_product_use_weight_as_amount' => $unit->use_weight_as_amount,
+        ];
+    }
+
+    public function changeGrossPriceByPercentage(float $grossPrice, float $percentage): float
+    {
+        $newGrossPrice = round($grossPrice * (100 + $percentage) / 100, 2);
+        return max($newGrossPrice, 0);
+    }
+
+    /**
+     * @param array<int|string> $productIds
+     * @return array{pricesToChange: array<int, array<int|string, mixed>>, preparedProductsForActionLog: array<int, array<int, string>>} log lines grouped by manufacturer id
+     */
+    public function getPricesChangedByPercentage(array $productIds, float $percentage): array
+    {
+
+        $pricesToChange = [];
+        $preparedProductsForActionLog = [];
+
+        // ids of attributes (e.g. "60-10") are reduced to their main product, all its attributes get changed
+        $productIds = array_values(array_unique(array_filter(array_map(function ($productId) {
+            return $this->getProductIdAndAttributeId($productId)['productId'];
+        }, $productIds))));
+
+        $products = [];
+        if (!empty($productIds)) {
+            $products = $this->find('all',
+                conditions: [
+                    'Products.id_product IN' => $productIds,
+                ],
+                contain: [
+                    'Taxes',
+                    'Manufacturers',
+                    'UnitProducts',
+                    'ProductAttributes.UnitProductAttributes',
+                    'ProductAttributes.ProductAttributeCombinations.Attributes',
+                ]
+            );
+        }
+
+        $numberHelper = Configure::read('app.numberHelper');
+
+        foreach ($products as $product) {
+            foreach ($this->getPriceItems($product) as $item) {
+
+                $unit = $item['unit'];
+                $pricePerUnitEnabled = !empty($unit) && $unit->price_per_unit_enabled;
+
+                $oldGrossPrice = $this->getGrossPrice($item['netPrice'], $product->tax_rate);
+                $oldPriceInclPerUnit = $pricePerUnitEnabled ? (float) $unit->price_incl_per_unit : 0;
+                if ($oldGrossPrice == 0 && $oldPriceInclPerUnit == 0) {
+                    continue;
+                }
+
+                $newGrossPrice = $this->changeGrossPriceByPercentage($oldGrossPrice, $percentage);
+                $newPriceInclPerUnit = $this->changeGrossPriceByPercentage($oldPriceInclPerUnit, $percentage);
+
+                $pricesToChange[] = [
+                    $item['id'] => $this->getChangePriceData($newGrossPrice, $unit, $newPriceInclPerUnit),
+                ];
+
+                if ($pricePerUnitEnabled) {
+                    $priceChange = $numberHelper->formatAsCurrency($oldPriceInclPerUnit) . ' → ' . $numberHelper->formatAsCurrency($newPriceInclPerUnit)
+                        . ' / ' . $unit->amount . ' ' . $unit->name;
+                } else {
+                    $priceChange = $numberHelper->formatAsCurrency($oldGrossPrice) . ' → ' . $numberHelper->formatAsCurrency($newGrossPrice);
+                }
+                $preparedProductsForActionLog[$product->id_manufacturer][] = $item['label'] . ': ' . $priceChange;
+
+            }
+        }
+
+        return [
+            'pricesToChange' => $pricesToChange,
+            'preparedProductsForActionLog' => $preparedProductsForActionLog,
+        ];
 
     }
 

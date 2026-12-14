@@ -128,7 +128,7 @@ class PurchasePriceProductsTable extends AppTable
         );
 
         $preparedProductsForActionLog = [];
-        $preparedProductData = [];
+        $pricesToChange = [];
 
         foreach($products as $product) {
 
@@ -141,18 +141,18 @@ class PurchasePriceProductsTable extends AppTable
                 $purchasePriceTaxRate = $product->purchase_price_product->tax->rate;
             }
 
-            if (empty($product->product_attributes)) {
+            foreach ($productsTable->getPriceItems($product) as $item) {
 
-                // main product
-
+                $purchasePrice = is_null($item['attribute']) ? $product->purchase_price_product : $item['attribute']->purchase_price_product_attribute;
                 $grossPrice = 0;
-                if (!empty($product->purchase_price_product)) {
-                    $grossPrice = $this->calculateSellingPriceGrossBySurcharge($product->purchase_price_product->price, $surcharge, $product->tax_rate);
+                if (!empty($purchasePrice)) {
+                    $grossPrice = $this->calculateSellingPriceGrossBySurcharge($purchasePrice->price, $surcharge, $product->tax_rate);
                 }
 
+                $unit = $item['unit'];
                 $grossPricePerUnit = 0;
-                if (!empty($product->unit_product) && $product->unit_product->price_per_unit_enabled) {
-                    $purchasePriceNet = $productsTable->getNetPrice($product->unit_product->purchase_price_incl_per_unit, $purchasePriceTaxRate);
+                if (!empty($unit) && $unit->price_per_unit_enabled) {
+                    $purchasePriceNet = $productsTable->getNetPrice($unit->purchase_price_incl_per_unit, $purchasePriceTaxRate);
                     $grossPricePerUnit = $this->calculateSellingPriceGrossBySurcharge($purchasePriceNet, $surcharge, $product->tax_rate);
                 }
 
@@ -160,64 +160,13 @@ class PurchasePriceProductsTable extends AppTable
                     continue;
                 }
 
-                $productId = $product->id_product;
-                $preparedProductsForActionLog[] = '<b>' . $product->name . '</b>: ID ' . $product->id_product . ',  ' . $product->manufacturer->name;
-                $preparedProductData[] = [
-                    'product_id' => $productId,
-                    'gross_price' => $grossPrice,
-                    'price_incl_per_unit' => $grossPricePerUnit,
-                    'price_per_unit_entity' => $product->unit_product,
+                $preparedProductsForActionLog[] = $item['label'];
+                $pricesToChange[] = [
+                    $item['id'] => $productsTable->getChangePriceData($grossPrice, $unit, $grossPricePerUnit > 0 ? $grossPricePerUnit : null),
                 ];
-
-            } else {
-
-                foreach($product->product_attributes as $attribute) {
-
-                    // attribute
-
-                    $grossPrice = 0;
-                    if (!empty($attribute->purchase_price_product_attribute)) {
-                        $grossPrice = $this->calculateSellingPriceGrossBySurcharge($attribute->purchase_price_product_attribute->price, $surcharge, $product->tax_rate);
-                    }
-
-                    $grossPricePerUnit = 0;
-                    if ($attribute->price_per_unit_enabled) {
-                        $purchasePriceNet = $productsTable->getNetPrice($attribute->unit_product_attribute->purchase_price_incl_per_unit, $purchasePriceTaxRate);
-                        $grossPricePerUnit = $this->calculateSellingPriceGrossBySurcharge($purchasePriceNet, $surcharge, $product->tax_rate);
-                    }
-
-                    if ($grossPrice == 0 && $grossPricePerUnit == 0) {
-                        continue;
-                    }
-
-                    $productId = $product->id_product . '-' . $attribute->id_product_attribute;
-                    $preparedProductsForActionLog[] = '<b>' . $product->name . ': ' . $attribute->product_attribute_combination->attribute->name . '</b>: ID ' . $productId . ',  ' . $product->manufacturer->name;
-                    $preparedProductData[] = [
-                        'product_id' => $productId,
-                        'gross_price' => $grossPrice,
-                        'price_incl_per_unit' => $grossPricePerUnit,
-                        'price_per_unit_entity' => $attribute->unit_product_attribute,
-                    ];
-
-                }
 
             }
 
-        }
-
-        $pricesToChange = [];
-        foreach($preparedProductData as $ppd) {
-            $pricesToChange[] = [
-                $ppd['product_id'] => [
-                    'gross_price' => $ppd['gross_price'],
-                    'unit_product_price_incl_per_unit' => $ppd['price_incl_per_unit'] > 0 ? $ppd['price_incl_per_unit'] : null,
-                    'unit_product_price_per_unit_enabled' => !empty($ppd['price_per_unit_entity']) ? $ppd['price_per_unit_entity']->price_per_unit_enabled : 0,
-                    'unit_product_name' => !empty($ppd['price_per_unit_entity']) ? $ppd['price_per_unit_entity']->name : null,
-                    'unit_product_amount' => !empty($ppd['price_per_unit_entity']) ? $ppd['price_per_unit_entity']->amount : null,
-                    'unit_product_quantity_in_units' => !empty($ppd['price_per_unit_entity']) ? $ppd['price_per_unit_entity']->quantity_in_units : null,
-                    'unit_product_use_weight_as_amount' => !empty($ppd['price_per_unit_entity']) ? $ppd['price_per_unit_entity']->use_weight_as_amount : 0,
-                ],
-            ];
         }
 
         $result = [

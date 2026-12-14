@@ -1264,6 +1264,194 @@ class ProductsControllerTest extends AppCakeTestCase
         return $product;
     }
 
+    public function testChangePricesByPercentageIncreaseAsSuperadmin(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->changePricesByPercentage([ProductsFixture::ID_ARTICHOKE, ProductsFixture::ID_MILK], '10');
+        $this->assertJsonOk();
+
+        $product = $this->getProductWithPrices(ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals(2.00, $product->gross_price); // 1,82 + 10% = 2,002
+        $this->assertEquals(1.818182, $product->price);
+        $this->assertEquals(10, $product->tax->rate);
+
+        $product = $this->getProductWithPrices(ProductsFixture::ID_MILK);
+        $this->assertEquals(0.909091, $product->price); // main product price of product with attributes is not changed
+        $this->assertEquals(0.601770, $product->product_attributes[0]->price); // 0,62 + 10% = 0,68 gross, 13% tax
+
+        $actionLogsTable = TableRegistry::getTableLocator()->get('ActionLogs');
+        $actionLogs = $actionLogsTable->find('all',
+            conditions: [
+                'type' => 'product_price_changed',
+                'object_type' => 'manufacturers',
+            ],
+            order: ['object_id' => 'ASC'],
+        )->toArray();
+        $this->assertCount(2, $actionLogs);
+        foreach ($actionLogs as $actionLog) {
+            $actionLog->text = str_replace("\u{00A0}", ' ', $actionLog->text); // currency is formatted with non-breaking space
+        }
+        $this->assertEquals(5, $actionLogs[0]->object_id);
+        $this->assertStringContainsString('Die Preise von 2 Produkten wurden um <b>10,00%</b> geändert.', $actionLogs[0]->text);
+        $this->assertStringContainsString('<b>Artischocke</b>: ID 346', $actionLogs[0]->text);
+        $this->assertStringContainsString('1,82 € → 2,00 €', $actionLogs[0]->text);
+        $this->assertEquals(15, $actionLogs[1]->object_id);
+        $this->assertStringContainsString('ID 60-10', $actionLogs[1]->text);
+        $this->assertStringContainsString('0,62 € → 0,68 €', $actionLogs[1]->text);
+    }
+
+    public function testChangePricesByPercentageDecreaseAsAdmin(): void
+    {
+        $this->loginAsAdmin();
+        $this->changePricesByPercentage([ProductsFixture::ID_ARTICHOKE], '-10,5');
+        $this->assertJsonOk();
+        $product = $this->getProductWithPrices(ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals(1.63, $product->gross_price); // 1,82 - 10,5% = 1,6289
+        $this->assertEquals(1.481818, $product->price);
+    }
+
+    public function testChangePricesByPercentagePricePerUnit(): void
+    {
+        $this->loginAsSuperadmin();
+
+        // use_weight_as_amount must not be reset
+        $unitsTable = TableRegistry::getTableLocator()->get('Units');
+        $unitsTable->updateAll(['use_weight_as_amount' => 1], ['id_product_attribute' => 11]);
+
+        $this->changePricesByPercentage([ProductsFixture::ID_TROUT, ProductsFixture::ID_BEEF], '10');
+        $this->assertJsonOk();
+
+        $product = $this->getProductWithPrices(ProductsFixture::ID_TROUT);
+        $this->assertEquals(1.65, $product->unit_product->price_incl_per_unit);
+        $this->assertEquals('g', $product->unit_product->name);
+        $this->assertEquals(100, $product->unit_product->amount);
+        $this->assertEquals(350, $product->unit_product->quantity_in_units);
+        $this->assertEquals(1, $product->unit_product->price_per_unit_enabled);
+        $this->assertEquals(0, $product->price);
+
+        $product = $this->getProductWithPrices(ProductsFixture::ID_BEEF);
+        $attribute05kg = $product->product_attributes[0]->unit_product_attribute;
+        $this->assertEquals(22.00, $attribute05kg->price_incl_per_unit);
+        $this->assertEquals('kg', $attribute05kg->name);
+        $this->assertEquals(0.5, $attribute05kg->quantity_in_units);
+        $this->assertEquals(1, $attribute05kg->use_weight_as_amount);
+        $attribute1kg = $product->product_attributes[1]->unit_product_attribute;
+        $this->assertEquals(22.00, $attribute1kg->price_incl_per_unit);
+        $this->assertEquals('g', $attribute1kg->name);
+        $this->assertEquals(500, $attribute1kg->amount);
+        $this->assertEquals(300, $attribute1kg->quantity_in_units);
+    }
+
+    public function testChangePricesByPercentageInvalidPercentages(): void
+    {
+        $this->loginAsSuperadmin();
+        $expectedErrors = [
+            '0' => 'Der Prozentsatz darf nicht 0 sein.',
+            '0,0' => 'Der Prozentsatz darf nicht 0 sein.',
+            '-100' => 'Der Prozentsatz muss größer als -100 sein.',
+            '-150' => 'Der Prozentsatz muss größer als -100 sein.',
+            'abc' => 'Der Prozentsatz muss eine Zahl sein.',
+            '' => 'Bitte gib einen Prozentsatz ein.',
+        ];
+        foreach ($expectedErrors as $percentage => $expectedError) {
+            $this->changePricesByPercentage([ProductsFixture::ID_ARTICHOKE], (string) $percentage);
+            $this->assertJsonError();
+            $this->assertEquals($expectedError, $this->getJsonDecodedResponse()->msg);
+        }
+        $product = $this->getProductWithPrices(ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals(1.652893, $product->price);
+    }
+
+    public function testChangePricesByPercentageNeverBelowZero(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->changePricesByPercentage([ProductsFixture::ID_ARTICHOKE], '-99');
+        $this->assertJsonOk();
+        $product = $this->getProductWithPrices(ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals(0.02, $product->gross_price); // 1,82 - 99% = 0,0182
+    }
+
+    public function testChangePricesByPercentageInvalidPricePerUnitRollsBackAllChanges(): void
+    {
+        $this->loginAsSuperadmin();
+        // trout: 1,50 € / 100 g - 99,99% = 0,00 € => price per unit needs to be greater than 0
+        $this->changePricesByPercentage([ProductsFixture::ID_ARTICHOKE, ProductsFixture::ID_TROUT], '-99,99');
+        $this->assertJsonError();
+        $product = $this->getProductWithPrices(ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals(1.652893, $product->price);
+        $product = $this->getProductWithPrices(ProductsFixture::ID_TROUT);
+        $this->assertEquals(1.50, $product->unit_product->price_incl_per_unit);
+    }
+
+    public function testChangePricesByPercentageWithoutProducts(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->changePricesByPercentage([], '10');
+        $this->assertJsonError();
+        $this->assertEquals('Bitte wähle mindestens ein Produkt aus.', $this->getJsonDecodedResponse()->msg);
+    }
+
+    public function testChangePricesByPercentageAsManufacturerOwnProducts(): void
+    {
+        $this->loginAsMeatManufacturer();
+        $this->changePricesByPercentage([ProductsFixture::ID_TROUT], '10');
+        $this->assertJsonOk();
+        $product = $this->getProductWithPrices(ProductsFixture::ID_TROUT);
+        $this->assertEquals(1.65, $product->unit_product->price_incl_per_unit);
+    }
+
+    public function testChangePricesByPercentageAsManufacturerForeignProduct(): void
+    {
+        $this->loginAsMeatManufacturer();
+        $this->changePricesByPercentage([ProductsFixture::ID_TROUT, ProductsFixture::ID_ARTICHOKE], '10');
+        $this->assertAccessDeniedFlashMessage();
+        $product = $this->getProductWithPrices(ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals(1.652893, $product->price);
+        $product = $this->getProductWithPrices(ProductsFixture::ID_TROUT);
+        $this->assertEquals(1.50, $product->unit_product->price_incl_per_unit);
+    }
+
+    public function testChangePricesByPercentageAsManufacturerWithPurchasePriceEnabled(): void
+    {
+        $this->changeConfiguration('FCS_PURCHASE_PRICE_ENABLED', 1);
+        $this->loginAsMeatManufacturer();
+        $this->changePricesByPercentage([ProductsFixture::ID_TROUT], '10');
+        $this->assertAccessDeniedFlashMessage();
+    }
+
+    public function testChangePricesByPercentageAsCustomer(): void
+    {
+        $this->loginAsCustomer();
+        $this->changePricesByPercentage([ProductsFixture::ID_ARTICHOKE], '10');
+        $this->assertAccessDeniedFlashMessage();
+    }
+
+    /**
+     * @param array<int|string> $productIds
+     */
+    private function changePricesByPercentage(array $productIds, string $percentage): void
+    {
+        $this->ajaxPost('/admin/products/changePricesByPercentage', [
+            'productIds' => $productIds,
+            'percentage' => $percentage,
+        ]);
+    }
+
+    private function getProductWithPrices(int $productId): Product
+    {
+        $productsTable = TableRegistry::getTableLocator()->get('Products');
+        return $productsTable->find('all',
+            conditions: [
+                'Products.id_product' => $productId,
+            ],
+            contain: [
+                'Taxes',
+                'UnitProducts',
+                'ProductAttributes.UnitProductAttributes',
+            ],
+        )->first();
+    }
+
     private function doPurchasePriceChange(string|int $productId, string $price): ?Product
     {
 

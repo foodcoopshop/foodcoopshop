@@ -55,7 +55,7 @@ class PurchasePriceProductsTableTest extends AppCakeTestCase
 
             if ($productId == ProductsFixture::ID_ARTICHOKE) {
                 $this->assertEquals(1.85, $values['gross_price']);
-                $this->assertNull($values['unit_product_price_incl_per_unit']);
+                $this->assertArrayNotHasKey('unit_product_price_incl_per_unit', $values);
             }
             if ($productId == ProductsFixture::ID_TROUT) {
                 $this->assertEquals(0, $values['gross_price']);
@@ -63,7 +63,7 @@ class PurchasePriceProductsTableTest extends AppCakeTestCase
             }
             if ($productId == ProductsFixture::ID_MILK_0_5L) {
                 $this->assertEquals(0.4, $values['gross_price']);
-                $this->assertNull($values['unit_product_price_incl_per_unit']);
+                $this->assertArrayNotHasKey('unit_product_price_incl_per_unit', $values);
             }
             if ($productId == ProductsFixture::ID_BEEF_1KG) {
                 $this->assertEquals(0, $values['gross_price']);
@@ -71,7 +71,7 @@ class PurchasePriceProductsTableTest extends AppCakeTestCase
             }
             if ($productId == ProductsFixture::ID_LUNG_STEW) {
                 $this->assertEquals(14, $values['gross_price']);
-                $this->assertNull($values['unit_product_price_incl_per_unit']);
+                $this->assertArrayNotHasKey('unit_product_price_incl_per_unit', $values);
             }
 
         }
