@@ -559,13 +559,18 @@ foodcoopshop.Helper = {
 
     selectMainMenu : function (menu, mainMenuTitle, subMenuTitle) {
 
+        var getTitle = function (element) {
+            var label = $(element).find('.menu-item-label');
+            return (label.length ? label.text() : $(element).text()).trim();
+        };
+
         $(menu + ' > li > a').filter(function () {
-            return $(this).html().substr($(this).html().length - mainMenuTitle.length) === mainMenuTitle;
+            return getTitle(this) === $('<div>').html(mainMenuTitle).text().trim();
         }).addClass('active');
 
         if (subMenuTitle) {
             $(menu + ' ul > li > a').filter(function () {
-                return $(this).html().substr($(this).html().length - subMenuTitle.length) === subMenuTitle;
+                return getTitle(this) === $('<div>').html(subMenuTitle).text().trim();
             }).addClass('active');
         }
 
