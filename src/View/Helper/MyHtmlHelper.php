@@ -776,11 +776,6 @@ class MyHtmlHelper extends HtmlHelper
         return $this->getUploadImageDir() . DS . 'categories';
     }
 
-    public function getSliderThumbsPath(): string
-    {
-        return $this->getUploadImageDir() . DS . 'sliders';
-    }
-
     public function getBlockThumbsPath(): string
     {
         return $this->getUploadImageDir() . DS . 'blocks';
@@ -789,12 +784,6 @@ class MyHtmlHelper extends HtmlHelper
     public function getUploadImageDir(): string
     {
         return substr(WWW_ROOT, 0, - 1) . Configure::read('app.uploadedImagesDir');
-    }
-
-    public function getSliderImageSrc(?string $sliderImage): string
-    {
-        $urlPrefix = Configure::read('app.uploadedImagesDir') . DS . 'sliders' . DS;
-        return $this->prepareAsUrl($urlPrefix . ($sliderImage ?? ''));
     }
 
     public function getBlockImageSrc(Block $block): string

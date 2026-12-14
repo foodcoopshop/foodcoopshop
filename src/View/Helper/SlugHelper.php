@@ -551,11 +551,6 @@ class SlugHelper extends Helper
         return '/admin/storage-locations/add';
     }
 
-    public function getSlidersList(): string
-    {
-        return '/admin/sliders';
-    }
-
     public function getProductAdmin(string|int|null $manufacturerId = null, ?int $productId = null): string
     {
         $url = '/admin/products';

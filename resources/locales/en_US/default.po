@@ -322,15 +322,6 @@ msgstr "Order: self-service order placed"
 msgid "Action_Log_Setting_changed"
 msgstr "Setting: changed"
 
-msgid "Action_Log_Slider_added"
-msgstr "Slider: Added"
-
-msgid "Action_Log_Slider_changed"
-msgstr "Slider: Changed"
-
-msgid "Action_Log_Slider_deleted"
-msgstr "Slider: Deleted"
-
 msgid "Action_Log_Superadmin_deploy_successful"
 msgstr "Superadmin: Deploy successful"
 
@@ -471,9 +462,6 @@ msgstr "Add remote foodcoop"
 
 msgid "Add_return_of_empty_glasses"
 msgstr "Add return of empty glasses"
-
-msgid "Add_slider"
-msgstr "Add slider"
 
 msgid "Add_tax_rate"
 msgstr "Add tax rate"
@@ -1522,9 +1510,6 @@ msgstr "Delete profile image?"
 msgid "Delete_remote_foodcoop"
 msgstr "Delete remote foodcoop"
 
-msgid "Delete_slider_image?"
-msgstr "Delete slider image?"
-
 msgid "Delete_upload?"
 msgstr "Delete upload?"
 
@@ -1797,9 +1782,6 @@ msgstr "Edit setting"
 
 msgid "Edit_settings"
 msgstr "Edit settings"
-
-msgid "Edit_slider"
-msgstr "Edit slider"
 
 msgid "Edit_status"
 msgstr "Edit status"
@@ -3964,12 +3946,6 @@ msgstr "For purchase without member account please click on your location for st
 msgid "Since_{0}_there_was_no_deposit_delivered_or_returned."
 msgstr "Since {0} deposit was neither delivered nor returned."
 
-msgid "Slider_image"
-msgstr "Slider image"
-
-msgid "Slideshow"
-msgstr "Slideshow"
-
 msgid "Sold_out_limit"
 msgstr "Notification if amount is lower than"
 
@@ -4581,9 +4557,6 @@ msgstr "The price type is not valid."
 
 msgid "The_short_description_of_the_product_{0}_from_manufacturer_{1}_was_changed:_{2}"
 msgstr "The short description of the product {0} from manufacturer {1} has been changed: {2}"
-
-msgid "The_slider_{0}_has_been_{1}."
-msgstr "The slider {0} has been {1}."
 
 msgid "The_sold_out_quantity_needs_to_be_a_number."
 msgstr "The quantity for sending a notification needs to be a number."

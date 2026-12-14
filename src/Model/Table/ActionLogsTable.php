@@ -375,16 +375,6 @@ class ActionLogsTable extends AppTable
                 'name' => __('Action_Log_Remote_food_coop_deleted')
             ],
 
-            'slider_added' => [
-                'name' => __('Action_Log_Slider_added')
-            ],
-            'slider_changed' => [
-                'name' => __('Action_Log_Slider_changed')
-            ],
-            'slider_deleted' => [
-                'name' => __('Action_Log_Slider_deleted')
-            ],
-
             'storage_location_added' => [
                 'name' => __('Action_Log_Storage_location_added')
             ],

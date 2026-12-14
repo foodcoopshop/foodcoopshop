@@ -351,15 +351,6 @@ msgstr "Bestellung: Selbstbedienung getätigt"
 msgid "Action_Log_Setting_changed"
 msgstr "Einstellung: geändert"
 
-msgid "Action_Log_Slider_added"
-msgstr "Slideshow-Bild: erstellt"
-
-msgid "Action_Log_Slider_changed"
-msgstr "Slideshow-Bild: geändert"
-
-msgid "Action_Log_Slider_deleted"
-msgstr "Slideshow-Bild: gelöscht"
-
 msgid "Action_Log_Storage_location_added"
 msgstr "Lagerort: erstellt"
 
@@ -512,9 +503,6 @@ msgstr "Remote-Foodcoop erstellen"
 
 msgid "Add_return_of_empty_glasses"
 msgstr "Pfand-Rücknahme eintragen"
-
-msgid "Add_slider"
-msgstr "Neues Slideshow-Bild erstellen"
 
 msgid "Add_tax_rate"
 msgstr "Neuen Steuersatz erstellen"
@@ -1590,9 +1578,6 @@ msgstr "Produkte löschen?"
 msgid "Delete_profile_image?"
 msgstr "Profilbild löschen?"
 
-msgid "Delete_slider_image?"
-msgstr "Slideshow-Bild löschen?"
-
 msgid "Delete_upload?"
 msgstr "Aufladung löschen?"
 
@@ -1877,9 +1862,6 @@ msgstr "Einstellung bearbeiten"
 
 msgid "Edit_settings"
 msgstr "Einstellungen bearbeiten"
-
-msgid "Edit_slider"
-msgstr "Slideshow-Bild bearbeiten"
 
 msgid "Edit_status"
 msgstr "Status ändern"
@@ -4164,12 +4146,6 @@ msgstr "Für Selbstbedienungs-Einkauf ohne Mitgliedskonto bitte auf deinen Stand
 msgid "Since_{0}_there_was_no_deposit_delivered_or_returned."
 msgstr "Seit dem {0} wurde noch kein Pfand geliefert oder zurückgenommen."
 
-msgid "Slider_image"
-msgstr "Slideshow-Bild"
-
-msgid "Slideshow"
-msgstr "Slideshow"
-
 msgid "Sold_out_limit"
 msgstr "E-Mail-Benachrichtigung ab Menge"
 
@@ -4826,9 +4802,6 @@ msgstr "Die Preis-Art ist nicht gültig."
 
 msgid "The_short_description_of_the_product_{0}_from_manufacturer_{1}_was_changed:_{2}"
 msgstr "Die Kurzbeschreibung des Produktes {0} vom Hersteller {1} wurde geändert: {2}"
-
-msgid "The_slider_{0}_has_been_{1}."
-msgstr "Das Slideshow-Bild {0} wurde {1}."
 
 msgid "The_sold_out_quantity_needs_to_be_a_number."
 msgstr "Die Menge für die E-Mail-Benachrichtigung muss eine Zahl sein."
@@ -5717,9 +5690,6 @@ msgstr "Werde Teil unserer Foodcoop und gestalte eine faire, regionale Lebensmit
 
 msgid "Become a member"
 msgstr "Mitglied werden"
-
-msgid "The sliders are not used any more. You can define a header image for the home page."
-msgstr "Die Slideshow-Bilder werden nicht mehr verwendet. Du kannst aber ein Header-Bild für die Startseite hochladen."
 
 msgid "You can add a header image and header infos after saving the page for the first time."
 msgstr "Du kannst ein Header-Bild hinzufügen, nachdem du die Seite zum ersten Mal gespeichert hast."
