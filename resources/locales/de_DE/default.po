@@ -4578,12 +4578,6 @@ msgstr "Für die folgenden Liefertag(e) sind bereits Bestellungen vorhanden: {0}
 msgid "The_following_product_is_affected"
 msgstr "Das folgende Produkt ist betroffen"
 
-msgid "The_following_settings_can_be_changed_in_the_admin_area."
-msgstr "Die folgenden Einstellungen können im Admin-Bereich geändert werden."
-
-msgid "The_following_settings_can_not_be_changed_in_the_admin_area."
-msgstr "Die folgenden Einstellungen können im Admin-Bereich <b>nicht</b> geändert werden."
-
 msgid "The_following_values_are_valid:"
 msgstr "Folgende Werte sind gültig:"
 
@@ -6001,3 +5995,147 @@ msgstr "Der Prozentsatz muss größer als -100 sein."
 
 msgid "Selected products: {0}"
 msgstr "Ausgewählte Produkte: {0}"
+
+msgid "Foodcoop and contact"
+msgstr "Foodcoop und Kontakt"
+
+msgid "Pickup day and delivery rhythm"
+msgstr "Abholtag und Lieferrhythmus"
+
+msgid "Credit and payments"
+msgstr "Guthaben und Zahlungen"
+
+msgid "Invoices and taxes"
+msgstr "Rechnungen und Steuern"
+
+msgid "Members and registration"
+msgstr "Mitglieder und Registrierung"
+
+msgid "Self-service"
+msgstr "Selbstbedienung"
+
+msgid "Website and design"
+msgstr "Website und Design"
+
+msgid "Network module"
+msgstr "Netzwerk-Modul"
+
+msgid "System"
+msgstr "System"
+
+msgid "This setting can not be changed in the admin area."
+msgstr "Diese Einstellung kann im Admin-Bereich nicht geändert werden."
+
+msgid "Time zone"
+msgstr "Zeitzone"
+
+msgid "Order states"
+msgstr "Bestellstatus"
+
+msgid "Maximum amount of a product in the cart"
+msgstr "Maximale Anzahl eines Produktes im Warenkorb"
+
+msgid "Members can change their own orders"
+msgstr "Mitglieder können ihre eigenen Bestellungen ändern"
+
+msgid "Members can view their own orders"
+msgstr "Mitglieder können ihre eigenen Bestellungen ansehen"
+
+msgid "Send an email if the amount of an ordered product is changed"
+msgstr "E-Mail versenden, wenn die Anzahl eines bestellten Produktes geändert wird"
+
+msgid "Show tax in order confirmation email"
+msgstr "Umsatzsteuer in der Bestellbestätigung anzeigen"
+
+msgid "Order reminder email is enabled"
+msgstr "Bestell-Erinnerung per E-Mail ist aktiviert"
+
+msgid "Order reminder is only sent to members without open orders"
+msgstr "Bestell-Erinnerung wird nur an Mitglieder ohne offene Bestellungen versendet"
+
+msgid "Adapt open orders when the price of a product is changed (default value)"
+msgstr "Offene Bestellungen bei Preisänderung eines Produktes anpassen (Standardwert)"
+
+msgid "Deposit is enabled"
+msgstr "Pfand ist aktiviert"
+
+msgid "Payment methods"
+msgstr "Zahlungsarten"
+
+msgid "Bank name for uploading the credit list"
+msgstr "Bank für den Upload der Guthaben-Liste"
+
+msgid "PayPal.me username"
+msgstr "PayPal.me-Benutzername"
+
+msgid "Payments added by superadmins need to be confirmed"
+msgstr "Von Superadmins eingetragene Zahlungen müssen bestätigt werden"
+
+msgid "Start date for cashless deposit payments"
+msgstr "Startdatum für bargeldlose Pfand-Zahlungen"
+
+msgid "Start date for deposit of manufacturers"
+msgstr "Startdatum für das Pfand der Hersteller"
+
+msgid "Default tax rate"
+msgstr "Standard-Steuersatz"
+
+msgid "Tax rate 0% is enabled"
+msgstr "Steuersatz 0% ist aktiviert"
+
+msgid "Additional text for invoices"
+msgstr "Zusätzlicher Text für Rechnungen"
+
+msgid "Invoices generated manually are marked as paid in cash by default"
+msgstr "Manuell erstellte Rechnungen sind standardmäßig als bar bezahlt markiert"
+
+msgid "Additional billing day for manufacturers"
+msgstr "Zusätzlicher Abrechnungstag für Hersteller"
+
+msgid "Date of the HelloCash account change"
+msgstr "Datum des HelloCash-Kontowechsels"
+
+msgid "Display of member names"
+msgstr "Anzeige der Mitglieder-Namen"
+
+msgid "Check for orders not yet billed when deleting members"
+msgstr "Beim Löschen von Mitgliedern auf noch nicht abgerechnete Bestellungen prüfen"
+
+msgid "Check for unconfirmed payments when deleting members"
+msgstr "Beim Löschen von Mitgliedern auf nicht bestätigte Zahlungen prüfen"
+
+msgid "Automatic logout on desktop computers"
+msgstr "Automatischer Logout auf Desktop-Computern"
+
+msgid "Show only stock products"
+msgstr "Nur Lagerprodukte anzeigen"
+
+msgid "Validation of the amount is enabled"
+msgstr "Überprüfung der Menge ist aktiviert"
+
+msgid "Easy mode is enabled"
+msgstr "Einfacher Modus ist aktiviert"
+
+msgid "Generate invoice automatically"
+msgstr "Rechnung automatisch erstellen"
+
+msgid "Login customers"
+msgstr "Login-Mitglieder"
+
+msgid "Payment types"
+msgstr "Zahlungsarten"
+
+msgid "Blog is enabled"
+msgstr "Blog ist aktiviert"
+
+msgid "PHP version"
+msgstr "PHP-Version"
+
+msgid "Base URL"
+msgstr "Basis-URL"
+
+msgid "Errors are sent by email"
+msgstr "Fehler werden per E-Mail versendet"
+
+msgid "Admins can see the statistics"
+msgstr "Admins können die Statistik sehen"

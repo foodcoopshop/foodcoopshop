@@ -4336,12 +4336,6 @@ msgstr "The following delivery day(s) already contain orders: {0}. To save the d
 msgid "The_following_product_is_affected"
 msgstr "The following product is affected"
 
-msgid "The_following_settings_can_be_changed_in_the_admin_area."
-msgstr "The following settings can be changed in the admin panel."
-
-msgid "The_following_settings_can_not_be_changed_in_the_admin_area."
-msgstr "The following settings can <b>not</b> be changed in the admin panel."
-
 msgid "The_following_values_are_valid:"
 msgstr "The following values are valid:"
 

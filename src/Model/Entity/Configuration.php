@@ -22,6 +22,42 @@ class Configuration extends AppEntity
     const CASHLESS_PAYMENT_ADD_TYPE_MANUAL = 'manual';
     const CASHLESS_PAYMENT_ADD_TYPE_LIST_UPLOAD = 'list-upload';
 
+    const GROUP_FOODCOOP = 10;
+    const GROUP_PICKUP_DAY = 20;
+    const GROUP_ORDERS = 30;
+    const GROUP_PRODUCTS = 40;
+    const GROUP_PAYMENTS = 50;
+    const GROUP_INVOICES = 60;
+    const GROUP_MEMBERS = 70;
+    const GROUP_SELF_SERVICE = 80;
+    const GROUP_WEBSITE = 90;
+    const GROUP_NETWORK = 100;
+    const GROUP_SYSTEM = 110;
+
+    const GROUP_MAP = [
+        self::GROUP_FOODCOOP => 'Foodcoop and contact',
+        self::GROUP_PICKUP_DAY => 'Pickup day and delivery rhythm',
+        self::GROUP_ORDERS => 'Orders',
+        self::GROUP_PRODUCTS => 'Products',
+        self::GROUP_PAYMENTS => 'Credit and payments',
+        self::GROUP_INVOICES => 'Invoices and taxes',
+        self::GROUP_MEMBERS => 'Members and registration',
+        self::GROUP_SELF_SERVICE => 'Self-service',
+        self::GROUP_WEBSITE => 'Website and design',
+        self::GROUP_NETWORK => 'Network module',
+        self::GROUP_SYSTEM => 'System',
+    ];
+
+    /**
+     * @return array<int, string>
+     */
+    public static function getGroupOptions(): array
+    {
+        $groups = self::GROUP_MAP;
+        ksort($groups);
+        return array_map(static fn (string $label): string => __($label), $groups);
+    }
+
     protected function _getText(): string
     {
         return __('Configuration_text_' . $this->name);

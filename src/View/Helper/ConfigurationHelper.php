@@ -97,6 +97,22 @@ class ConfigurationHelper extends Helper
         ];
     }
 
+    public function getDisplayValue(Configuration $configuration): string
+    {
+        $isFontConfig = in_array($configuration->name, ['FCS_FONT_HEADER_PROMO_TITLE', 'FCS_FONT_BLOCK_HEADING']);
+        return match($configuration->type) {
+            'number', 'text', 'textarea', 'textarea_big' => (string) $configuration->value,
+            'textarea_css' => !empty(trim((string) $configuration->value)) ? __('Custom CSS is available.') : __('No custom CSS available.'),
+            'dropdown' => $isFontConfig
+                ? $this->getFontPreview($configuration->name, $configuration->value)
+                : $this->getConfigurationDropdownOption($configuration->name, $configuration->value),
+            'multiple_dropdown' => $this->getConfigurationMultipleDropdownOptions($configuration->name, (string) $configuration->value),
+            'boolean' => (bool) $configuration->value ? __('yes') : __('no'),
+            'json' => $this->getPickupDayExceptionsAsString((string) $configuration->value),
+            default => '',
+        };
+    }
+
     public function getConfigurationDropdownOption(string $name, string $value): string
     {
         return self::getConfigurationDropdownOptions($name)[$value];

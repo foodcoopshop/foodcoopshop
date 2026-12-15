@@ -588,7 +588,8 @@ table.list td.amount > .has-separator:after {
 #manufacturer-options-edit-form input.full-width {
     width: 100%;
 }
-body.payments.overview #content {
+body.payments.overview #content,
+body.configurations.index #content {
     padding-left: 5px;
 }
 body.payments.product table.list,
@@ -1553,4 +1554,82 @@ form.fcs-form .pickup-day-exceptions-table-wrapper > label .small {
 #pickup-day-exceptions tr.exception-info ul {
     margin: 4px 0 0 0;
     padding-left: 18px;
+}
+#configurations div.configuration-group-nav {
+    margin: 15px 0 20px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+#configurations div.configuration-group-nav a.btn {
+    font-size: 15px;
+    padding: 5px 12px;
+}
+#configurations div.configuration-group {
+    border: 1px solid #dfdfdf;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 0 15px 22px 0;
+    max-width: 1600px;
+    background-color: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    scroll-margin-top: 70px;
+}
+#configurations div.configuration-group h2 {
+    margin: 0;
+    padding: 10px 15px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #333;
+    background-color: #f6f6f6;
+    border-bottom: 1px solid #dfdfdf;
+}
+#configurations div.configuration-group h2 i {
+    color: var(--theme-color);
+    margin-right: 4px;
+}
+#configurations div.configuration-group > table.list {
+    width: 100%;
+    table-layout: fixed;
+    background-color: transparent;
+}
+#configurations div.configuration-group > table.list col.setting {
+    width: 40%;
+}
+#configurations div.configuration-group > table.list col.icon {
+    width: 60px;
+}
+#configurations div.configuration-group > table.list > tbody > tr > td {
+    overflow-wrap: anywhere;
+}
+/* the card has its own border */
+#configurations div.configuration-group > table.list > tbody > tr > td:first-child {
+    border-left: none;
+}
+#configurations div.configuration-group > table.list > tbody > tr > td:last-child {
+    border-right: none;
+}
+#configurations div.configuration-group > table.list > tbody > tr:last-child > td {
+    border-bottom: none;
+}
+#configurations table.list .configuration-key {
+    color: #999;
+    font-weight: normal;
+    font-size: 12px;
+}
+#configurations table.list table.list td,
+#configurations table.list table.list th {
+    overflow-wrap: normal;
+    white-space: nowrap;
+}
+body.dark #configurations div.configuration-group {
+    border-color: var(--dark-mode-main-border-color);
+    background-color: var(--dark-mode-main-bg-color);
+    box-shadow: none;
+}
+body.dark #configurations div.configuration-group h2 {
+    color: var(--dark-mode-main-font-color);
+    background-color: #1c1c1c;
+    border-bottom-color: var(--dark-mode-main-border-color);
 }
