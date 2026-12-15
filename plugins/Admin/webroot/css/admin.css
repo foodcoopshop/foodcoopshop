@@ -1561,8 +1561,8 @@ form.fcs-form .pickup-day-exceptions-table-wrapper > label .small {
     gap: 6px;
 }
 #configurations div.configuration-group-nav a.btn {
-    font-size: 13px;
-    padding: 4px 10px;
+    font-size: 15px;
+    padding: 5px 12px;
 }
 #configurations h2.configuration-group {
     margin-top: 20px;
