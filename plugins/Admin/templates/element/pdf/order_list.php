@@ -30,8 +30,13 @@ $pdf->addPage();
 
 $html = '<h2>' . $title . '</h2>';
 $html .= '<p><b>' . $deliveryDateString . '</b>';
-if (Configure::read('appDb.FCS_DELIVERY_DETAILS_FOR_MANUFACTURERS') != '') {
-    $html .= Configure::read('appDb.FCS_DELIVERY_DETAILS_FOR_MANUFACTURERS');
+$deliveryDetails = ltrim((string) Configure::read('appDb.FCS_DELIVERY_DETAILS_FOR_MANUFACTURERS'));
+if ($deliveryDetails != '') {
+    // no space before punctuation, e.g. ", 15:00 to 17:00"
+    if (!preg_match('/^[,;:)]/', $deliveryDetails)) {
+        $html .= ' ';
+    }
+    $html .= $deliveryDetails;
 }
 $html .= '</p>';
 $pdf->writeHTML($html);
