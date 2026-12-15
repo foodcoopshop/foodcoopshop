@@ -54,6 +54,9 @@ trait OverviewTrait
 
     private function getEpcQrCodePayload(float $amount = 0): ?string
     {
+        // TODO: EPC QR code temporarily disabled - not yet ready
+        return null;
+
         $remittance = (string) $this->identity->decoded_name;
         if (!Configure::read('app.configurationHelper')->isCashlessPaymentTypeManual()) {
             $customersTable = $this->getTableLocator()->get('Customers');
