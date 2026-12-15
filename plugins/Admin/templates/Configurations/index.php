@@ -64,6 +64,9 @@ $this->element('addScript', [
 
             if (! Configure::read('app.htmlHelper')->paymentIsCashless() && in_array($configuration->name, [
                 'FCS_BANK_ACCOUNT_DATA',
+                'FCS_BANK_ACCOUNT_HOLDER',
+                'FCS_BANK_ACCOUNT_IBAN',
+                'FCS_BANK_ACCOUNT_BIC',
                 'FCS_MINIMAL_CREDIT_BALANCE',
                 'FCS_CASHLESS_PAYMENT_ADD_TYPE',
                 'FCS_CHECK_CREDIT_BALANCE_LIMIT',

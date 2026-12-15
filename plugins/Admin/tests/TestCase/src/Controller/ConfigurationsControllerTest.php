@@ -60,6 +60,27 @@ class ConfigurationsControllerTest extends AppCakeTestCase
         $this->assertResponseContains('Die Anzahl der Zeichen muss zwischen 5 und 255 liegen.');
     }
 
+    public function testConfigurationEditFormFcsBankAccountIbanNormalized(): void
+    {
+        $this->changeConfigurationEditForm('FCS_BANK_ACCOUNT_IBAN', 'at61 1904 3002 3457 3201');
+        $this->assertFlashMessage('Die Einstellung wurde erfolgreich geändert.');
+        $configurationsTable = $this->getTableLocator()->get('Configurations');
+        $configuration = $configurationsTable->find('all', conditions: ['Configurations.name' => 'FCS_BANK_ACCOUNT_IBAN'])->first();
+        $this->assertEquals('AT611904300234573201', $configuration->value);
+    }
+
+    public function testConfigurationEditFormFcsBankAccountIbanInvalid(): void
+    {
+        $this->changeConfigurationEditForm('FCS_BANK_ACCOUNT_IBAN', 'AT65 5645 4154 8748 8999');
+        $this->assertResponseContains('Bitte gib einen gültigen IBAN ein.');
+    }
+
+    public function testConfigurationEditFormFcsBankAccountBicInvalid(): void
+    {
+        $this->changeConfigurationEditForm('FCS_BANK_ACCOUNT_BIC', 'ABC87878');
+        $this->assertResponseContains('Bitte gib einen gültigen BIC ein.');
+    }
+
     public function testConfigurationEditFormFcsRegistrationEmailTextStripTags(): void
     {
         $configurationName = 'FCS_REGISTRATION_EMAIL_TEXT';

@@ -1106,7 +1106,28 @@ msgid "Configuration_text_FCS_BACKUP_EMAIL_ADDRESS_BCC"
 msgstr "Адрес эл.почты, на который отправляются все автоматически сгенерированные эл.письма в качестве Bcc:скрытая копия (Резервная копия)."
 
 msgid "Configuration_text_FCS_BANK_ACCOUNT_DATA"
-msgstr "Банковские реквизиты для загрузки ден.средств."
+msgstr "Дополнительная информация для загрузки ден.средств"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_DATA"
+msgstr "Пожалуйста, дополнительно укажите владельца счёта, IBAN и BIC для QR-кода в полях ниже"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_HOLDER"
+msgstr "Владелец банковского счёта"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_HOLDER"
+msgstr "Для QR-кода"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_IBAN"
+msgstr "IBAN для загрузки ден.средств"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_IBAN"
+msgstr "Для QR-кода"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_BIC"
+msgstr "BIC для загрузки ден.средств"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_BIC"
+msgstr "Для QR-кода, необязательно"
 
 msgid "Configuration_text_FCS_CASHLESS_PAYMENT_ADD_TYPE"
 msgstr "Способ оформления пополнения кредита"

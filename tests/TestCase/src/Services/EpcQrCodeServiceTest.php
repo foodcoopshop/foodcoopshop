@@ -22,19 +22,25 @@ class EpcQrCodeServiceTest extends TestCase
 
     public function testGetPayloadContainsMemberName(): void
     {
-        $payload = (new EpcQrCodeService())->getPayload('IBAN: AT61 1904 3002 3457 3201', 'FoodCoop', 'Demo Mitglied');
+        $payload = (new EpcQrCodeService())->getPayload('FoodCoop', 'AT61 1904 3002 3457 3201', '', 'Demo Mitglied');
         $this->assertSame("BCD\n002\n1\nSCT\n\nFoodCoop\nAT611904300234573201\n\n\n\nDemo Mitglied", $payload);
+    }
+
+    public function testGetPayloadWithBic(): void
+    {
+        $payload = (new EpcQrCodeService())->getPayload('FoodCoop', 'AT611904300234573201', 'rzooat2l736', 'Demo Mitglied');
+        $this->assertSame("BCD\n002\n1\nSCT\nRZOOAT2L736\nFoodCoop\nAT611904300234573201\n\n\n\nDemo Mitglied", $payload);
     }
 
     public function testGetPayloadWithAmount(): void
     {
-        $payload = (new EpcQrCodeService())->getPayload('IBAN: AT61 1904 3002 3457 3201', 'FoodCoop', 'Demo Mitglied', 100);
+        $payload = (new EpcQrCodeService())->getPayload('FoodCoop', 'AT611904300234573201', '', 'Demo Mitglied', 100);
         $this->assertSame("BCD\n002\n1\nSCT\n\nFoodCoop\nAT611904300234573201\nEUR100.00\n\n\nDemo Mitglied", $payload);
     }
 
     public function testGetPayloadWithoutIban(): void
     {
-        $this->assertNull((new EpcQrCodeService())->getPayload('no bank account data', 'FoodCoop', 'Demo Mitglied'));
+        $this->assertNull((new EpcQrCodeService())->getPayload('FoodCoop', '', '', 'Demo Mitglied'));
     }
 
     public function testGetPng(): void

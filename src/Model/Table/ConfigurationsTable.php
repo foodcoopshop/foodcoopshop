@@ -13,6 +13,7 @@ use Cake\ORM\Query\SelectQuery;
 use Cake\Event\EventInterface;
 use ArrayObject;
 use App\Controller\Component\StringComponent;
+use App\Services\BankAccountService;
 use Cake\Routing\Router;
 use App\Services\PickupDayExceptionService;
 
@@ -57,6 +58,9 @@ class ConfigurationsTable extends AppTable
         $configurationName = $request?->getParam('pass')[0] ?? '';
         if (in_array($configurationName , ['FCS_REGISTRATION_NOTIFICATION_EMAILS', 'FCS_ACCOUNTING_EMAIL', 'FCS_BACKUP_EMAIL_ADDRESS_BCC',])) {
             $data['value'] = StringComponent::removeWhitespace($data['value']);
+        }
+        if (in_array($configurationName , ['FCS_BANK_ACCOUNT_IBAN', 'FCS_BANK_ACCOUNT_BIC',]) && isset($data['value'])) {
+            $data['value'] = BankAccountService::normalize((string) $data['value']);
         }
     }
 
@@ -259,6 +263,32 @@ class ConfigurationsTable extends AppTable
     {
         $validator->notEmptyString('value', __('Please_enter_the_name_of_the_foodcoop.'));
         $validator = $this->getLengthBetweenValidator($validator, 'value', 5, 255);
+        return $validator;
+    }
+
+    public function validationFcsBankAccountHolder(Validator $validator): Validator
+    {
+        $validator->allowEmptyString('value');
+        return $this->getLengthBetweenValidator($validator, 'value', 0, 70);
+    }
+
+    public function validationFcsBankAccountIban(Validator $validator): Validator
+    {
+        $validator->allowEmptyString('value');
+        $validator->add('value', 'iban', [
+            'rule' => 'iban',
+            'message' => __('Please_enter_a_valid_IBAN.'),
+        ]);
+        return $validator;
+    }
+
+    public function validationFcsBankAccountBic(Validator $validator): Validator
+    {
+        $validator->allowEmptyString('value');
+        $validator->add('value', 'validFormat', [
+            'rule' => ['custom', BIC_REGEX],
+            'message' => __('Please_enter_a_valid_BIC.'),
+        ]);
         return $validator;
     }
 

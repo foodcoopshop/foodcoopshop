@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Admin\Traits\Payments;
 
 use App\Model\Entity\Payment;
+use App\Services\BankAccountService;
 use App\Services\EpcQrCodeService;
 use Cake\Core\Configure;
 use Cake\Http\Exception\NotFoundException;
@@ -59,9 +60,11 @@ trait OverviewTrait
             $customersTable = $this->getTableLocator()->get('Customers');
             $remittance = (string) $customersTable->getPersonalTransactionCode($this->identity->getId());
         }
+        $bankAccountService = new BankAccountService();
         return (new EpcQrCodeService())->getPayload(
-            (string) Configure::read('appDb.FCS_BANK_ACCOUNT_DATA'),
-            (string) Configure::read('appDb.FCS_APP_NAME'),
+            $bankAccountService->getHolder(),
+            $bankAccountService->getIban(),
+            $bankAccountService->getBic(),
             $remittance,
             $amount,
         );

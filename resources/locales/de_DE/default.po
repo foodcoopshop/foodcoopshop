@@ -1195,7 +1195,28 @@ msgid "Configuration_text_FCS_BACKUP_EMAIL_ADDRESS_BCC"
 msgstr "E-Mail-Adresse, an die sämtliche vom System generierten E-Mails als BCC verschickt werden (Backup)."
 
 msgid "Configuration_text_FCS_BANK_ACCOUNT_DATA"
-msgstr "Bankverbindung für die Guthaben-Einzahlungen"
+msgstr "Zusätzliche Infos für die Guthaben-Einzahlungen"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_DATA"
+msgstr "Kontoinhaber, IBAN und BIC für den QR-Code bitte zusätzlich in die Felder darunter eintragen"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_HOLDER"
+msgstr "Kontoinhaber des Bankkontos"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_HOLDER"
+msgstr "Für den QR-Code"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_IBAN"
+msgstr "IBAN für die Guthaben-Einzahlungen"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_IBAN"
+msgstr "Für den QR-Code"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_BIC"
+msgstr "BIC für die Guthaben-Einzahlungen"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_BIC"
+msgstr "Für den QR-Code, optional"
 
 msgid "Configuration_text_FCS_CASHLESS_PAYMENT_ADD_TYPE"
 msgstr "Art der Eintragung der Guthaben-Aufladungen"

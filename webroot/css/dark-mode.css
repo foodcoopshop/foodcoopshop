@@ -18,6 +18,16 @@ body.dark {
 body.dark img {
     filter: brightness(.8) contrast(1.2);
 }
+body.dark.payments .epc-qr-code img {
+    filter: none;
+    border-color: var(--dark-mode-main-border-color);
+}
+body.dark.payments .epc-qr-code-amount {
+    color: var(--dark-mode-main-font-color);
+}
+body.dark.payments .epc-qr-code-amount input {
+    color: var(--dark-mode-2nd-font-color);
+}
 body.dark #header,
 body.admin.dark #content,
 body.dark:not(.admin) #container,

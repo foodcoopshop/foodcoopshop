@@ -125,6 +125,27 @@ class ConfigurationsFixture extends AppFixture
         ],
         [
             'active' => 1,
+            'name' => 'FCS_BANK_ACCOUNT_HOLDER',
+            'value' => 'FoodCoop Test',
+            'type' => 'text',
+            'position' => 1310,
+        ],
+        [
+            'active' => 1,
+            'name' => 'FCS_BANK_ACCOUNT_IBAN',
+            'value' => 'AT075645415487488999',
+            'type' => 'text',
+            'position' => 1320,
+        ],
+        [
+            'active' => 1,
+            'name' => 'FCS_BANK_ACCOUNT_BIC',
+            'value' => 'TESTAT2L',
+            'type' => 'text',
+            'position' => 1330,
+        ],
+        [
+            'active' => 1,
             'name' => 'FCS_DELIVERY_DETAILS_FOR_MANUFACTURERS',
             'value' => ', 15:00 bis 17:00 Uhr',
             'type' => 'text',

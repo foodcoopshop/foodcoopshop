@@ -1133,7 +1133,28 @@ msgid "Configuration_text_FCS_BACKUP_EMAIL_ADDRESS_BCC"
 msgstr "E-mail adress to which all automatically generated e-mail are sent to as BCC (Backup)."
 
 msgid "Configuration_text_FCS_BANK_ACCOUNT_DATA"
-msgstr "Bank account for credit uploads."
+msgstr "Additional info for credit uploads"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_DATA"
+msgstr "Please also enter account holder, IBAN and BIC for the QR code in the fields below"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_HOLDER"
+msgstr "Holder of the bank account"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_HOLDER"
+msgstr "For the QR code"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_IBAN"
+msgstr "IBAN for credit uploads"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_IBAN"
+msgstr "For the QR code"
+
+msgid "Configuration_text_FCS_BANK_ACCOUNT_BIC"
+msgstr "BIC for credit uploads"
+
+msgid "Configuration_subtext_FCS_BANK_ACCOUNT_BIC"
+msgstr "For the QR code, optional"
 
 msgid "Configuration_text_FCS_CASHLESS_PAYMENT_ADD_TYPE"
 msgstr "Type of adding the payments"

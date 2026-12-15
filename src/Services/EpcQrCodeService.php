@@ -23,19 +23,19 @@ use Com\Tecnick\Barcode\Barcode;
 class EpcQrCodeService
 {
 
-    public function getPayload(string $bankAccountData, string $name, string $remittance, float $amount = 0): ?string
+    public function getPayload(string $holder, string $iban, string $bic, string $remittance, float $amount = 0): ?string
     {
-        if (!preg_match('/IBAN\s*:?\s*([A-Z]{2}\d{2}(?: ?[A-Z0-9]{4})+(?: ?\d{1,3})?)/i', strip_tags($bankAccountData), $matches)) {
+        $iban = BankAccountService::normalize($iban);
+        if ($iban === '' || $holder === '') {
             return null;
         }
-        $iban = strtoupper(str_replace(' ', '', $matches[1]));
         $amount = $amount > 0 ? 'EUR' . number_format(min($amount, 999999999.99), 2, '.', '') : '';
-        return implode("\n", ['BCD', '002', '1', 'SCT', '', mb_substr($name, 0, 70), $iban, $amount, '', '', mb_substr($remittance, 0, 140)]);
+        return implode("\n", ['BCD', '002', '1', 'SCT', BankAccountService::normalize($bic), mb_substr($holder, 0, 70), $iban, $amount, '', '', mb_substr($remittance, 0, 140)]);
     }
 
     public function getPng(string $payload): string
     {
-        return (new Barcode())->getBarcodeObj('QRCODE,M', $payload, -4, -4, 'black', [-4, -4, -4, -4])->getPngData();
+        return (new Barcode())->getBarcodeObj('QRCODE,M', $payload, -4, -4, 'black', [-4, -4, -4, -4])->setBackgroundColor('white')->getPngData();
     }
 
 }
