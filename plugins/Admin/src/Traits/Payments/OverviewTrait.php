@@ -57,6 +57,7 @@ trait OverviewTrait
         // TODO: EPC QR code temporarily disabled - not yet ready
         return null;
 
+        // @phpstan-ignore-next-line
         $remittance = (string) $this->identity->decoded_name;
         if (!Configure::read('app.configurationHelper')->isCashlessPaymentTypeManual()) {
             $customersTable = $this->getTableLocator()->get('Customers');
