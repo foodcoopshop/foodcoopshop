@@ -4237,12 +4237,6 @@ msgstr "Следующий день(и) доставки уже содержит
 msgid "The_following_product_is_affected"
 msgstr "Повлияло на следующие товары"
 
-msgid "The_following_settings_can_be_changed_in_the_admin_area."
-msgstr "Следующие настройки могут быть изменены на странице администратора."
-
-msgid "The_following_settings_can_not_be_changed_in_the_admin_area."
-msgstr "Следующие настройки <b>нельзя</b> изменить в панели администратора."
-
 msgid "The_following_values_are_valid:"
 msgstr "Допустимы следующие значения:"
 
@@ -5318,3 +5312,147 @@ msgstr "Процент должен быть больше -100."
 
 msgid "Selected products: {0}"
 msgstr "Выбрано продуктов: {0}"
+
+msgid "Foodcoop and contact"
+msgstr "Фудкооп и контакты"
+
+msgid "Pickup day and delivery rhythm"
+msgstr "День выдачи и ритм поставок"
+
+msgid "Credit and payments"
+msgstr "Баланс и платежи"
+
+msgid "Invoices and taxes"
+msgstr "Счета и налоги"
+
+msgid "Members and registration"
+msgstr "Участники и регистрация"
+
+msgid "Self-service"
+msgstr "Самообслуживание"
+
+msgid "Website and design"
+msgstr "Сайт и дизайн"
+
+msgid "Network module"
+msgstr "Сетевой модуль"
+
+msgid "System"
+msgstr "Система"
+
+msgid "This setting can not be changed in the admin area."
+msgstr "Эту настройку нельзя изменить в админ-панели."
+
+msgid "Time zone"
+msgstr "Часовой пояс"
+
+msgid "Order states"
+msgstr "Статусы заказов"
+
+msgid "Maximum amount of a product in the cart"
+msgstr "Максимальное количество товара в корзине"
+
+msgid "Members can change their own orders"
+msgstr "Участники могут изменять свои заказы"
+
+msgid "Members can view their own orders"
+msgstr "Участники могут просматривать свои заказы"
+
+msgid "Send an email if the amount of an ordered product is changed"
+msgstr "Отправлять письмо при изменении количества заказанного товара"
+
+msgid "Show tax in order confirmation email"
+msgstr "Показывать налог в письме-подтверждении заказа"
+
+msgid "Order reminder email is enabled"
+msgstr "Напоминание о заказе по e-mail включено"
+
+msgid "Order reminder is only sent to members without open orders"
+msgstr "Напоминание отправляется только участникам без открытых заказов"
+
+msgid "Adapt open orders when the price of a product is changed (default value)"
+msgstr "Изменять открытые заказы при изменении цены товара (по умолчанию)"
+
+msgid "Deposit is enabled"
+msgstr "Залог включён"
+
+msgid "Payment methods"
+msgstr "Способы оплаты"
+
+msgid "Bank name for uploading the credit list"
+msgstr "Банк для загрузки списка пополнений"
+
+msgid "PayPal.me username"
+msgstr "Имя пользователя PayPal.me"
+
+msgid "Payments added by superadmins need to be confirmed"
+msgstr "Платежи, добавленные суперадминами, требуют подтверждения"
+
+msgid "Start date for cashless deposit payments"
+msgstr "Дата начала безналичной оплаты залога"
+
+msgid "Start date for deposit of manufacturers"
+msgstr "Дата начала учёта залога производителей"
+
+msgid "Default tax rate"
+msgstr "Ставка налога по умолчанию"
+
+msgid "Tax rate 0% is enabled"
+msgstr "Налоговая ставка 0% включена"
+
+msgid "Additional text for invoices"
+msgstr "Дополнительный текст для счетов"
+
+msgid "Invoices generated manually are marked as paid in cash by default"
+msgstr "Счета, созданные вручную, по умолчанию отмечаются как оплаченные наличными"
+
+msgid "Additional billing day for manufacturers"
+msgstr "Дополнительный день расчёта для производителей"
+
+msgid "Date of the HelloCash account change"
+msgstr "Дата смены аккаунта HelloCash"
+
+msgid "Display of member names"
+msgstr "Отображение имён участников"
+
+msgid "Check for orders not yet billed when deleting members"
+msgstr "При удалении участников проверять неоплаченные заказы"
+
+msgid "Check for unconfirmed payments when deleting members"
+msgstr "При удалении участников проверять неподтверждённые платежи"
+
+msgid "Automatic logout on desktop computers"
+msgstr "Автоматический выход на настольных компьютерах"
+
+msgid "Show only stock products"
+msgstr "Показывать только складские товары"
+
+msgid "Validation of the amount is enabled"
+msgstr "Проверка количества включена"
+
+msgid "Easy mode is enabled"
+msgstr "Простой режим включён"
+
+msgid "Generate invoice automatically"
+msgstr "Создавать счёт автоматически"
+
+msgid "Login customers"
+msgstr "Участники для входа"
+
+msgid "Payment types"
+msgstr "Типы оплаты"
+
+msgid "Blog is enabled"
+msgstr "Блог включён"
+
+msgid "PHP version"
+msgstr "Версия PHP"
+
+msgid "Base URL"
+msgstr "Базовый URL"
+
+msgid "Errors are sent by email"
+msgstr "Ошибки отправляются по e-mail"
+
+msgid "Admins can see the statistics"
+msgstr "Админы могут видеть статистику"

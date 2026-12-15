@@ -14,6 +14,7 @@ use Cake\ORM\TableRegistry;
 use Cake\Http\Response;
 use App\Services\CssConfigurationService;
 use App\Services\ConfigurationDropdownOptionsService;
+use App\Services\ConfigurationOverviewService;
 use App\Services\PickupDayExceptionService;
 
 /**
@@ -174,26 +175,14 @@ class ConfigurationsController extends AdminAppController
     {
         $this->viewBuilder()->addHelper('Configuration');
         $configurationsTable = $this->getTableLocator()->get('Configurations');
-        $this->set('configurations', $configurationsTable->getConfigurations(['type != "hidden"']));
-        $taxesTable = $this->getTableLocator()->get('Taxes');
-        $defaultTax = $taxesTable->find('all', conditions: [
-            'Taxes.id_tax' => Configure::read('app.defaultTaxId')
-        ])->first();
-        $this->set('defaultTax', $defaultTax);
+        $configurations = $configurationsTable->getConfigurations(['type != "hidden"']);
+        $this->set('configurationGroups', (new ConfigurationOverviewService())->getGroups($configurations));
 
         if (Configure::read('appDb.FCS_NETWORK_PLUGIN_ENABLED')) {
             $this->viewBuilder()->addHelper('Network.Network');
             $syncDomainsTable = $this->getTableLocator()->get('Network.SyncDomains');
             $syncDomains = $syncDomainsTable->getSyncDomains(APP_OFF);
             $this->set('syncDomains', $syncDomains);
-        }
-        $this->set('versionFoodCoopShop', $configurationsTable->getVersion());
-
-        try {
-            $query = 'SELECT migration_name, version FROM cake_migrations WHERE start_time IS NOT NULL AND plugin IS NULL ORDER by version DESC LIMIT 1;';
-            $lastMigration = $configurationsTable->getConnection()->execute($query)->fetchAll();
-            $this->set('lastMigration', $lastMigration);
-        } catch (\PDOException  $e) {
         }
 
         $this->set('title_for_layout', __('Settings'));

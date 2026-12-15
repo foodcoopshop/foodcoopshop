@@ -312,6 +312,7 @@ class ConfigurationsTable extends AppTable
         $configurations = $this->find('all',
             conditions: $conditions,
             order: [
+                $this->aliasField('group_id') => 'ASC',
                 $this->aliasField('position') => 'ASC',
             ],
         );

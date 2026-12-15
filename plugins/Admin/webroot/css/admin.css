@@ -1554,3 +1554,43 @@ form.fcs-form .pickup-day-exceptions-table-wrapper > label .small {
     margin: 4px 0 0 0;
     padding-left: 18px;
 }
+#configurations div.configuration-group-nav {
+    margin: 15px 0 5px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+#configurations div.configuration-group-nav a.btn {
+    font-size: 13px;
+    padding: 4px 10px;
+}
+#configurations h2.configuration-group {
+    margin-top: 20px;
+    scroll-margin-top: 70px;
+}
+#configurations table.list {
+    width: 100%;
+    table-layout: fixed;
+}
+#configurations table.list th.setting {
+    width: 40%;
+}
+#configurations table.list th.icon {
+    width: 60px;
+}
+#configurations table.list td {
+    overflow-wrap: anywhere;
+}
+#configurations table.list table.list {
+    table-layout: auto;
+}
+#configurations table.list table.list td,
+#configurations table.list table.list th {
+    overflow-wrap: normal;
+    white-space: nowrap;
+}
+#configurations table.list .configuration-key {
+    color: #999;
+    font-weight: normal;
+    font-size: 12px;
+}
