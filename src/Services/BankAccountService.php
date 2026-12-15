@@ -30,11 +30,7 @@ class BankAccountService
 
     public function getHolder(): string
     {
-        $holder = trim((string) Configure::read('appDb.FCS_BANK_ACCOUNT_HOLDER'));
-        if ($holder === '') {
-            $holder = trim((string) Configure::read('appDb.FCS_APP_NAME'));
-        }
-        return $holder;
+        return trim((string) Configure::read('appDb.FCS_BANK_ACCOUNT_HOLDER'));
     }
 
     public function getIban(): string

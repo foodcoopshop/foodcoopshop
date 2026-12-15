@@ -1201,7 +1201,7 @@ msgid "Configuration_subtext_FCS_BANK_ACCOUNT_DATA"
 msgstr "Kontoinhaber, IBAN und BIC für den QR-Code bitte zusätzlich in die Felder darunter eintragen"
 
 msgid "Configuration_text_FCS_BANK_ACCOUNT_HOLDER"
-msgstr "Kontoinhaber des Bankkontos"
+msgstr "Kontoinhaber des Bankkontos für die Guthaben-Einzahlungen"
 
 msgid "Configuration_subtext_FCS_BANK_ACCOUNT_HOLDER"
 msgstr "Für den QR-Code"
