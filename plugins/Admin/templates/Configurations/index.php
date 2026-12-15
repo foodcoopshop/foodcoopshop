@@ -66,15 +66,20 @@ $visibleGroups = array_filter($configurationGroups, function ($group, $groupId) 
 
     <?php foreach ($visibleGroups as $groupId => $group) { ?>
 
-        <h2 class="info configuration-group" id="configuration-group-<?php echo $groupId; ?>"><?php echo $group['label']; ?></h2>
+        <div class="configuration-group" id="configuration-group-<?php echo $groupId; ?>">
+
+        <h2>
+            <i class="fas fa-fw fa-<?php echo $groupIcons[$groupId] ?? 'cog'; ?>"></i>
+            <?php echo $group['label']; ?>
+        </h2>
 
         <table class="list no-hover no-clone-last-row no-stretch">
 
-            <tr>
-                <th class="setting"><?php echo __('Setting'); ?></th>
-                <th class="center icon"></th>
-                <th><?php echo __('Value'); ?></th>
-            </tr>
+            <colgroup>
+                <col class="setting" />
+                <col class="icon" />
+                <col />
+            </colgroup>
 
             <?php foreach ($group['editable'] as $configuration) { ?>
                 <tr>
@@ -169,6 +174,8 @@ $visibleGroups = array_filter($configurationGroups, function ($group, $groupId) 
         <?php } ?>
 
         </table>
+
+        </div>
 
     <?php } ?>
 
