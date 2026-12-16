@@ -14,7 +14,11 @@ declare(strict_types=1);
  * @copyright     Copyright (c) Mario Rothauer, https://www.rothauer-it.com
  * @link          https://www.foodcoopshop.com
  */
+use Cake\Cache\Engine\ArrayEngine;
 use Cake\Core\Configure;
+use Cake\Database\Schema\CachedCollection;
+use Cake\Database\Schema\Collection;
+use Cake\Datasource\ConnectionManager;
 use Cake\Utility\Security;
 use Migrations\Migrations;
 use Migrations\TestSuite\Migrator;
@@ -57,6 +61,14 @@ foreach($markAsMigratedMigrations as $markAsMigratedMigration) {
     $migrations->markMigrated($markAsMigratedMigration, ['connection' => 'test']);
 }
 $migrations->migrate(['connection' => 'test']);
+
+// Cache::disable() (debug mode) also disables the _cake_model_ cache and the table locator is cleared after every test,
+// so the schema of every table would be reflected again in every test. The schema does not change after the migrations
+// above, so keep it in memory for the whole run.
+$schemaCache = new ArrayEngine();
+$schemaCache->init();
+$testConnection = ConnectionManager::get('test');
+$testConnection->setSchemaCollection(new CachedCollection(new Collection($testConnection), 'test', $schemaCache));
 
 Configure::write('appDb.FCS_DEFAULT_LOCALE', 'de_DE'); // manually set locale as fixtures are not loaded yet
 require dirname(__DIR__) . '/config/bootstrap_locale.php';
