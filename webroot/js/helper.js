@@ -649,17 +649,6 @@ foodcoopshop.Helper = {
         button.addClass('disabled'); // :enabled selector does not work in chrome, bootstrap adds pointer-events: none;
     },
 
-    applyBlinkEffect: function (container, callback) {
-        container.fadeTo(150, 1, function () {
-            $(this).fadeTo(150, 0, function () {
-                $(this).fadeTo(150, 1);
-                if (callback) {
-                    callback();
-                }
-            });
-        });
-    },
-
     formatFloatAsCurrency: function (float) {
         if (Math.abs(float) < 0.005) {
             float = 0;

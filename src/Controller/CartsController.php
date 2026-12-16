@@ -171,19 +171,26 @@ class CartsController extends FrontendController
         if (!$this->cartService->removeProduct($initialProductId)) {
             $ids = $this->getTableLocator()->get('Products')->getProductIdAndAttributeId($initialProductId);
             $message = __('Product_{0}_was_not_available_in_cart.', [$ids['productId']]);
-            $this->set([
+            return $this->sendCartResponse([
                 'status' => 0,
                 'msg' => $message,
                 'productId' => $initialProductId,
             ]);
-            $this->viewBuilder()->setOption('serialize', ['status', 'msg', 'productId']);
-            return null;
         }
 
-        $result = [
+        return $this->sendCartResponse([
             'status' => 1,
-            'msg' => 'ok'
-        ];
+            'msg' => 'ok',
+            'productId' => $initialProductId,
+        ]);
+    }
+
+    /**
+     * @param array<string, mixed> $result
+     */
+    private function sendCartResponse(array $result): null
+    {
+        $result['cartData'] = $this->cartService->getCart()->getFrontendData();
         if (OrderCustomerService::isSelfServiceModeByReferer()) {
             $result['callback'] = "foodcoopshop.SelfService.setFocusToSearchInputField();";
         }
@@ -308,16 +315,11 @@ class CartsController extends FrontendController
         if (!is_array($result)) {
             $result = [
                 'status' => 1,
-                'msg' => 'ok'
+                'msg' => 'ok',
+                'productId' => $initialProductId,
             ];
         }
 
-        if (OrderCustomerService::isSelfServiceModeByReferer()) {
-            $result['callback'] = "foodcoopshop.SelfService.setFocusToSearchInputField();";
-        }
-
-        $this->set($result);
-        $this->viewBuilder()->setOption('serialize', array_keys($result));
-        return null;
+        return $this->sendCartResponse($result);
     }
 }

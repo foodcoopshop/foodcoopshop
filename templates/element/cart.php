@@ -35,7 +35,7 @@ foreach((new PickupDayExceptionService())->getExceptions() as $exception) {
 $this->element('addScript', ['script' => Configure::read('app.jsNamespace') . ".Cart.movedPickupDayInfos = " . json_encode($movedPickupDayInfos, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) . ";"]);
 
 $this->element('addScript', ['script' =>
-    Configure::read('app.jsNamespace').".Cart.initCartProducts('".addslashes(json_encode($cart->products))."');"
+    Configure::read('app.jsNamespace').".Cart.initCart(".json_encode($cart->getFrontendData(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP).");"
 ]);
 
 if (!empty($cartErrors)) {
@@ -45,12 +45,6 @@ if (!empty($cartErrors)) {
     }
     $this->element('addScript', ['script' =>
         Configure::read('app.jsNamespace').".".$javascriptClass.".initCartErrors('".addslashes(json_encode($cartErrors))."');"
-    ]);
-}
-if ($this->name == 'Carts' && in_array($this->request->getParam('action'), ['finish', 'detail'])) {
-    $this->element('addScript', ['script' =>
-        Configure::read('app.jsNamespace').".Cart.initRemoveFromCartLinks();".
-        Configure::read('app.jsNamespace').".Cart.initChangeAmountLinks();"
     ]);
 }
 ?>
@@ -119,8 +113,6 @@ if ($this->name == 'Carts' && in_array($this->request->getParam('action'), ['fin
             </p>
             <p class="tax-sum-wrapper"><b><?php echo __('Value_added_tax'); ?></b><span class="sum"><?php echo $this->Number->formatAsCurrency(0); ?></span></p>
         </div>
-
-        <div class="tmp-wrapper"></div>
 
         <div class="sc"></div>
 

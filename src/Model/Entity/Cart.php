@@ -87,6 +87,21 @@ class Cart extends AppEntity
         return $this->getProductSum() + $this->getDepositSum();
     }
 
+    /**
+     * @return array{products: list<array<string, mixed>>, productSum: float, depositSum: float, taxSum: float, amountSum: int, totalSum: float}
+     */
+    public function getFrontendData(): array
+    {
+        return [
+            'products' => $this->products,
+            'productSum' => $this->getProductSum(),
+            'depositSum' => $this->getDepositSum(),
+            'taxSum' => $this->getTaxSum(),
+            'amountSum' => (int) array_sum(array_column($this->products, 'amount')),
+            'totalSum' => $this->getProductAndDepositSum(),
+        ];
+    }
+
     public function hasProductsWithQuantityInUnits(): bool
     {
         return in_array(true, array_column($this->products, 'usesQuantityInUnits'), true);

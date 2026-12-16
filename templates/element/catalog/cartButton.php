@@ -45,7 +45,7 @@ if ($hideButton) {
     }
     ?>
 
-    <a id="btn-cart-<?php echo $productId; ?>" class="<?php echo join(' ', $classes); ?>" href="javascript:void(0);">
+    <a id="btn-cart-<?php echo $productId; ?>" data-product-id="<?php echo $productId; ?>" class="<?php echo join(' ', $classes); ?>" href="javascript:void(0);">
         <i class="fas fa-fw fa-lg <?php echo $cartButtonIcon; ?>"></i> <?php echo $cartButtonLabel; ?>
     </a>
 

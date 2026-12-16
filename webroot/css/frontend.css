@@ -1117,9 +1117,6 @@ body.carts .load-last-order-details,
 #cart a.btn.btn-success {
     margin-bottom: 5px;
 }
-#cart .tmp-wrapper {
-    display: none;
-}
 .btn {
     padding: 4px 8px;
 }
@@ -1145,9 +1142,6 @@ body.carts .load-last-order-details,
 .cart .delete a.btn:hover,
 .cart span.amount .btn:hover {
     color: #d6d4d4 ! important;
-}
-.cart .price-per-unit {
-    display: none;
 }
 body.carts .cart:not(#cart) span.product-name-wrapper {
     width: 210px;

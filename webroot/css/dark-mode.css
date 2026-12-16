@@ -14,6 +14,9 @@
 body.dark {
     background-color: var(--dark-mode-main-bg-color);
     color: var(--dark-mode-main-font-color);
+    --disabled-bg-color: #1b1b1b;
+    --disabled-border-color: #2e2e2e;
+    --disabled-font-color: #5c5c5c;
 }
 body.dark img {
     filter: brightness(.8) contrast(1.2);

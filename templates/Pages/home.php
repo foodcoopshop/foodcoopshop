@@ -114,8 +114,7 @@ if (!empty($newProducts)) {
         Configure::read('app.jsNamespace').".Helper.bindToggleLinks();".
         Configure::read('app.jsNamespace').".Helper.initAmountSwitcher();".
         Configure::read('app.jsNamespace').".Helper.initProductAttributesButtons();".
-        Configure::read('app.jsNamespace').".Cart.initAddToCartButton();".
-        Configure::read('app.jsNamespace').".Cart.initRemoveFromCartLinks();"
+        Configure::read('app.jsNamespace').".Cart.initAddToCartButton();"
     ]);
 
     if ($identity !== null) {

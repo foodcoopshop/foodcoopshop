@@ -306,7 +306,17 @@ class CartsControllerTest extends AppCakeTestCase
         $this->loginAsCustomer();
         $response = $this->addProductToCart(ProductsFixture::ID_ARTICHOKE, 2);
         $this->assertJsonOk();
+        // the frontend renders the cart only with the data of the response
+        $this->assertCount(1, $response->cartData->products);
+        $this->assertEquals(ProductsFixture::ID_ARTICHOKE, $response->cartData->products[0]->productId);
+        $this->assertEquals(2, $response->cartData->amountSum);
+        $this->assertEquals($response->cartData->productSum + $response->cartData->depositSum, $response->cartData->totalSum);
+        $response = $this->addProductToCart(ProductsFixture::ID_ARTICHOKE, -1);
+        $this->assertJsonOk();
+        $this->assertEquals(1, $response->cartData->products[0]->amount);
         $response = $this->removeProduct(ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals([], $response->cartData->products);
+        $this->assertEquals(0, $response->cartData->totalSum);
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
         $cart = $cartsTable->getCart($this->getId(), Cart::TYPE_WEEKLY_RHYTHM);
         $this->assertEquals([], $cart->products, 'cart must be empty');
@@ -1184,8 +1194,8 @@ class CartsControllerTest extends AppCakeTestCase
         $this->loginAsSuperadminAddOrderCustomerToSession($_SESSION);
         $this->addProductToCart(ProductsFixture::ID_MILK_0_5L, 3);
         $this->get('/'); // the cart in the layout is loaded in beforeRender
-        $this->assertResponseContains('\\"productId\\":\\"60-10\\"');
-        $this->assertResponseContains('\\"price\\":1.85'); // selling price of the order customer, not zero price
+        $this->assertResponseContains('"productId":"60-10"');
+        $this->assertResponseContains('"price":1.85'); // selling price of the order customer, not zero price
     }
 
     public function testInstantOrderDoesNotChangeLoggedInCustomerInSession(): void
