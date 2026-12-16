@@ -66,7 +66,9 @@ foodcoopshop.ModalOrderForDifferentCustomerCancel = {
     },
 
     getOpenHandler : function(modalSelector) {
-        new bootstrap.Modal(document.getElementById(modalSelector.replace(/#/, ''))).show();
+        // the modal is created on page load: move it to the end of the body, otherwise it is hidden behind the cart overlay (same z-index)
+        $(modalSelector).appendTo('body');
+        bootstrap.Modal.getOrCreateInstance(document.getElementById(modalSelector.replace(/#/, ''))).show();
     }
 
 };
