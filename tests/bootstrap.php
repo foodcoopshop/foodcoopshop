@@ -16,6 +16,7 @@ declare(strict_types=1);
  */
 use Cake\Cache\Engine\ArrayEngine;
 use Cake\Core\Configure;
+use Cake\Database\Connection;
 use Cake\Database\Schema\CachedCollection;
 use Cake\Database\Schema\Collection;
 use Cake\Datasource\ConnectionManager;
@@ -68,6 +69,7 @@ $migrations->migrate(['connection' => 'test']);
 $schemaCache = new ArrayEngine();
 $schemaCache->init();
 $testConnection = ConnectionManager::get('test');
+assert($testConnection instanceof Connection);
 $testConnection->setSchemaCollection(new CachedCollection(new Collection($testConnection), 'test', $schemaCache));
 
 Configure::write('appDb.FCS_DEFAULT_LOCALE', 'de_DE'); // manually set locale as fixtures are not loaded yet
