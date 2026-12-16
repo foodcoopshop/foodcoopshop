@@ -42,7 +42,7 @@ services:
   database-test:
     image: mysql:8.0
     container_name: fcs.database.test
-    command: --skip-log-bin
+    command: --skip-log-bin --innodb-flush-log-at-trx-commit=0 --innodb-doublewrite=0 # data is on tmpfs, durability is not needed
     restart: unless-stopped
     tmpfs: /var/lib/mysql:exec,size=1G #smaller size (eg. 256M) lead to failing tests
     ports:
