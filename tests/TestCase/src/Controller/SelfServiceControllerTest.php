@@ -212,9 +212,8 @@ class SelfServiceControllerTest extends AppCakeTestCase
         $this->addProductToSelfServiceCart(351, 1, '0,5');
         $this->removeProductFromSelfServiceCart(351);
         $this->assertJsonOk();
-        $cartProductUnitsTable = $this->getTableLocator()->get('CartProductUnits');
-        $cartProductUnits = $cartProductUnitsTable->find('all')->toArray();
-        $this->assertEmpty($cartProductUnits);
+        $cartProducts = $this->getTableLocator()->get('CartProducts')->find('all', conditions: ['CartProducts.id_product' => 351])->toArray();
+        $this->assertEmpty($cartProducts);
     }
 
     public function testSelfServiceOrderWithoutPricePerUnit(): void
@@ -390,9 +389,8 @@ class SelfServiceControllerTest extends AppCakeTestCase
         $this->assertRegExpWithUnquotedString('Das Produkt <b>Lagerprodukt mit Gewichtsbarcode</b> wurde in deine Einkaufstasche gelegt.', $_SESSION['Flash']['flash'][0]['message']);
         $this->assertRedirect($this->Slug->getSelfService());
 
-        $cartProductUnitsTable = $this->getTableLocator()->get('CartProductUnits');
-        $cartProductUnits = $cartProductUnitsTable->find('all')->first();
-        $this->assertEquals(0.023, $cartProductUnits->ordered_quantity_in_units);
+        $cartProduct = $this->getTableLocator()->get('CartProducts')->find('all', conditions: ['CartProducts.ordered_quantity_in_units IS NOT' => null])->first();
+        $this->assertEquals(0.023, $cartProduct->ordered_quantity_in_units);
     }
 
     public function testSearchByCustomProductAttributeBarcodeWithWeight(): void
@@ -402,9 +400,8 @@ class SelfServiceControllerTest extends AppCakeTestCase
         $this->get($this->Slug->getSelfService($barcodeForProduct));
         $this->assertRegExpWithUnquotedString('Das Produkt <b>Lagerprodukt mit Varianten</b> wurde in deine Einkaufstasche gelegt.', $_SESSION['Flash']['flash'][0]['message']);
 
-        $cartProductUnitsTable = $this->getTableLocator()->get('CartProductUnits');
-        $cartProductUnits = $cartProductUnitsTable->find('all')->first();
-        $this->assertEquals(0.123, $cartProductUnits->ordered_quantity_in_units);
+        $cartProduct = $this->getTableLocator()->get('CartProducts')->find('all', conditions: ['CartProducts.ordered_quantity_in_units IS NOT' => null])->first();
+        $this->assertEquals(0.123, $cartProduct->ordered_quantity_in_units);
 
     }
 

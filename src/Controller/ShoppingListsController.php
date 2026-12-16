@@ -110,9 +110,8 @@ class ShoppingListsController extends FrontendController
     {
         $this->getRequest()->allowMethod(['post']);
 
-        $cart = $this->identity->getCart();
         $cartProducts = $this->fetchTable('CartProducts')->find()
-            ->where(['CartProducts.id_cart' => $cart['Cart']->id_cart])
+            ->where(['CartProducts.id_cart' => $this->cartService->getCart()->id_cart])
             ->orderBy(['CartProducts.id_cart_product' => 'ASC'])
             ->all();
         if ($cartProducts->isEmpty()) {

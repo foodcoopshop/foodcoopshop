@@ -308,8 +308,8 @@ class CartsControllerTest extends AppCakeTestCase
         $this->assertJsonOk();
         $response = $this->removeProduct(ProductsFixture::ID_ARTICHOKE);
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        $cart = $cartsTable->getCart($this, Cart::TYPE_WEEKLY_RHYTHM);
-        $this->assertEquals([], $cart['CartProducts'], 'cart must be empty');
+        $cart = $cartsTable->getCart($this->getId(), Cart::TYPE_WEEKLY_RHYTHM);
+        $this->assertEquals([], $cart->products, 'cart must be empty');
         $this->assertJsonOk();
         $response = $this->removeProduct(ProductsFixture::ID_ARTICHOKE);
         $this->assertRegExpWithUnquotedString('Produkt ' . ProductsFixture::ID_ARTICHOKE . ' war nicht in Warenkorb vorhanden.', $response->msg);
@@ -347,8 +347,8 @@ class CartsControllerTest extends AppCakeTestCase
 
         $this->removeProduct(ProductsFixture::ID_MILK_0_5L);
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        $cart = $cartsTable->getCart($this, Cart::TYPE_WEEKLY_RHYTHM);
-        $this->assertEquals([], $cart['CartProducts'], 'cart must be empty');
+        $cart = $cartsTable->getCart($this->getId(), Cart::TYPE_WEEKLY_RHYTHM);
+        $this->assertEquals([], $cart->products, 'cart must be empty');
         $this->assertJsonOk();
     }
 
@@ -362,9 +362,9 @@ class CartsControllerTest extends AppCakeTestCase
 
         // check if product was placed in cart
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        $cart = $cartsTable->getCart($this, Cart::TYPE_WEEKLY_RHYTHM);
-        $this->assertEquals(ProductsFixture::ID_ARTICHOKE, $cart['CartProducts'][0]['productId'], 'product id not found in cart');
-        $this->assertEquals($amount1, $cart['CartProducts'][0]['amount'], 'amount not found in cart or amount wrong');
+        $cart = $cartsTable->getCart($this->getId(), Cart::TYPE_WEEKLY_RHYTHM);
+        $this->assertEquals(ProductsFixture::ID_ARTICHOKE, $cart->products[0]['productId'], 'product id not found in cart');
+        $this->assertEquals($amount1, $cart->products[0]['amount'], 'amount not found in cart or amount wrong');
     }
 
     public function testAttributePlacedInCart(): void
@@ -374,9 +374,9 @@ class CartsControllerTest extends AppCakeTestCase
         $this->addProductToCart(ProductsFixture::ID_MILK_0_5L, $amount2);
         $this->assertJsonOk();
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        $cart = $cartsTable->getCart($this, Cart::TYPE_WEEKLY_RHYTHM);
-        $this->assertEquals(ProductsFixture::ID_MILK_0_5L, $cart['CartProducts'][0]['productId'], 'product id not found in cart');
-        $this->assertEquals($amount2, $cart['CartProducts'][0]['amount'], 'amount not found in cart or amount wrong');
+        $cart = $cartsTable->getCart($this->getId(), Cart::TYPE_WEEKLY_RHYTHM);
+        $this->assertEquals(ProductsFixture::ID_MILK_0_5L, $cart->products[0]['productId'], 'product id not found in cart');
+        $this->assertEquals($amount2, $cart->products[0]['amount'], 'amount not found in cart or amount wrong');
     }
 
     public function testAddTooManyProducts(): void
@@ -768,9 +768,9 @@ class CartsControllerTest extends AppCakeTestCase
 
         // check new (empty) cart
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        $cart = $cartsTable->getCart($this, Cart::TYPE_WEEKLY_RHYTHM);
-        $this->assertEquals($cart['Cart']->id_cart, 3, 'cake cart id wrong');
-        $this->assertEquals([], $cart['CartProducts'], 'cake cart products not empty');
+        $cart = $cartsTable->getCart($this->getId(), Cart::TYPE_WEEKLY_RHYTHM);
+        $this->assertEquals($cart->id_cart, 3, 'cake cart id wrong');
+        $this->assertEquals([], $cart->products, 'cake cart products not empty');
 
         $this->assertMailSubjectContainsAt(0, 'Bestellbestätigung');
         $this->assertMailContainsHtmlAt(0, 'Hallo Demo Superadmin,');
@@ -1176,6 +1176,18 @@ class CartsControllerTest extends AppCakeTestCase
         $this->assertEquals(Configure::read('test.superadminId'), $actionLogs[0]->customer_id);
     }
 
+    public function testInstantOrderCartShowsPricesOfOrderCustomer(): void
+    {
+        $this->changeCustomer(Configure::read('test.superadminId'), 'shopping_price', Customer::ZERO_PRICE);
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getOrderDetailsList().'/initInstantOrder/' . Configure::read('test.customerId'));
+        $this->loginAsSuperadminAddOrderCustomerToSession($_SESSION);
+        $this->addProductToCart(ProductsFixture::ID_MILK_0_5L, 3);
+        $this->get('/'); // the cart in the layout is loaded in beforeRender
+        $this->assertResponseContains('\\"productId\\":\\"60-10\\"');
+        $this->assertResponseContains('\\"price\\":1.85'); // selling price of the order customer, not zero price
+    }
+
     public function testInstantOrderWithDeliveryBreak(): void
     {
         $this->changeConfiguration('FCS_NO_DELIVERY_DAYS_GLOBAL', (new DeliveryRhythmService())->getDeliveryDateByCurrentDayForDb());
@@ -1409,9 +1421,9 @@ class CartsControllerTest extends AppCakeTestCase
     private function checkCartStatus(): void
     {
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        $cart = $cartsTable->getCart($this, Cart::TYPE_WEEKLY_RHYTHM);
-        $this->assertEquals($cart['Cart']->status, 1, 'cake cart status wrong');
-        $this->assertEquals($cart['Cart']->id_cart, 2, 'cake cart id wrong');
+        $cart = $cartsTable->getCart($this->getId(), Cart::TYPE_WEEKLY_RHYTHM);
+        $this->assertEquals($cart->status, 1, 'cake cart status wrong');
+        $this->assertEquals($cart->id_cart, 2, 'cake cart id wrong');
     }
 
     /**
@@ -1437,8 +1449,8 @@ class CartsControllerTest extends AppCakeTestCase
         $this->assertEquals($productId, $response->productId);
         $this->assertJsonError();
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        $cart = $cartsTable->getCart($this, Cart::TYPE_WEEKLY_RHYTHM);
-        $this->assertEquals($expectedAmount, $cart['CartProducts'][$productIndex]['amount'], 'amount not found in cart or wrong');
+        $cart = $cartsTable->getCart($this->getId(), Cart::TYPE_WEEKLY_RHYTHM);
+        $this->assertEquals($expectedAmount, $cart->products[$productIndex]['amount'], 'amount not found in cart or wrong');
     }
 
     private function checkValidationError(): void

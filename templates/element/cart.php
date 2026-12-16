@@ -34,26 +34,24 @@ foreach((new PickupDayExceptionService())->getExceptions() as $exception) {
 }
 $this->element('addScript', ['script' => Configure::read('app.jsNamespace') . ".Cart.movedPickupDayInfos = " . json_encode($movedPickupDayInfos, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) . ";"]);
 
-if ($identity->getProducts() !== null) {
-    $this->element('addScript', ['script' =>
-        Configure::read('app.jsNamespace').".Cart.initCartProducts('".addslashes(json_encode($identity->getProducts()))."');"
-    ]);
+$this->element('addScript', ['script' =>
+    Configure::read('app.jsNamespace').".Cart.initCartProducts('".addslashes(json_encode($cart->products))."');"
+]);
 
-    if (!empty($cartErrors)) {
-        $javascriptClass = 'Cart';
-        if ($selfServiceModeEnabled) {
-            $javascriptClass = 'SelfService';
-        }
-        $this->element('addScript', ['script' =>
-            Configure::read('app.jsNamespace').".".$javascriptClass.".initCartErrors('".addslashes(json_encode($cartErrors))."');"
-        ]);
+if (!empty($cartErrors)) {
+    $javascriptClass = 'Cart';
+    if ($selfServiceModeEnabled) {
+        $javascriptClass = 'SelfService';
     }
-    if ($this->name == 'Carts' && in_array($this->request->getParam('action'), ['finish', 'detail'])) {
-        $this->element('addScript', ['script' =>
-            Configure::read('app.jsNamespace').".Cart.initRemoveFromCartLinks();".
-            Configure::read('app.jsNamespace').".Cart.initChangeAmountLinks();"
-        ]);
-    }
+    $this->element('addScript', ['script' =>
+        Configure::read('app.jsNamespace').".".$javascriptClass.".initCartErrors('".addslashes(json_encode($cartErrors))."');"
+    ]);
+}
+if ($this->name == 'Carts' && in_array($this->request->getParam('action'), ['finish', 'detail'])) {
+    $this->element('addScript', ['script' =>
+        Configure::read('app.jsNamespace').".Cart.initRemoveFromCartLinks();".
+        Configure::read('app.jsNamespace').".Cart.initChangeAmountLinks();"
+    ]);
 }
 ?>
 

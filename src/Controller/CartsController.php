@@ -11,7 +11,6 @@ use Cake\Http\Exception\ForbiddenException;
 use App\Services\OrderCustomerService;
 use App\Services\ShoppingListAccessService;
 use Cake\View\JsonView;
-use Cake\ORM\TableRegistry;
 use Cake\Http\Response;
 
 /**
@@ -73,16 +72,10 @@ class CartsController extends FrontendController
             $this->set('newShoppingListName', $this->fetchTable('ShoppingLists')->getDefaultName($this->identity->getId()));
         }
 
-        if ($this->getRequest()->getEnv('ORIGINAL_REQUEST_METHOD') == 'GET') {
-
-            $cart = $this->identity->getCart();
-
-            if (Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY') && $cart['Cart']->pickup_day_entities) {
-                $cart['Cart']->pickup_day_entities[0]->comment = '';
-            }
-
-            $this->set('cart', $cart['Cart']);
-
+        $cart = $this->cartService->getCart();
+        if ($this->getRequest()->getEnv('ORIGINAL_REQUEST_METHOD') == 'GET'
+            && Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY') && !empty($cart->pickup_day_entities)) {
+            $cart->pickup_day_entities[0]->comment = '';
         }
     }
 
@@ -109,16 +102,15 @@ class CartsController extends FrontendController
 
         $this->set('title_for_layout', __('Finish_cart'));
 
-        if ($this->identity->isCartEmpty()) {
+        if (!$this->cartService->getCart()->hasProducts()) {
             $this->Flash->error(__('Your_cart_was_empty.'));
             return $this->redirect(Configure::read('app.slugHelper')->getCartDetail());
         }
 
-        $cart = $this->cartService->finish();
-
-        if (empty($this->viewBuilder()->getVars()['cartErrors']) && empty($this->viewBuilder()->getVars()['formErrors'])) {
+        $finishedCart = $this->cartService->finish();
+        if ($finishedCart !== null) {
             $this->resetOriginalLoggedCustomer();
-            return $this->redirect(Configure::read('app.slugHelper')->getCartFinished($cart['Cart']->id_cart));
+            return $this->redirect(Configure::read('app.slugHelper')->getCartFinished($finishedCart->id_cart));
         }
 
         $this->detail();
@@ -128,16 +120,13 @@ class CartsController extends FrontendController
     public function orderSuccessful(int $cartId): void
     {
 
-        $cartsTable = $this->getTableLocator()->get('Carts');
-        $cart = $cartsTable->find('all', conditions: [
+        $cartExists = $this->getTableLocator()->get('Carts')->exists([
             'Carts.id_cart' => $cartId,
-            'Carts.id_customer' => $this->identity->getId()
-        ])->first();
-
-        if (empty($cart)) {
+            'Carts.id_customer' => $this->identity->getId(),
+        ]);
+        if (!$cartExists) {
             throw new RecordNotFoundException('cart not found');
         }
-        $this->set('cart', $cart);
 
         $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
         $blogPosts = $blogPostsTable->findBlogPosts(null, true);
@@ -171,20 +160,6 @@ class CartsController extends FrontendController
         return null;
     }
 
-    private function doManufacturerCheck(): void
-    {
-        if ($this->identity->isManufacturer()) {
-            $message = __('No_access_for_manufacturers.');
-            $this->log($message);
-            $this->set([
-                'status' => 0,
-                'msg' => $message,
-            ]);
-            $this->viewBuilder()->setOption('serialize', ['status', 'msg']);
-            return;
-        }
-    }
-
     public function ajaxRemove(): ?Response
     {
         try {
@@ -195,18 +170,10 @@ class CartsController extends FrontendController
 
         $this->request = $this->request->withParam('_ext', 'json');
 
-        $initialProductId = $this->getRequest()->getData('productId');
+        $initialProductId = (string) $this->getRequest()->getData('productId');
 
-        $this->doManufacturerCheck();
-
-        $productsTable = $this->getTableLocator()->get('Products');
-        $ids = $productsTable->getProductIdAndAttributeId($initialProductId);
-
-        $cart = $this->identity->getCart();
-        $this->identity->setCart($cart);
-
-        $existingCartProduct = $this->identity->getProduct($initialProductId);
-        if (empty($existingCartProduct)) {
+        if (!$this->cartService->removeProduct($initialProductId)) {
+            $ids = $this->getTableLocator()->get('Products')->getProductIdAndAttributeId($initialProductId);
             $message = __('Product_{0}_was_not_available_in_cart.', [$ids['productId']]);
             $this->set([
                 'status' => 0,
@@ -216,9 +183,6 @@ class CartsController extends FrontendController
             $this->viewBuilder()->setOption('serialize', ['status', 'msg', 'productId']);
             return null;
         }
-
-        $cartProductTable = $this->getTableLocator()->get('CartProducts');
-        $cartProductTable->remove($ids['productId'], $ids['attributeId'], $cart['Cart']->id_cart);
 
         // ajax calls do not call beforeRender
         $this->resetOriginalLoggedCustomer();
@@ -237,7 +201,7 @@ class CartsController extends FrontendController
 
     public function emptyCart(): Response
     {
-        $this->cartService->doEmptyCart();
+        $this->cartService->emptyCart();
         $message = __('Your_cart_has_been_emptied_you_can_add_new_products_now.');
         $this->Flash->success($message);
         return $this->redirect($this->referer());
@@ -253,7 +217,7 @@ class CartsController extends FrontendController
     private function doAddOrderToCart(string $deliveryDate): void
     {
 
-        $this->cartService->doEmptyCart();
+        $this->cartService->emptyCart();
 
         $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
         $orderDetails = $orderDetailsTable->getOrderDetailsForDeliveryDayAndCustomerId($deliveryDate, $this->identity->getId());
@@ -297,7 +261,7 @@ class CartsController extends FrontendController
         }
         $emptyCart = (bool) $this->getRequest()->getData('emptyCart');
         if ($emptyCart) {
-            $this->cartService->doEmptyCart();
+            $this->cartService->emptyCart();
         }
         $errorMessages = $this->cartService->addProducts($items);
 
@@ -338,7 +302,6 @@ class CartsController extends FrontendController
 
         $initialProductId = $this->getRequest()->getData('productId');
 
-        $this->doManufacturerCheck();
         $productsTable = $this->getTableLocator()->get('Products');
         $ids = $productsTable->getProductIdAndAttributeId($initialProductId);
         $amount = (int) $this->getRequest()->getData('amount');
@@ -346,9 +309,7 @@ class CartsController extends FrontendController
             (string) $this->getRequest()->getData('orderedQuantityInUnits')
         );
 
-        $cartProductTable = TableRegistry::getTableLocator()->get('CartProducts');
-        $cartProductTable = $this->getTableLocator()->get('CartProducts');
-        $result = $cartProductTable->add($ids['productId'], $ids['attributeId'], $amount, $orderedQuantityInUnits);
+        $result = $this->cartService->addProduct($ids['productId'], $ids['attributeId'], $amount, $orderedQuantityInUnits);
 
         // ajax calls do not call beforeRender
         $this->resetOriginalLoggedCustomer();

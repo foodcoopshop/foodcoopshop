@@ -2,8 +2,7 @@
 declare(strict_types=1);
 
 use App\Test\TestCase\AppCakeTestCase;
-use Cake\Core\Configure;
-use App\Model\Entity\Cart;
+use App\Test\Fixture\ProductsFixture;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -21,39 +20,31 @@ use App\Model\Entity\Cart;
 class CartProductsTableTest extends AppCakeTestCase
 {
 
-    public function testRemoveAllWithCorrectCartIdAndWrongCustomerId(): void
+    public function testRemoveAttribute(): void
     {
-        $cartId = 1;
-        $customerId = Configure::read('test.adminId');
-        $this->expectException(\Exception::class);
-        $this->expectExceptionMessage('no cart found for cartId: 1 and customerId: 88');
         $cartProductsTable = $this->getTableLocator()->get('CartProducts');
-        $cartProductsTable->removeAll($cartId, $customerId);
+        $result = $cartProductsTable->remove(1, ProductsFixture::ID_MILK, 10);
+        $this->assertEquals(1, $result);
+        $this->assertEquals([1, 2], $this->getRemainingCartProductIds());
     }
 
-    public function testRemoveAllWithCorrectCartIdAndCorrectCustomerId(): void
+    public function testRemoveProductWhoseAttributeWasDeleted(): void
     {
-        $cartId = 1;
-        $customerId = Configure::read('test.superadminId');
+        // the cart shows the product without attribute, so it is removed without attribute
         $cartProductsTable = $this->getTableLocator()->get('CartProducts');
-        $cartProductsTable->removeAll($cartId, $customerId);
-        $cart = $this->getCartWithCartProducts($cartId, $customerId);
-        $this->assertEmpty($cart->cart_products, 'cart products not empty');
+        $result = $cartProductsTable->remove(1, ProductsFixture::ID_MILK, 0);
+        $this->assertEquals(1, $result);
+        $this->assertEquals([1, 2], $this->getRemainingCartProductIds());
     }
 
-    private function getCartWithCartProducts(int $cartId, int $customerId): Cart
+    /**
+     * @return list<int>
+     */
+    private function getRemainingCartProductIds(): array
     {
-        $cartsTable = $this->getTableLocator()->get('Carts');
-        $cart = $cartsTable->find('all',
-            conditions: [
-                'Carts.id_cart' => $cartId,
-                'Carts.id_customer' => $customerId,
-            ],
-            contain: [
-                'CartProducts',
-            ]
-        )->first();
-        return $cart;
+        $cartProductsTable = $this->getTableLocator()->get('CartProducts');
+        return $cartProductsTable->find('all', conditions: ['CartProducts.id_cart' => 1], order: ['CartProducts.id_cart_product' => 'ASC'])
+            ->all()->extract('id_cart_product')->toList();
     }
 
 }

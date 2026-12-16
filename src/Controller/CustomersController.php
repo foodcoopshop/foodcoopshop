@@ -18,7 +18,6 @@ use App\Controller\Traits\RenewAuthSessionTrait;
 use App\Services\SanitizeService;
 use App\Model\Entity\Customer;
 use Cake\Http\Response;
-use App\Model\Table\CartsTable;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -497,24 +496,21 @@ class CustomersController extends FrontendController
     {
 
         if ($this->identity !== null && $this->identity->isSelfServiceLoginCustomer() && OrderCustomerService::isSelfServiceModeByUrl()) {
-            $cart = $this->identity->getCart();
-
-            /** @var CartsTable $cartsTable */
-            $cartsTable = $this->getTableLocator()->get('Carts');
-            $cartGroupedByPickupDay = $cartsTable->getCartGroupedByPickupDay($cart);
-            if (!empty($cart['CartProducts'])) {
+            $cart = $this->cartService->getCart();
+            if ($cart->hasProducts()) {
                 $email = new AppMailer();
                 $email->viewBuilder()->setTemplate('self_service_cart_emptied');
                 $email->setTo(Configure::read('appDb.FCS_APP_EMAIL'))
                     ->setSubject(__('User logged out and cart was emptied'))
                     ->setViewVars([
-                        'cart' => $cartGroupedByPickupDay,
+                        'cart' => $cart,
+                        'productsByPickupDay' => $cart->getProductsGroupedByPickupDay(),
                         'identity' => $this->identity,
                     ]);
                 $email->addToQueue();
             }
 
-            $this->cartService->doEmptyCart();
+            $this->cartService->emptyCart();
         }
 
     }

@@ -28,7 +28,7 @@ use Cake\Core\Configure;
             <td>
                 <?php
                    echo __('thank_you_for_your_order_from_{0}.', [
-                       $cart['Cart']->modified->i18nFormat(
+                       $cart->modified->i18nFormat(
                            Configure::read('app.timeHelper')->getI18Format('DateNTimeLongWithSecs'))
                    ]);
                 ?>
@@ -38,16 +38,16 @@ use Cake\Core\Configure;
 <?php echo $this->element('email/tableFoot'); ?>
 
 <?php
-foreach($cart['CartProducts'] as $pickupDay => $cartProducts) {
+foreach($productsByPickupDay as $pickupDay => $productsOfPickupDay) {
     echo $this->element('email/tableHead', ['cellpadding' => 6]);
         echo $this->element('email/orderedProductsTable', [
             'manufacturerId' => null,
             'pickupDay' => $pickupDay,
             'pickupDayEntities' => $pickupDayEntities,
-            'cartProducts' => $cartProducts['Products'],
-            'depositSum' => $cartProducts['CartDepositSum'],
-            'productSum' => $cartProducts['CartProductSum'],
-            'productAndDepositSum' => $cartProducts['CartDepositSum'] + $cartProducts['CartProductSum'],
+            'cartProducts' => $productsOfPickupDay['products'],
+            'depositSum' => $productsOfPickupDay['depositSum'],
+            'productSum' => $productsOfPickupDay['productSum'],
+            'productAndDepositSum' => $productsOfPickupDay['depositSum'] + $productsOfPickupDay['productSum'],
             'selfServiceModeEnabled' => false
         ]);
     echo $this->element('email/tableFoot');
@@ -57,7 +57,7 @@ foreach($cart['CartProducts'] as $pickupDay => $cartProducts) {
 <?php echo $this->element('email/tableHead'); ?>
     <tbody>
 
-        <?php if ($identity->getProductsWithUnitCount() > 0) { ?>
+        <?php if ($cart->hasProductsWithQuantityInUnits()) { ?>
             <tr><td style="padding-top:20px;">
                 * <?php echo __('The_delivered_weight_will_eventually_be_adapted_which_means_the_price_can_change_slightly.'); ?>
             </td></tr>
@@ -67,7 +67,7 @@ foreach($cart['CartProducts'] as $pickupDay => $cartProducts) {
         <?php if (Configure::read('app.showTaxInOrderConfirmationEmail')) { ?>
 
             <tr><td style="padding-top:20px;">
-                <?php echo __('Including_vat'); ?> <?php echo $this->MyNumber->formatAsCurrency($identity->getTaxSum()); ?>
+                <?php echo __('Including_vat'); ?> <?php echo $this->MyNumber->formatAsCurrency($cart->getTaxSum()); ?>
             </td></tr>
 
         <?php } ?>

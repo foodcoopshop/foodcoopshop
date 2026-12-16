@@ -63,6 +63,10 @@ class FrontendController extends AppController
 
         $this->resetOriginalLoggedCustomer();
 
+        if ($this->cartService !== null) {
+            $this->set('cart', $this->cartService->getCart());
+        }
+
         if (ShoppingListAccessService::isEnabled($this->identity, $this->getRequest()) && !OrderCustomerService::isSelfServiceModeByUrl()) {
             $shoppingListsTable = $this->fetchTable('ShoppingLists');
             $this->set('shoppingListProductIds', $shoppingListsTable->getCompositeProductIdsForCustomer($this->identity->getId()));
@@ -210,7 +214,6 @@ class FrontendController extends AppController
             $futureOrderDetails = $orderDetailsTable->getGroupedFutureOrdersByCustomerId($this->identity->getId());
             $this->set('futureOrderDetails', $futureOrderDetails);
 
-            $this->identity->setCart($this->identity->getCart());
             $this->cartService = new CartService($this);
 
         }

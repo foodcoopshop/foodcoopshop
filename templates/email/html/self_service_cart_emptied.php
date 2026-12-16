@@ -31,15 +31,15 @@ use Cake\Core\Configure;
 <?php echo $this->element('email/tableFoot'); ?>
 
 <?php
-foreach($cart['CartProducts'] as $pickupDay => $cartProducts) {
+foreach($productsByPickupDay as $pickupDay => $productsOfPickupDay) {
     echo $this->element('email/tableHead', ['cellpadding' => 6]);
         echo $this->element('email/orderedProductsTable', [
             'manufacturerId' => null,
             'pickupDay' => $pickupDay,
-            'cartProducts' => $cartProducts['Products'],
-            'depositSum' => $cartProducts['CartDepositSum'],
-            'productSum' => $cartProducts['CartProductSum'],
-            'productAndDepositSum' => $cartProducts['CartDepositSum'] + $cartProducts['CartProductSum'],
+            'cartProducts' => $productsOfPickupDay['products'],
+            'depositSum' => $productsOfPickupDay['depositSum'],
+            'productSum' => $productsOfPickupDay['productSum'],
+            'productAndDepositSum' => $productsOfPickupDay['depositSum'] + $productsOfPickupDay['productSum'],
             'selfServiceModeEnabled' => true
         ]);
     echo $this->element('email/tableFoot');
@@ -50,7 +50,7 @@ foreach($cart['CartProducts'] as $pickupDay => $cartProducts) {
     <tbody>
 
         <tr><td style="padding-top:20px;">
-            <?php echo __('Including_vat'); ?> <?php echo $this->MyNumber->formatAsCurrency($identity->getTaxSum()); ?>
+            <?php echo __('Including_vat'); ?> <?php echo $this->MyNumber->formatAsCurrency($cart->getTaxSum()); ?>
         </td></tr>
 
         <tr><td>

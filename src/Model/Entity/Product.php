@@ -84,4 +84,17 @@ use App\Services\CalculationService;
         return (float) $this->deposit_product->deposit;
     }
 
+    /**
+     * needs the contained product attributes
+     */
+    public function getProductAttribute(int $attributeId): ?ProductAttribute
+    {
+        foreach ($this->product_attributes ?? [] as $productAttribute) {
+            if ($productAttribute->id_product_attribute == $attributeId) {
+                return $productAttribute;
+            }
+        }
+        return null;
+    }
+
 }

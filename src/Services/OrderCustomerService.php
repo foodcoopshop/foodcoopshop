@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use Cake\Core\Configure;
+use App\Model\Entity\Cart;
 use Cake\Routing\Router;
 
 class OrderCustomerService
@@ -25,6 +26,17 @@ class OrderCustomerService
     public static function isOrderForDifferentCustomerMode(): bool
     {
         return Router::getRequest()->getSession()->check('OrderIdentity');
+    }
+
+    public static function getCartType(): int
+    {
+        if (self::isSelfServiceMode()) {
+            return Cart::TYPE_SELF_SERVICE;
+        }
+        if (self::isOrderForDifferentCustomerMode()) {
+            return Cart::TYPE_INSTANT_ORDER;
+        }
+        return Cart::TYPE_WEEKLY_RHYTHM;
     }
 
     public static function isSelfServiceMode(): bool

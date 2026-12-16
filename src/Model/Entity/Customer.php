@@ -4,11 +4,9 @@ declare(strict_types=1);
 namespace App\Model\Entity;
 
 use Cake\Core\Configure;
-use App\Model\Entity\Cart;
 use Cake\ORM\TableRegistry;
 use Cake\ORM\Query\SelectQuery;
 use Authentication\IdentityInterface;
-use App\Services\OrderCustomerService;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -26,10 +24,6 @@ use App\Services\OrderCustomerService;
 class Customer extends AppEntity implements IdentityInterface
 {
 
-    /**
-     * @var array<string, mixed>|null
-     */
-    public ?array $cart;
     protected array $_virtual = ['name', 'manufacturer'];
     protected array $_hidden = [
         'passwd',
@@ -283,16 +277,6 @@ class Customer extends AppEntity implements IdentityInterface
         return $futureOrderDetails;
     }
 
-    public function getCreditBalanceMinusCurrentCartSum(): float
-    {
-        return $this->getCreditBalance() - $this->getCart()['CartProductSum'] - $this->getCart()['CartDepositSum'];
-    }
-
-    public function hasEnoughCreditForProduct(float $grossPrice): bool
-    {
-        return $this->getCreditBalanceMinusCurrentCartSum() - Configure::read('appDb.FCS_MINIMAL_CREDIT_BALANCE') >= $grossPrice;
-    }
-
     public function isAdmin(): bool
     {
         if ($this->isManufacturer()) {
@@ -349,156 +333,6 @@ class Customer extends AppEntity implements IdentityInterface
     {
         $customersTable = TableRegistry::getTableLocator()->get('Customers');
         return $customersTable->getCreditBalance($this->getId());
-    }
-
-    public function getCartType(): int
-    {
-        $cartType = Cart::TYPE_WEEKLY_RHYTHM;
-        if (OrderCustomerService::isOrderForDifferentCustomerMode()) {
-            $cartType = Cart::TYPE_INSTANT_ORDER;
-        }
-        if (OrderCustomerService::isSelfServiceMode()) {
-            $cartType = Cart::TYPE_SELF_SERVICE;
-        }
-        return $cartType;
-    }
-
-    /**
-     * @param array<string, mixed> $cart
-     */
-    public function setCart(array $cart): void
-    {
-        $this->cart = $cart;
-    }
-
-    /**
-     * @return array{
-     *   CartProductSum: float,
-     *   CartDepositSum: float,
-     *   CartTaxSum: float,
-     *   CartProductSumExcl: float,
-     *   CartProducts: list<array<string, mixed>>,
-     *   ProductsWithUnitCount: int,
-     *   Cart: \App\Model\Entity\Cart
-     * }
-     */
-    public function getCart(): array
-    {
-        $cartType = $this->getCartType();
-        $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        return $cartsTable->getCart($this, $cartType);
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    public function getProducts(): array
-    {
-        if ($this->cart !== null) {
-            return $this->cart['CartProducts'];
-        }
-        return [];
-    }
-
-    public function getProductsWithUnitCount(): int
-    {
-        if ($this->cart !== null) {
-            return $this->cart['ProductsWithUnitCount'];
-        }
-        return 0;
-    }
-
-    public function getProductAndDepositSum(): float
-    {
-        return $this->getProductSum() + $this->getDepositSum();
-    }
-
-    public function getTaxSum(): float
-    {
-        if ($this->cart !== null) {
-            return $this->cart['CartTaxSum'];
-        }
-        return 0;
-    }
-
-    public function getDepositSum(): float
-    {
-        if ($this->cart !== null) {
-            return $this->cart['CartDepositSum'];
-        }
-        return 0;
-    }
-
-    public function getProductSum(): float
-    {
-        if ($this->cart !== null) {
-            return $this->cart['CartProductSum'];
-        }
-        return 0;
-    }
-
-    public function getProductSumExcl(): float
-    {
-        if ($this->cart !== null) {
-            return $this->cart['CartProductSumExcl'];
-        }
-        return 0;
-    }
-
-    public function getCartId(): int
-    {
-        return $this->cart['Cart']->id_cart;
-    }
-
-    public function markCartAsSaved(): Cart|false
-    {
-        if ($this->cart === null) {
-            return false;
-        }
-        $cc = TableRegistry::getTableLocator()->get('Carts');
-        $patchedEntity = $cc->patchEntity(
-            $cc->get($this->getCartId()), [
-                'status' => APP_OFF,
-            ],
-            [
-                'validate' => false,
-                'accessibleFields' => ['status' => true],
-            ],
-        );
-        $savedCart = $cc->save($patchedEntity);
-        return $savedCart;
-    }
-
-    /**
-     * @return array<int, array{name:string}>
-     */
-    public function getUniqueManufacturers(): array
-    {
-        $manufactures = [];
-        foreach ($this->getProducts() as $product) {
-            $manufactures[$product['manufacturerId']] = [
-                'name' => $product['manufacturerName']
-            ];
-        }
-        return $manufactures;
-    }
-
-    /**
-     * @return array<string, mixed>|false
-     */
-    public function getProduct(int|string $productId): array|false
-    {
-        foreach ($this->getProducts() as $product) {
-            if ($product['productId'] == $productId) {
-                return $product;
-            }
-        }
-        return false;
-    }
-
-    public function isCartEmpty(): bool
-    {
-        return empty($this->getProducts());
     }
 
 }

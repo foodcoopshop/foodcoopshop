@@ -31,14 +31,14 @@ $initialGeneralTermsAndConditionLink = '<a href="javascript:void(0);" class="ope
 $generalTermsAndConditionsLinks = [$initialGeneralTermsAndConditionLink];
 $customGeneralTermsAndConditionsLinks = [];
 
-$uniqueManufacturers = $identity->getUniqueManufacturers();
-foreach($uniqueManufacturers as $manufacturerId => $manufacturer) {
+$manufacturerNames = $cart->getManufacturerNames();
+foreach($manufacturerNames as $manufacturerId => $manufacturerName) {
     $src = $this->MyHtml->getManufacturerTermsOfUseSrc($manufacturerId);
     if ($src !== false) {
-        $customGeneralTermsAndConditionsLinks[] = '<a target="_blank" href="'.$src.'">' . __('General_terms_and_conditions_of_{0}', [$manufacturer['name']]).'</a>';
+        $customGeneralTermsAndConditionsLinks[] = '<a target="_blank" href="'.$src.'">' . __('General_terms_and_conditions_of_{0}', [$manufacturerName]).'</a>';
     }
 }
-if (count($customGeneralTermsAndConditionsLinks) == count($uniqueManufacturers) && count($customGeneralTermsAndConditionsLinks) > 0) {
+if (count($customGeneralTermsAndConditionsLinks) == count($manufacturerNames) && count($customGeneralTermsAndConditionsLinks) > 0) {
     array_shift($generalTermsAndConditionsLinks);
 }
 $generalTermsAndConditionsLinks = array_merge($generalTermsAndConditionsLinks, $customGeneralTermsAndConditionsLinks);

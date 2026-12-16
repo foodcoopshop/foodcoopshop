@@ -9,8 +9,9 @@ use Cake\Core\Configure;
 use Cake\ORM\TableRegistry;
 use Cake\Routing\Router;
 use Cake\I18n\Date;
-use App\Model\Entity\Product;
-use App\Model\Entity\ProductAttribute;
+use App\Model\Entity\Cart;
+use App\Model\Entity\UnitProduct;
+use App\Model\Entity\UnitProductAttribute;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -152,18 +153,27 @@ trait CartValidatorTrait
 
     }
 
-    public function validateQuantityInUnitsForSelfServiceMode(Product|ProductAttribute $object, string $unitObject, float $orderedQuantityInUnits): bool|string
+    public function validateQuantityInUnitsForSelfServiceMode(UnitProduct|UnitProductAttribute|null $unit, float $orderedQuantityInUnits): bool|string
     {
         $result = true;
         if (Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED') && (OrderCustomerService::isSelfServiceModeByReferer() || OrderCustomerService::isSelfServiceModeByUrl())) {
-            if ($object->{$unitObject} && $object->{$unitObject}->price_per_unit_enabled && $orderedQuantityInUnits < 0 /* !sic < 0 see getStringAsFloat */) {
+            if (!empty($unit) && $unit->price_per_unit_enabled && $orderedQuantityInUnits < 0 /* !sic < 0 see getStringAsFloat */) {
                 $result = __('Please_provide_a_valid_ordered_quantity_in_units_and_click_on_the_add_button.');
             }
         }
         return $result;
     }
 
-    public function validateMinimalCreditBalance(float $grossPrice): bool|string
+    /**
+     * credit balance of the logged in customer reduced by the (not yet ordered) value of the cart
+     */
+    public function getCreditBalanceMinusCartSum(Cart $cart): float
+    {
+        $identity = Router::getRequest()->getAttribute('identity');
+        return $identity->getCreditBalance() - $cart->getProductAndDepositSum();
+    }
+
+    public function validateMinimalCreditBalance(Cart $cart, float $grossPrice): bool|string
     {
 
         $identity = Router::getRequest()->getAttribute('identity');
@@ -173,18 +183,20 @@ trait CartValidatorTrait
             return true;
         }
 
-        $result = true;
-        if (Configure::read('app.htmlHelper')->paymentIsCashless() && !OrderCustomerService::isOrderForDifferentCustomerMode()) {
-            if (!$identity->hasEnoughCreditForProduct($grossPrice)) {
-                $result = __('The_product_worth_{0}_cannot_be_added_to_your_cart_please_add_credit_({1})_(minimal_credit_is_{2}).', [
-                    '<b>'.Configure::read('app.numberHelper')->formatAsCurrency($grossPrice).'</b>',
-                    '<b>'.Configure::read('app.numberHelper')->formatAsCurrency($identity->getCreditBalanceMinusCurrentCartSum()).'</b>',
-                    '<b>'.Configure::read('app.numberHelper')->formatAsCurrency(Configure::read('appDb.FCS_MINIMAL_CREDIT_BALANCE')).'</b>',
-                ]);
-            }
+        if (!Configure::read('app.htmlHelper')->paymentIsCashless() || OrderCustomerService::isOrderForDifferentCustomerMode()) {
+            return true;
         }
 
-        return $result;
+        $creditBalance = $this->getCreditBalanceMinusCartSum($cart);
+        if ($creditBalance - Configure::read('appDb.FCS_MINIMAL_CREDIT_BALANCE') >= $grossPrice) {
+            return true;
+        }
+
+        return __('The_product_worth_{0}_cannot_be_added_to_your_cart_please_add_credit_({1})_(minimal_credit_is_{2}).', [
+            '<b>'.Configure::read('app.numberHelper')->formatAsCurrency($grossPrice).'</b>',
+            '<b>'.Configure::read('app.numberHelper')->formatAsCurrency($creditBalance).'</b>',
+            '<b>'.Configure::read('app.numberHelper')->formatAsCurrency(Configure::read('appDb.FCS_MINIMAL_CREDIT_BALANCE')).'</b>',
+        ]);
 
     }
 

@@ -3,19 +3,15 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
-use CartsControllerTest;
-use App\Controller\Component\StringComponent;
+use App\Model\Entity\Cart;
+use App\Model\Entity\CartProduct;
+use App\Model\Entity\UnitProduct;
 use App\Model\Entity\UnitProductAttribute;
-use Cake\Core\Configure;
-use Cake\Validation\Validator;
 use App\Services\DeliveryRhythmService;
 use App\Services\OrderCustomerService;
-use Authentication\IdentityInterface;
-use Cake\Routing\Router;
+use Cake\Core\Configure;
 use Cake\ORM\TableRegistry;
-use App\Model\Entity\UnitProduct;
-use App\Model\Entity\CartProduct;
-use App\Model\Entity\ProductAttribute;
+use Cake\Validation\Validator;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -34,6 +30,8 @@ use App\Model\Entity\ProductAttribute;
  */
 class CartsTable extends AppTable
 {
+
+    const DELIVERY_RHYTHM_TRIGGERED_DELIVERY_BREAK = 'delivery-rhythm-triggered-delivery-break';
 
     public function initialize(array $config): void
     {
@@ -117,227 +115,81 @@ class CartsTable extends AppTable
         return $productName . ($unity != '' ? ' : ' . $unity : '');
     }
 
-    public function getProductAttributeUnityForOrderDetail(ProductAttribute $productAttribute): string
-    {
-        $attributeName = $productAttribute->product_attribute_combination->attribute->name;
-        $unitProductAttribute = $productAttribute->unit_product_attribute;
-        if (!empty($unitProductAttribute)
-            && $unitProductAttribute->price_per_unit_enabled
-            && $productAttribute->product_attribute_combination->attribute->can_be_used_as_unit
-        ) {
-            return '';
-        }
-        return $attributeName;
-    }
-
     /**
-     * @return array{
-     *   CartProductSum: float,
-     *   CartDepositSum: float,
-     *   CartTaxSum: float,
-     *   CartProductSumExcl: float,
-     *   CartProducts: list<array<string, mixed>>,
-     *   ProductsWithUnitCount: int,
-     *   Cart: \App\Model\Entity\Cart
-     * }
+     * returns the open cart of the customer (creates it if it does not exist yet)
+     * including the products with calculated prices and the pickup days
      */
-    public function getCart(IdentityInterface|CartsControllerTest $identity, int $cartType): array
+    public function getCart(int $customerId, int $cartType): Cart
     {
-
-        $identity = Router::getRequest()->getAttribute('identity');
-        $customerId = $identity->getId();
-
         $cart = $this->find('all', conditions: [
             'Carts.status' => APP_ON,
             'Carts.id_customer' => $customerId,
             'Carts.cart_type' => $cartType,
         ])->first();
 
-        if (empty($cart)) {
-            $cart2save = [
-                'id_customer' => $customerId,
-                'cart_type' => $cartType,
-            ];
-            $newCartEntity = $this->newEntity($cart2save, [
-                'validate' => false,
-                'accessibleFields' => ['id_customer' => true, 'cart_type' => true],
-            ]);
-            $cart = $this->save($newCartEntity);
+        if ($cart === null) {
+            $cart = $this->newEmptyEntity();
+            $cart->id_customer = $customerId;
+            $cart->cart_type = $cartType;
+            $cart->status = APP_ON;
+            $cart = $this->saveOrFail($cart);
         }
 
-        $cartProductsTable = TableRegistry::getTableLocator()->get('CartProducts');
-        $cartProducts = $cartProductsTable->find('all',
+        $cartProducts = $this->CartProducts->find('all',
             conditions: [
                 'CartProducts.id_cart' => $cart->id_cart,
-                'CartProducts.amount > 0',
             ],
             contain: [
-                'CartProductUnits',
                 'Products.Manufacturers',
                 'Products.DepositProducts',
                 'Products.UnitProducts',
+                'Products.Images',
+                'Products.Taxes',
                 'ProductAttributes.ProductAttributeCombinations.Attributes',
                 'ProductAttributes.DepositProductAttributes',
                 'ProductAttributes.UnitProductAttributes',
-                'Products.Images',
-                'Products.Taxes',
-            ]
-        )->toArray();
-
-        if (!empty($cartProducts)) {
-            $cart->pickup_day_entities = $cartProductsTable->setPickupDays($cartProducts, $customerId);
-        }
-
-        $preparedCart = [
-            'Cart' => $cart,
-            'CartProducts' => []
-        ];
-
-        foreach ($cartProducts as &$cartProduct) {
-
-            $imageId = 0;
-            if (!empty($cartProduct->product->image)) {
-                $imageId = $cartProduct->product->image->id_image;
-            }
-
-            if (!empty($cartProduct->product_attribute->product_attribute_combination)) {
-                $productData = $this->prepareProductAttribute($cartProduct);
-            } else {
-                $productData = $this->prepareMainProduct($cartProduct);
-            }
-
-            $productImageData = Configure::read('app.htmlHelper')->getProductImageSrcWithManufacturerImageFallback(
-                $imageId,
-                $cartProduct->product->id_manufacturer,
-            );
-            $productImage = Configure::read('app.htmlHelper')->image($productImageData['productImageSrc']);
-
-            $manufacturerLink = Configure::read('app.htmlHelper')->link($cartProduct->product->manufacturer->name, Configure::read('app.slugHelper')->getManufacturerDetail($cartProduct->product->id_manufacturer, $cartProduct->product->manufacturer->name));
-            $productData['image'] = $productImage;
-            $productData['productName'] = $cartProduct->product->name;
-            $productData['manufacturerLink'] = $manufacturerLink;
-
-            $nextDeliveryDay = (new DeliveryRhythmService())->getNextDeliveryDayForProduct($cartProduct->product);
-            if ($nextDeliveryDay == 'delivery-rhythm-triggered-delivery-break') {
-                $dateFormattedWithWeekday = __('Delivery_break');
-            } else {
-                $nextDeliveryDay = strtotime($nextDeliveryDay);
-                $dateFormattedWithWeekday = Configure::read('app.timeHelper')->getDateFormattedWithWeekday($nextDeliveryDay);
-            }
-            $productData['nextDeliveryDay'] = $dateFormattedWithWeekday;
-
-            $preparedCart['CartProducts'][] = $productData;
-
-        }
-
-        $deliveryDaySortArray = [];
-        $idSortArray = [];
-        foreach($preparedCart['CartProducts'] as $cartProduct) {
-            $deliveryDaySortArray[] = $cartProduct['nextDeliveryDay'];
-            $idSortArray[] = $cartProduct['cartProductId'];
-        }
-
-        array_multisort(
-            $deliveryDaySortArray, SORT_DESC, SORT_NUMERIC, // !SIC - array is reversed later
-            $idSortArray, SORT_DESC, // !SIC - array is reversed later
-            $preparedCart['CartProducts'],
+            ],
+            order: [
+                'CartProducts.id_cart_product' => 'DESC', // !sic the frontend shows the products in reversed order
+            ],
         );
 
-        // sum up deposits and products
-        $preparedCart['ProductsWithUnitCount'] = $this->getProductsWithUnitCount($preparedCart['CartProducts']);
-        $preparedCart['CartDepositSum'] = 0;
-        $preparedCart['CartProductSum'] = 0;
-        $preparedCart['CartProductSumExcl'] = 0;
-        $preparedCart['CartTaxSum'] = 0;
-        foreach ($preparedCart['CartProducts'] as $p) {
-            $preparedCart['CartDepositSum'] += $p['deposit'];
-            $preparedCart['CartProductSum'] += $p['price'];
-            $preparedCart['CartTaxSum'] += $p['tax'];
-            $preparedCart['CartProductSumExcl'] += $p['priceExcl'];
+        $deliveryRhythmService = new DeliveryRhythmService();
+        $pickupDays = [];
+        foreach ($cartProducts as $cartProduct) {
+            $pickupDay = $deliveryRhythmService->getNextDeliveryDayForProduct($cartProduct->product);
+            $pickupDays[] = $pickupDay;
+            $cart->products[] = $this->prepareCartProduct($cartProduct, $pickupDay);
         }
-        return $preparedCart;
-    }
+        $cart->pickup_day_entities = $this->getPickupDayEntities($customerId, $pickupDays);
 
-    /**
-     * @param array{
-     *   Cart: \App\Model\Entity\Cart,
-     *   CartProducts: list<array<string, mixed>>,
-     *   CartDepositSum?: float,
-     *   CartProductSum?: float,
-     *   CartTaxSum?: float,
-     *   CartProductSumExcl?: float,
-     *   ProductsWithUnitCount?: int
-     * } $cart
-     * @return array{
-     *   Cart: \App\Model\Entity\Cart,
-     *   CartProducts: array<string, array{CartDepositSum: float, CartProductSum: float, Products: list<array<string, mixed>>}>,
-     *   CartDepositSum?: float,
-     *   CartProductSum?: float,
-     *   CartTaxSum?: float,
-     *   CartProductSumExcl?: float,
-     *   ProductsWithUnitCount?: int
-     * }
-     */
-    public function getCartGroupedByPickupDay(array $cart, ?string $customerSelectedPickupDay=null): array
-    {
-        $manufacturerName = [];
-        $productName = [];
-        foreach($cart['CartProducts'] as $cartProduct) {
-            $manufacturerName[] = StringComponent::slugify($cartProduct['manufacturerName']);
-            $productName[] = StringComponent::slugify($cartProduct['productName']);
-        }
-
-        array_multisort(
-            $manufacturerName, SORT_ASC,
-            $productName, SORT_ASC,
-            $cart['CartProducts']
-        );
-
-        $preparedCartProducts = [];
-        foreach($cart['CartProducts'] as $cartProduct) {
-            $pickupDay = $cartProduct['pickupDay'];
-            if (!is_null($customerSelectedPickupDay)) {
-                $pickupDay = $customerSelectedPickupDay;
-            }
-            if (!isset($preparedCartProducts[$pickupDay])) {
-                $preparedCartProducts[$pickupDay] = [
-                    'CartDepositSum' => 0,
-                    'CartProductSum' => 0,
-                    'Products' => [],
-                ];
-            }
-            $preparedCartProducts[$pickupDay]['CartDepositSum'] += $cartProduct['deposit'] ?? 0;
-            $preparedCartProducts[$pickupDay]['CartProductSum'] += $cartProduct['price'] ?? 0;
-            $preparedCartProducts[$pickupDay]['Products'][] = $cartProduct;
-        }
-        $cart['CartProducts'] = $preparedCartProducts;
         return $cart;
     }
 
     /**
-     * @param array<string, mixed> $productData
-     * @return array<string, mixed>
+     * @param list<string> $pickupDays
+     * @return list<\App\Model\Entity\PickupDay> existing pickup days (eg. with comments) and new ones for the missing days
      */
-    private function addPurchasePricePerUnitProductData(array $productData, UnitProduct|UnitProductAttribute $unitProduct): array
+    private function getPickupDayEntities(int $customerId, array $pickupDays): array
     {
-        if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
-            $productData['purchasePriceInclPerUnit'] = $unitProduct->purchase_price_incl_per_unit;
+        $pickupDays = array_unique(array_diff($pickupDays, [self::DELIVERY_RHYTHM_TRIGGERED_DELIVERY_BREAK]));
+        if (empty($pickupDays)) {
+            return [];
         }
-        return $productData;
-    }
+        sort($pickupDays);
 
-    /**
-     * @param list<array> $productData
-     */
-    private function getProductsWithUnitCount(array $productData): int
-    {
-        $count = 0;
-        foreach($productData as $product) {
-            if (isset($product['usesQuantityInUnits']) && $product['usesQuantityInUnits']) {
-                $count++;
-            }
-        }
-        return $count;
+        $pickupDaysTable = TableRegistry::getTableLocator()->get('PickupDays');
+        $existingPickupDays = $pickupDaysTable->find('all', conditions: [
+            'PickupDays.customer_id' => $customerId,
+            'PickupDays.pickup_day IN' => $pickupDays,
+        ])->all()->indexBy(
+            fn($pickupDay) => $pickupDay->pickup_day->i18nFormat(Configure::read('app.timeHelper')->getI18Format('Database'))
+        )->toArray();
+
+        return array_map(fn($pickupDay) => $existingPickupDays[$pickupDay] ?? $pickupDaysTable->newEntity([
+            'customer_id' => $customerId,
+            'pickup_day' => $pickupDay,
+        ]), $pickupDays);
     }
 
     /**
@@ -414,265 +266,119 @@ class CartsTable extends AppTable
     }
 
     /**
-     * @return array{
-     *   cartProductId: int,
-     *   productId: int,
-     *   productName: string,
-     *   amount: int|float|string,
-     *   manufacturerId: int,
-     *   manufacturerName: string,
-     *   price: float,
-     *   priceExcl: float,
-     *   tax: float,
-     *   taxPerPiece: float|int|string,
-     *   pickupDay: string,
-     *   isStockProduct: bool|int,
-     *   deposit: float|int,
-     *   unity: string,
-     *   usesQuantityInUnits?: bool,
-     *   orderedQuantityInUnits?: float|int|string|null,
-     *   quantityInUnits?: float|int|string|null,
-     *   productQuantityInUnits?: float|int|string|null,
-     *   markAsSaved?: int,
-     *   unity_with_unit: string,
-     *   unitName: string,
-     *   unitAmount: float|int|string,
-     *   priceInclPerUnit: float|int|string,
-     *   image?: string,
-     *   manufacturerLink?: string,
-     *   nextDeliveryDay?: string
-     * }
+     * @return array<string, mixed>
      */
-    private function prepareMainProduct(CartProduct $cartProduct): array
+    private function prepareCartProduct(CartProduct $cartProduct, string $pickupDay): array
     {
+        $product = $cartProduct->product;
+        // the product attribute can be missing if it was deleted after the product was added to the cart
+        $attribute = !empty($cartProduct->product_attribute->product_attribute_combination) ? $cartProduct->product_attribute : null;
+        $priceObject = $attribute ?? $product; // provides price and deposit
+        $unitObject = $attribute === null ? $product->unit_product : $attribute->unit_product_attribute;
+        $unitEnabled = !empty($unitObject) && $unitObject->price_per_unit_enabled;
+        $amount = $cartProduct->amount;
+        $orderedQuantityInUnits = $cartProduct->ordered_quantity_in_units;
 
-        $orderedQuantityInUnits = isset($cartProduct->cart_product_unit) ? $cartProduct->cart_product_unit->ordered_quantity_in_units : null;
-        $unitProduct = $cartProduct->product->unit_product;
-        $deposit = !empty($cartProduct->product->deposit_product) ? $cartProduct->product->deposit_product->deposit : 0;
-
-        // START: override shopping with purchase prices / zero prices
+        // override selling prices with purchase prices / zero prices (depending on customer's shopping price)
         $customersTable = TableRegistry::getTableLocator()->get('Customers');
-        $priceInclPerUnit = null;
-        if (!empty($unitProduct)) {
-            $priceInclPerUnit = $unitProduct->price_incl_per_unit;
-        }
-        $modifiedProductPricesByShoppingPrice = $customersTable->getModifiedProductPricesByShoppingPrice($cartProduct->id_product, $cartProduct->product->price, $priceInclPerUnit, $deposit, $cartProduct->product->tax_rate);
-        $cartProduct->product->price = $modifiedProductPricesByShoppingPrice['price'];
-        if (!empty($unitProduct)) {
-            $unitProduct->price_incl_per_unit = $modifiedProductPricesByShoppingPrice['price_incl_per_unit'];
-        }
-        if (!empty($cartProduct->product->deposit_product->deposit)) {
-            $cartProduct->product->deposit_product->deposit = $modifiedProductPricesByShoppingPrice['deposit'];
-        }
-        // END override shopping with purchase prices / zero prices
-
-        $prices = $this->getPricesRespectingPricePerUnit(
-            $cartProduct->product->price,
-            $unitProduct,
-            $cartProduct->amount,
-            $orderedQuantityInUnits,
-            $cartProduct->product->deposit,
-            $cartProduct->product->tax_rate,
-        );
-
-        $productData = [
-            'cartProductId' => $cartProduct->id_cart_product,
-            'productId' => $cartProduct->id_product,
-            'productName' => $cartProduct->product->name,
-            'amount' => $cartProduct->amount,
-            'manufacturerId' => $cartProduct->product->id_manufacturer,
-            'manufacturerName' => $cartProduct->product->manufacturer->name,
-            'price' => $prices['gross'],
-            'priceExcl' => $prices['net'],
-            'tax' => $prices['tax'],
-            'taxPerPiece' => $prices['tax_per_piece'],
-            'pickupDay' => $cartProduct->pickup_day,
-            'isStockProduct' => $cartProduct->product->is_stock_product
-        ];
-
-        $deposit = 0;
-        if (Configure::read('app.isDepositEnabled') && !empty($cartProduct->product->deposit_product->deposit)) {
-            $deposit = $cartProduct->product->deposit_product->deposit * $cartProduct->amount;
-        }
-        $productData['deposit'] = $deposit;
-
-        $unitName = '';
-        $unitAmount = 0;
-        $priceInclPerUnit = 0;
-        $unity = $cartProduct->product->unity;
-        $productData['unity'] = $unity;
-
-        if (!empty($unitProduct) && $unitProduct->price_per_unit_enabled) {
-
-            $unitName = $unitProduct->name;
-            $unitAmount = $unitProduct->amount;
-            $priceInclPerUnit = $unitProduct->price_incl_per_unit;
-
-            if (!is_null($orderedQuantityInUnits)) {
-                $productData['orderedQuantityInUnits'] = $orderedQuantityInUnits;
-            }
-
-            if ($unity != '') {
-                $unity .= ', ';
-            }
-            $unity .=  Configure::read('app.pricePerUnitHelper')->getQuantityInUnits(
-                $unitProduct->price_per_unit_enabled,
-                $unitProduct->quantity_in_units,
-                $unitName,
-                $cartProduct->amount
-            );
-            $productData['usesQuantityInUnits'] = true;
-
-            $productData['quantityInUnits'] = $unitProduct->quantity_in_units ?? 0;
-            $productQuantityInUnits = $unitProduct->quantity_in_units * $cartProduct->amount;
-            $markAsSaved = APP_OFF;
-
-            if (!is_null($orderedQuantityInUnits) && OrderCustomerService::isSelfServiceMode())  {
-                $productQuantityInUnits = $orderedQuantityInUnits;
-                $markAsSaved = APP_ON;
-            }
-            $productData['productQuantityInUnits'] = $productQuantityInUnits;
-            $productData['markAsSaved'] = $markAsSaved;
-            $productData = $this->addPurchasePricePerUnitProductData($productData, $unitProduct);
-
-        }
-        $productData['unity_with_unit'] = $unity;
-        $productData['unitName'] = $unitName;
-        $productData['unitAmount'] = $unitAmount;
-        $productData['priceInclPerUnit'] = $priceInclPerUnit;
-
-        return $productData;
-
-    }
-
-    /**
-     * @return array{
-     *   cartProductId: int,
-     *   productId: string,
-     *   productName: string,
-     *   amount: int|float|string,
-     *   manufacturerId: int,
-     *   manufacturerName: string,
-     *   price: float,
-     *   priceExcl: float,
-     *   tax: float,
-     *   taxPerPiece: float|int|string,
-     *   pickupDay: string,
-     *   isStockProduct: bool|int,
-     *   deposit: float|int,
-     *   unity?: string,
-     *   usesQuantityInUnits?: bool,
-     *   orderedQuantityInUnits?: float|int|string|null,
-     *   quantityInUnits?: float|int|string|null,
-     *   productQuantityInUnits?: float|int|string|null,
-     *   markAsSaved?: int,
-     *   unity_with_unit?: string,
-     *   unitName?: string,
-     *   unitAmount?: float|int|string,
-     *   priceInclPerUnit?: float|int|string
-     * }
-     */
-    private function prepareProductAttribute(CartProduct $cartProduct): array
-    {
-
-        $unitProductAttribute = $cartProduct->product_attribute->unit_product_attribute;
-        $deposit = $cartProduct->product_attribute->deposit;
-
-        // START: override shopping with purchase prices / zero prices
-        $customersTable = TableRegistry::getTableLocator()->get('Customers');
-        $priceInclPerUnit = null;
-        if (!empty($unitProductAttribute)) {
-            $priceInclPerUnit = $unitProductAttribute->price_incl_per_unit;
-        }
-        $modifiedProductPricesByShoppingPrice = $customersTable->getModifiedAttributePricesByShoppingPrice($cartProduct->id_product, $cartProduct->id_product_attribute, $cartProduct->product_attribute->price, $priceInclPerUnit, $deposit, $cartProduct->product->tax_rate);
-        $cartProduct->product_attribute->price = $modifiedProductPricesByShoppingPrice['price'];
-        if (!empty($unitProductAttribute)) {
-            $unitProductAttribute->price_incl_per_unit = $modifiedProductPricesByShoppingPrice['price_incl_per_unit'];
-        }
-        if (!empty($cartProduct->product_attribute->deposit_product_attribute)) {
-            $cartProduct->product_attribute->deposit_product_attribute->deposit = $modifiedProductPricesByShoppingPrice['deposit'];
-        }
-        // END: override shopping with purchase prices / zero prices
-
-        $orderedQuantityInUnits = isset($cartProduct->cart_product_unit) ? $cartProduct->cart_product_unit->ordered_quantity_in_units : null;
-        $prices = $this->getPricesRespectingPricePerUnit(
-            $cartProduct->product_attribute->price,
-            $unitProductAttribute,
-            $cartProduct->amount,
-            $orderedQuantityInUnits,
-            $cartProduct->product_attribute->deposit,
-            $cartProduct->product->tax_rate,
-        );
-
-        $productData = [
-            'cartProductId' => $cartProduct->id_cart_product,
-            'productId' => $cartProduct->id_product . '-' . $cartProduct->id_product_attribute,
-            'productName' => $cartProduct->product->name,
-            'amount' => $cartProduct->amount,
-            'manufacturerId' => $cartProduct->product->id_manufacturer,
-            'manufacturerName' => $cartProduct->product->manufacturer->name,
-            'price' => $prices['gross'],
-            'priceExcl' => $prices['net'],
-            'tax' => $prices['tax'],
-            'taxPerPiece' => $prices['tax_per_piece'],
-            'pickupDay' => $cartProduct->pickup_day,
-            'isStockProduct' => $cartProduct->product->is_stock_product
-        ];
-
-        $deposit = 0;
-        if (Configure::read('app.isDepositEnabled')) {
-            $deposit = $cartProduct->product_attribute->deposit * $cartProduct->amount;
-        }
-        $productData['deposit'] = $deposit;
-
-        $unitName = '';
-        $unityName = $this->getProductAttributeUnityForOrderDetail($cartProduct->product_attribute);
-        $unitAmount = 0;
-        $priceInclPerUnit = 0;
-
-        if (!empty($unitProductAttribute) && $unitProductAttribute->price_per_unit_enabled) {
-
-            $unitName = $unitProductAttribute->name;
-            $unitAmount = $unitProductAttribute->amount;
-            $priceInclPerUnit = $unitProductAttribute->price_incl_per_unit;
-
-            if (!is_null($orderedQuantityInUnits)) {
-                $productData['orderedQuantityInUnits'] = $orderedQuantityInUnits;
-            }
-
-            $unity = Configure::read('app.pricePerUnitHelper')->getQuantityInUnitsStringForAttributes(
-                $cartProduct->product_attribute->product_attribute_combination->attribute->name,
-                $cartProduct->product_attribute->product_attribute_combination->attribute->can_be_used_as_unit,
-                $unitProductAttribute->price_per_unit_enabled,
-                $unitProductAttribute->quantity_in_units,
-                $unitName,
-                $cartProduct->amount
-            );
-            $productData['usesQuantityInUnits'] = true;
-
-            $productData['quantityInUnits'] = isset($unitProductAttribute->quantity_in_units) ? $unitProductAttribute->quantity_in_units : 0;
-            $productQuantityInUnits = $unitProductAttribute->quantity_in_units * $cartProduct->amount;
-            $markAsSaved = APP_OFF;
-
-            if (!is_null($orderedQuantityInUnits) &&  OrderCustomerService::isSelfServiceMode()) {
-                $productQuantityInUnits = $orderedQuantityInUnits;
-                $markAsSaved = APP_ON;
-            }
-            $productData['productQuantityInUnits'] = $productQuantityInUnits;
-            $productData['markAsSaved'] = $markAsSaved;
-            $productData = $this->addPurchasePricePerUnitProductData($productData, $unitProductAttribute);
-
+        $priceInclPerUnit = $unitObject?->price_incl_per_unit;
+        if ($attribute === null) {
+            $modifiedPrices = $customersTable->getModifiedProductPricesByShoppingPrice($product->id_product, $product->price, $priceInclPerUnit, $product->deposit, $product->tax_rate);
+            $depositEntity = $product->deposit_product;
         } else {
-            $unity = $cartProduct->product_attribute->product_attribute_combination->attribute->name;
+            $modifiedPrices = $customersTable->getModifiedAttributePricesByShoppingPrice($product->id_product, $attribute->id_product_attribute, $attribute->price, $priceInclPerUnit, $attribute->deposit, $product->tax_rate);
+            $depositEntity = $attribute->deposit_product_attribute;
         }
-        $productData['unity'] = $unityName;
-        $productData['unity_with_unit'] = $unity;
-        $productData['unitName'] = $unitName;
-        $productData['unitAmount'] = $unitAmount;
-        $productData['priceInclPerUnit'] = $priceInclPerUnit;
+        $priceObject->price = $modifiedPrices['price'];
+        if (!empty($unitObject)) {
+            $unitObject->price_incl_per_unit = $modifiedPrices['price_incl_per_unit'];
+        }
+        if (!empty($depositEntity)) {
+            $depositEntity->deposit = $modifiedPrices['deposit'];
+        }
+
+        $prices = $this->getPricesRespectingPricePerUnit(
+            $priceObject->price,
+            $unitObject,
+            $amount,
+            $orderedQuantityInUnits,
+            $priceObject->deposit,
+            $product->tax_rate,
+        );
+
+        $unity = $product->unity;
+        if ($attribute !== null) {
+            $attributeName = $attribute->product_attribute_combination->attribute->name;
+            $canBeUsedAsUnit = $attribute->product_attribute_combination->attribute->can_be_used_as_unit;
+            $unity = $unitEnabled && $canBeUsedAsUnit ? '' : $attributeName;
+        }
+
+        $productImageData = Configure::read('app.htmlHelper')->getProductImageSrcWithManufacturerImageFallback(
+            $product->image->id_image ?? 0,
+            $product->id_manufacturer,
+        );
+
+        $productData = [
+            'cartProductId' => $cartProduct->id_cart_product,
+            'productId' => $attribute === null ? $product->id_product : $product->id_product . '-' . $attribute->id_product_attribute,
+            'productName' => $product->name,
+            'amount' => $amount,
+            'manufacturerId' => $product->id_manufacturer,
+            'manufacturerName' => $product->manufacturer->name,
+            'manufacturerLink' => Configure::read('app.htmlHelper')->link(
+                $product->manufacturer->name,
+                Configure::read('app.slugHelper')->getManufacturerDetail($product->id_manufacturer, $product->manufacturer->name),
+            ),
+            'image' => Configure::read('app.htmlHelper')->image($productImageData['productImageSrc']),
+            'price' => $prices['gross'],
+            'priceExcl' => $prices['net'],
+            'tax' => $prices['tax'],
+            'taxPerPiece' => $prices['tax_per_piece'],
+            'deposit' => Configure::read('app.isDepositEnabled') ? $priceObject->deposit * $amount : 0,
+            'pickupDay' => $pickupDay,
+            'nextDeliveryDay' => $pickupDay == self::DELIVERY_RHYTHM_TRIGGERED_DELIVERY_BREAK
+                ? __('Delivery_break')
+                : Configure::read('app.timeHelper')->getDateFormattedWithWeekday(strtotime($pickupDay)),
+            'isStockProduct' => $product->is_stock_product,
+            'unity' => $unity,
+            'unity_with_unit' => $unity,
+            'unitName' => '',
+            'unitAmount' => 0,
+            'priceInclPerUnit' => 0,
+        ];
+
+        if (!$unitEnabled) {
+            return $productData;
+        }
+
+        $quantityInUnits = Configure::read('app.pricePerUnitHelper')->getQuantityInUnits(true, $unitObject->quantity_in_units, $unitObject->name, $amount);
+        if ($attribute === null) {
+            $unityWithUnit = join(', ', array_filter([$unity, $quantityInUnits]));
+        } else {
+            $unityWithUnit = Configure::read('app.pricePerUnitHelper')->getQuantityInUnitsStringForAttributes(
+                $attributeName, $canBeUsedAsUnit, true, $unitObject->quantity_in_units, $unitObject->name, $amount,
+            );
+        }
+
+        // in self service mode the ordered quantity (eg. weighed by the customer) is already the final one
+        $markAsSaved = !is_null($orderedQuantityInUnits) && OrderCustomerService::isSelfServiceMode();
+
+        $productData = array_merge($productData, [
+            'unity_with_unit' => $unityWithUnit,
+            'unitName' => $unitObject->name,
+            'unitAmount' => $unitObject->amount,
+            'priceInclPerUnit' => $unitObject->price_incl_per_unit,
+            'usesQuantityInUnits' => true,
+            'orderedQuantityInUnits' => $orderedQuantityInUnits,
+            'quantityInUnits' => $unitObject->quantity_in_units ?? 0,
+            'productQuantityInUnits' => $markAsSaved ? $orderedQuantityInUnits : $unitObject->quantity_in_units * $amount,
+            'markAsSaved' => $markAsSaved ? APP_ON : APP_OFF,
+        ]);
+        if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
+            $productData['purchasePriceInclPerUnit'] = $unitObject->purchase_price_incl_per_unit;
+        }
 
         return $productData;
-
     }
 
 }
