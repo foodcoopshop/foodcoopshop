@@ -54,9 +54,7 @@ foodcoopshop.ModalCart = {
         $(modalSelector + ' .modal-body').append(contentHtml);
 
         const headingHtml = __('Your cart');
-        foodcoopshop.Cart.initRemoveFromCartLinks();
         foodcoopshop.ModalLoadLastOrderDetails.init();
-        foodcoopshop.ModalOrderForDifferentCustomerCancel.init();
 
         foodcoopshop.Modal.bindSuccessButton(modalSelector, function() {
             document.location.href = ['', __('route_cart'), __('route_cart_show')].join('/');

@@ -23,7 +23,7 @@ $this->element('addScript', ['script' =>
     Configure::read('app.jsNamespace').".Helper.initConfirmButtons();"
 ]);
 
-if (!empty($identity->getProducts())) {
+if ($cart->hasProducts()) {
     $this->element('addScript', ['script' =>
         Configure::read('app.jsNamespace').".Cart.scrollToCartFinishButton();"
     ]);
@@ -39,7 +39,7 @@ if (!$identity->termsOfUseAccepted()) {
 <div class="cart-heading">
     <h1><?php echo $title_for_layout; ?></h1>
     <?php
-    if (isset($newShoppingListName) && !empty($identity->getProducts())) {
+    if (isset($newShoppingListName) && $cart->hasProducts()) {
         echo $this->Form->create(null, [
             'url' => $this->Slug->getSaveCartAsShoppingList(),
             'class' => 'save-cart-as-shopping-list',
@@ -65,10 +65,10 @@ if (Configure::read('app.showManufacturerListAndDetailPage')) {
     <p class="no-products"><?php echo __('Your_cart_is_empty'); ?>.</p>
     <div class="products"></div>
 
-    <?php if (!empty($identity->getProducts())) { ?>
+    <?php if ($cart->hasProducts()) { ?>
 
         <div class="sums-wrapper">
-            <?php if ($identity->getDepositSum() != 0) { ?>
+            <?php if ($cart->getDepositSum() != 0) { ?>
                 <p class="product-sum-wrapper"><b><?php echo __('Value_of_goods');?></b><span class="sum"><?php echo $this->Number->formatAsCurrency(0); ?></span></p>
                 <p class="deposit-sum-wrapper"><b>+ <?php echo __('Deposit_sum'); ?></b><span class="sum"><?php echo $this->Number->formatAsCurrency(0); ?></span></p>
             <?php } ?>
@@ -80,7 +80,7 @@ if (Configure::read('app.showManufacturerListAndDetailPage')) {
 
         <p class="tax-sum-wrapper"><?php echo __('Including_vat'); ?>: <span class="sum"><?php echo $this->Number->formatAsCurrency(0); ?></span></p>
 
-        <?php if ($identity->getProductsWithUnitCount() > 0) { ?>
+        <?php if ($cart->hasProductsWithQuantityInUnits()) { ?>
             <p>
                 <?php echo __('The_delivered_weight_will_eventually_be_adapted_which_means_the_price_can_change_slightly.'); ?>
             </p>

@@ -37,6 +37,17 @@ trait OrderForDifferentCustomerTrait
         )->first();
 
         if (! empty($orderCustomer)) {
+            // both identities are written only once here and are never changed while ordering
+            // the logged in customer (Auth) stays untouched, FrontendController only replaces the identity of the current request
+            $originalCustomer = $customersTable->find('all',
+                conditions: [
+                    'Customers.id_customer' => $this->identity->getId(),
+                ],
+                contain: [
+                    'AddressCustomers',
+                ]
+            )->first();
+            $this->getRequest()->getSession()->write('OriginalIdentity', $originalCustomer);
             $this->getRequest()->getSession()->write('OrderIdentity', $orderCustomer);
         } else {
             $this->Flash->error(__('No_member_found_with_id_{0}.', [$customerId]));

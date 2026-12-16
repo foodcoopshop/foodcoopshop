@@ -55,21 +55,6 @@ class PickupDaysTable extends AppTable
     }
 
     /**
-     * @param list<\App\Model\Entity\CartProduct> $cartProducts
-     * @return list<string>
-     */
-    public function getUniquePickupDays(array $cartProducts): array
-    {
-        $uniquePickupDays = [];
-        foreach($cartProducts as $cartProduct) {
-            if ($cartProduct->pickup_day != 'delivery-rhythm-triggered-delivery-break') {
-                $uniquePickupDays[] = $cartProduct->pickup_day;
-            }
-        }
-        return array_unique($uniquePickupDays);
-    }
-
-    /**
      * @param array<string, int|string> $conditions
      * @param array<string, mixed> $data
      */

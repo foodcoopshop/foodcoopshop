@@ -34,26 +34,18 @@ foreach((new PickupDayExceptionService())->getExceptions() as $exception) {
 }
 $this->element('addScript', ['script' => Configure::read('app.jsNamespace') . ".Cart.movedPickupDayInfos = " . json_encode($movedPickupDayInfos, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) . ";"]);
 
-if ($identity->getProducts() !== null) {
-    $this->element('addScript', ['script' =>
-        Configure::read('app.jsNamespace').".Cart.initCartProducts('".addslashes(json_encode($identity->getProducts()))."');"
-    ]);
+$this->element('addScript', ['script' =>
+    Configure::read('app.jsNamespace').".Cart.initCart(".json_encode($cart->getFrontendData(), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP).");"
+]);
 
-    if (!empty($cartErrors)) {
-        $javascriptClass = 'Cart';
-        if ($selfServiceModeEnabled) {
-            $javascriptClass = 'SelfService';
-        }
-        $this->element('addScript', ['script' =>
-            Configure::read('app.jsNamespace').".".$javascriptClass.".initCartErrors('".addslashes(json_encode($cartErrors))."');"
-        ]);
+if (!empty($cartErrors)) {
+    $javascriptClass = 'Cart';
+    if ($selfServiceModeEnabled) {
+        $javascriptClass = 'SelfService';
     }
-    if ($this->name == 'Carts' && in_array($this->request->getParam('action'), ['finish', 'detail'])) {
-        $this->element('addScript', ['script' =>
-            Configure::read('app.jsNamespace').".Cart.initRemoveFromCartLinks();".
-            Configure::read('app.jsNamespace').".Cart.initChangeAmountLinks();"
-        ]);
-    }
+    $this->element('addScript', ['script' =>
+        Configure::read('app.jsNamespace').".".$javascriptClass.".initCartErrors('".addslashes(json_encode($cartErrors))."');"
+    ]);
 }
 ?>
 
@@ -70,12 +62,17 @@ if ($identity->getProducts() !== null) {
 
     <?php
         if (OrderCustomerService::isOrderForDifferentCustomerMode()) {
+            $this->element('addScript', ['script' =>
+                Configure::read('app.jsNamespace').".ModalOrderForDifferentCustomerCancel.init();"
+            ]);
             echo '<p class="cart-extra-info order-for-different-customer-info">';
-                echo __('This_order_will_be_placed_for_{0}.', ['<b>'.$identity->name.'</b>']);
-                if (Configure::read('appDb.FCS_SHOW_NON_STOCK_PRODUCTS_IN_INSTANT_ORDERS')) {
-                    echo ' ' . __('Only_stock_products_are_shown.');
-                }
-            echo '<b><a class="btn btn-outline-light" href="javascript:void(0);">'.__('Cancel').'</a></b>';
+                echo '<span class="info-text">';
+                    echo __('This_order_will_be_placed_for_{0}.', ['<b>'.$identity->name.'</b>']);
+                    if (Configure::read('appDb.FCS_SHOW_NON_STOCK_PRODUCTS_IN_INSTANT_ORDERS')) {
+                        echo ' ' . __('Only_stock_products_are_shown.');
+                    }
+                echo '</span>';
+                echo '<a class="btn btn-outline-light" href="javascript:void(0);">'.__('Cancel').'</a>';
             echo '</p>';
         }
 
@@ -98,7 +95,7 @@ if ($identity->getProducts() !== null) {
             ]);
         }
 
-        if ($identity && $this->Html->paymentIsCashless() && !$identity->isSelfServiceCustomer()) {
+        if ($identity && $this->Html->paymentIsCashless() && !$identity->isSelfServiceCustomer() && !OrderCustomerService::isSelfServiceOrOrderForDifferentCustomerMode()) {
             $class = ['payment'];
             if ($creditBalance < 0) {
                 $class[] = 'negative';
@@ -121,8 +118,6 @@ if ($identity->getProducts() !== null) {
             </p>
             <p class="tax-sum-wrapper"><b><?php echo __('Value_added_tax'); ?></b><span class="sum"><?php echo $this->Number->formatAsCurrency(0); ?></span></p>
         </div>
-
-        <div class="tmp-wrapper"></div>
 
         <div class="sc"></div>
 

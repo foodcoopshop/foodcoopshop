@@ -38,7 +38,7 @@ declare(strict_types=1);
     <?php echo $this->element('email/orderedProductsTable', [
         'manufacturerId' => $manufacturer->id_manufacturer,
         'pickupDay' => $this->MyTime->getCurrentDateForDatabase(),
-        'cartProducts' => $cart['CartProducts'],
+        'cartProducts' => $cartProducts,
         'depositSum' => $depositSum,
         'productSum' => $productSum,
         'productAndDepositSum' => $productAndDepositSum,

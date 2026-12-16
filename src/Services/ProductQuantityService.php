@@ -52,18 +52,6 @@ class ProductQuantityService
         return OrderCustomerService::isSelfServiceMode() && $this->isAmountBasedOnQuantityInUnits($product, $unit);
     }
 
-    /**
-     * @param array<string, mixed>|false $existingCartProduct
-     */
-    public function getCombinedAmount(array|false $existingCartProduct, float $orderedQuantityInUnits): int|float
-    {
-        $combinedAmount = $orderedQuantityInUnits;
-        if ($existingCartProduct) {
-            $combinedAmount = $existingCartProduct['productQuantityInUnits'] + $orderedQuantityInUnits;
-        }
-        return $combinedAmount;
-    }
-
     public function getFormattedAmount(bool $isAmountBasedOnQuantityInUnits, float|string $amount, string $unitName): string
     {
         if ($isAmountBasedOnQuantityInUnits) {

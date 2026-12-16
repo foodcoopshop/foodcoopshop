@@ -33,13 +33,23 @@ class FrontendController extends AppController
     
     protected ?CartService $cartService = null;
 
+    /**
+     * the identity that is logged in (admin / superadmin) while ordering for a different customer
+     * only kept in memory for the current request, the session (Auth) is never changed
+     */
+    private mixed $originalIdentity = null;
+
+    /**
+     * switches the identity of the current request back to the logged in customer
+     * does NOT change the session => no side effects on parallel requests
+     */
     protected function resetOriginalLoggedCustomer(): void
     {
-        $OriginalIdentity = $this->getRequest()->getSession()->read('OriginalIdentity');
-        if ($OriginalIdentity) {
-            $this->Authentication->setIdentity($OriginalIdentity);
-            Router::setRequest($this->getRequest());
+        if ($this->originalIdentity === null) {
+            return;
         }
+        $this->setRequest($this->getRequest()->withAttribute('identity', $this->originalIdentity));
+        Router::setRequest($this->getRequest());
     }
 
     protected function destroyOrderCustomer(): void
@@ -62,6 +72,10 @@ class FrontendController extends AppController
         }
 
         $this->resetOriginalLoggedCustomer();
+
+        if ($this->cartService !== null) {
+            $this->set('cart', $this->cartService->getCart());
+        }
 
         if (ShoppingListAccessService::isEnabled($this->identity, $this->getRequest()) && !OrderCustomerService::isSelfServiceModeByUrl()) {
             $shoppingListsTable = $this->fetchTable('ShoppingLists');
@@ -186,14 +200,27 @@ class FrontendController extends AppController
          * but only in controller beforeFilter()
          * beforeRender() sets the customer back to the original one
          * this means, in views $identity ALWAYS returns the original customer, in controllers ALWAYS the desired orderCustomer
+         *
+         * the identity is only replaced for the current request (replaceIdentity), the session (Auth) is never touched:
+         * persisting it (setIdentity) renewed the session id and changed the logged in customer for all
+         * parallel requests, which mixed up the identities (e.g. two ajax requests at the same time)
          */
         if (OrderCustomerService::isOrderForDifferentCustomerMode()) {
-            $this->getRequest()->getSession()->write('OriginalIdentity', $this->identity);
-            $newIdentity = $this->getRequest()->getSession()->read('OrderIdentity');
-            $this->Authentication->setIdentity($newIdentity);
-            Router::setRequest($this->getRequest());
-            $this->identity = $newIdentity;
-            $this->set('identity', $newIdentity);
+            $session = $this->getRequest()->getSession();
+            $originalIdentity = $session->read('OriginalIdentity');
+            if ($this->identity === null
+                || empty($originalIdentity)
+                || (int) $originalIdentity['id_customer'] !== $this->identity->getId()) {
+                // order mode was not started by the customer that is logged in
+                $this->destroyOrderCustomer();
+            } else {
+                $this->originalIdentity = $this->identity;
+                $newIdentity = $session->read('OrderIdentity');
+                $this->Authentication->replaceIdentity($newIdentity);
+                Router::setRequest($this->getRequest());
+                $this->identity = $newIdentity;
+                $this->set('identity', $newIdentity);
+            }
         }
 
         if ($this->identity !== null) {
@@ -210,7 +237,6 @@ class FrontendController extends AppController
             $futureOrderDetails = $orderDetailsTable->getGroupedFutureOrdersByCustomerId($this->identity->getId());
             $this->set('futureOrderDetails', $futureOrderDetails);
 
-            $this->identity->setCart($this->identity->getCart());
             $this->cartService = new CartService($this);
 
         }

@@ -33,7 +33,6 @@ abstract class AppFixture extends ChecksumTestFixture {
         'app.BlogPosts',
         'app.Carts',
         'app.CartProducts',
-        'app.CartProductUnits',
         'app.Categories',
         'app.CategoryProducts',
         'app.Configurations',

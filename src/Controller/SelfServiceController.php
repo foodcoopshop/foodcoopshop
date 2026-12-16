@@ -162,12 +162,11 @@ class SelfServiceController extends FrontendController
             }
 
             if ($hashedProductId == $products[0]->system_bar_code || $customBarcodeFound || $customBarcodeWithWeightFound) {
-                $cartProductsTable = $this->getTableLocator()->get('CartProducts');
                 $quantityInUnits = -1;
                 if ($customBarcodeWithWeightFound){
                     $quantityInUnits = $catalogService->getBarcodeWeight($keyword);
                 }
-                $result = $cartProductsTable->add($products[0]->id_product, $attributeId, 1, $quantityInUnits);
+                $result = $this->cartService->addProduct($products[0]->id_product, $attributeId, 1, $quantityInUnits);
 
                 if (!empty($result['msg'])) {
                     $this->Flash->error($result['msg']);
@@ -189,48 +188,16 @@ class SelfServiceController extends FrontendController
             }
         }
 
-        if ($this->getRequest()->getEnv('ORIGINAL_REQUEST_METHOD') == 'GET') {
-            $cart = $this->identity->getCart();
-            $this->set('cart', $cart['Cart']);
-        }
-
         if ($this->getRequest()->getEnv('ORIGINAL_REQUEST_METHOD') == 'POST') {
 
-            if ($this->identity->isCartEmpty()) {
+            if (!$this->cartService->getCart()->hasProducts()) {
                 $this->Flash->error(__('Your_shopping_bag_was_empty.'));
                 return $this->redirect(Configure::read('app.slugHelper')->getSelfService());
             }
 
-            $cart = $this->cartService->finish();
-
-            if (empty($this->viewBuilder()->getVars()['cartErrors']) && empty($this->viewBuilder()->getVars()['formErrors'])) {
-
-                $redirectUrl = Configure::read('app.slugHelper')->getSelfService();
-
-                if (isset($cart['invoice_id'])) {
-                    $invoiceId = $cart['invoice_id'];
-                    if (Configure::read('appDb.FCS_HELLO_CASH_API_ENABLED')) {
-                        $invoiceRoute = Configure::read('app.slugHelper')->getHelloCashReceipt($invoiceId);
-                    } else {
-                        $invoicesTable = $this->getTableLocator()->get('Invoices');
-                        $invoice = $invoicesTable->find('all', conditions: [
-                            'Invoices.id' => $invoiceId,
-                        ])->first();
-                        if (!empty($invoice)) {
-                            $invoiceRoute = Configure::read('app.slugHelper')->getInvoiceDownloadRoute($invoice->filename);
-                        }
-                    }
-
-                    if (!$this->identity->invoices_per_email_enabled && isset($invoiceRoute)) {
-                        $this->request->getSession()->write('invoiceRouteForAutoPrint', $invoiceRoute);
-                    }
-                }
-
-                $this->resetOriginalLoggedCustomer();
+            if ($this->cartService->finish() !== null) {
                 $this->destroyOrderCustomer();
-
-                return $this->redirect($redirectUrl);
-
+                return $this->redirect(Configure::read('app.slugHelper')->getSelfService());
             }
 
         }

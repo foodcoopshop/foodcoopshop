@@ -106,6 +106,7 @@ trait LoginTrait
     {
         $sessionData =  $this->login(Configure::read('test.superadminId'));
         $sessionData['OrderIdentity'] = $session['OrderIdentity'];
+        $sessionData['OriginalIdentity'] = $session['OriginalIdentity'];
         $this->session($sessionData);
     }
 

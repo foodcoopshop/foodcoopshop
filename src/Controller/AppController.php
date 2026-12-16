@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Services\OrderCustomerService;
 use App\Services\OutputFilter\OutputFilterService;
 use Cake\Controller\Controller;
 use Cake\Core\Configure;
@@ -55,7 +54,7 @@ class AppController extends Controller
         $this->identity = $identity;
         $this->set('identity', $identity);
 
-        if ($this->formProtectionEnabled && !$this->getRequest()->is('json') && !OrderCustomerService::isOrderForDifferentCustomerMode()) {
+        if ($this->formProtectionEnabled && !$this->getRequest()->is('json')) {
             $this->loadComponent('FormProtection');
         }
 

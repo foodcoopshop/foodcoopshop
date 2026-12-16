@@ -22,6 +22,7 @@ use Cake\Controller\Controller;
 use Cake\Http\ServerRequest;
 use Cake\ORM\TableRegistry;
 use App\Model\Entity\Product;
+use App\Model\Entity\ProductAttribute;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -42,15 +43,24 @@ class CartService
 
     use CartValidatorTrait;
 
+    /** @var \App\Model\Entity\Customer the identity (decorated by Authorization\Identity) */
     private mixed $identity;
     private ServerRequest $request;
     private Controller $controller;
+    private int $cartType;
+    private ?Cart $cart = null;
 
+    /**
+     * needs to be created after the identity was changed to the orderCustomer (instant order mode):
+     * the cart is loaded immediately because the prices depend on the identity of the request
+     */
     public function __construct(Controller $controller)
     {
         $this->identity = Router::getRequest()->getAttribute('identity');
         $this->request  = Router::getRequest();
         $this->controller = $controller;
+        $this->cartType = OrderCustomerService::getCartType();
+        $this->getCart();
     }
 
     public function getRequest(): ServerRequest
@@ -58,11 +68,46 @@ class CartService
         return $this->request;
     }
 
-    public function doEmptyCart(): void
+    /**
+     * the open cart of the customer (in instant order mode: of the customer the order is placed for)
+     * is reloaded only after changes
+     */
+    public function getCart(): Cart
     {
-        $cartProductsTable = TableRegistry::getTableLocator()->get('CartProducts');
-        $cartProductsTable->removeAll($this->identity->getCartId(), $this->identity->getId());
-        $this->identity->setCart($this->identity->getCart());
+        return $this->cart ??= TableRegistry::getTableLocator()->get('Carts')->getCart(
+            $this->identity->getId(),
+            $this->cartType,
+        );
+    }
+
+    /**
+     * @return true|array{status: 0, msg: string, productId: int|string}
+     */
+    public function addProduct(int $productId, int $attributeId, int $amount, float $orderedQuantityInUnits = -1): array|true
+    {
+        $result = TableRegistry::getTableLocator()->get('CartProducts')->add($this->getCart(), $productId, $attributeId, $amount, $orderedQuantityInUnits);
+        $this->cart = null;
+        return $result;
+    }
+
+    /**
+     * @return bool false if the product was not in the cart
+     */
+    public function removeProduct(string $compositeProductId): bool
+    {
+        if ($this->getCart()->getProduct($compositeProductId) === null) {
+            return false;
+        }
+        $ids = TableRegistry::getTableLocator()->get('Products')->getProductIdAndAttributeId($compositeProductId);
+        TableRegistry::getTableLocator()->get('CartProducts')->remove($this->getCart()->id_cart, $ids['productId'], $ids['attributeId']);
+        $this->cart = null;
+        return true;
+    }
+
+    public function emptyCart(): void
+    {
+        TableRegistry::getTableLocator()->get('CartProducts')->deleteAll(['id_cart' => $this->getCart()->id_cart]);
+        $this->cart = null;
     }
 
     /**
@@ -73,10 +118,9 @@ class CartService
      */
     public function addProducts(iterable $items): array
     {
-        $cartProductsTable = TableRegistry::getTableLocator()->get('CartProducts');
         $errorMessages = [];
         foreach ($items as $item) {
-            $result = $cartProductsTable->add($item['productId'], $item['attributeId'], $item['amount']);
+            $result = $this->addProduct($item['productId'], $item['attributeId'], $item['amount']);
             if (is_array($result)) {
                 $errorMessages[] = $result['msg'];
             }
@@ -116,7 +160,7 @@ class CartService
             'Manufacturers.AddressManufacturers',
             'StockAvailables',
             'ProductAttributes.StockAvailables',
-            'ProductAttributes.ProductAttributeCombinations',
+            'ProductAttributes.ProductAttributeCombinations.Attributes',
             'ProductAttributes.UnitProductAttributes',
             'Taxes',
             'UnitProducts'
@@ -129,74 +173,69 @@ class CartService
     }
 
     /**
-     * @param array<string, mixed> $cart
      * @param list<array<string, mixed>> $orderDetails2save
      * @param list<array<string, mixed>> $stockAvailable2saveData
      * @param list<array<string, mixed>> $stockAvailable2saveConditions
-     * @param string|null $customerSelectedPickupDay
      * @param list<\App\Model\Entity\Product> $products
-     * @return array<string, mixed>
      */
     protected function saveCart(
-        array $cart,
+        Cart $cart,
         array $orderDetails2save,
         array $stockAvailable2saveData,
         array $stockAvailable2saveConditions,
         ?string $customerSelectedPickupDay,
         array $products,
-        ): array
+        ): void
     {
 
         $this->saveOrderDetails($orderDetails2save);
         $stockAvailablesTable = TableRegistry::getTableLocator()->get('StockAvailables');
         $stockAvailablesTable->saveStockAvailable($stockAvailable2saveData, $stockAvailable2saveConditions);
 
-        $manufacturersThatReceivedInstantOrderNotification = $this->sendInstantOrderNotificationToManufacturers($cart['CartProducts']);
-        $this->sendStockAvailableLimitReachedEmailToManufacturer($cart['Cart']->id_cart);
+        $manufacturersThatReceivedInstantOrderNotification = $this->sendInstantOrderNotificationToManufacturers($cart->products);
+        $this->sendStockAvailableLimitReachedEmailToManufacturer($cart->id_cart);
 
         $pickupDayEntities = null;
         if (Configure::read('appDb.FCS_ORDER_COMMENT_ENABLED')) {
-            $pickupDayEntities = $cart['Cart']->pickup_day_entities;
+            $pickupDayEntities = $cart->pickup_day_entities;
             $pickupDaysTable = TableRegistry::getTableLocator()->get('PickupDays');
             $pickupDaysTable->saveMany($pickupDayEntities);
         }
 
-        $cart = $this->identity->getCart(); // to get attached order details
-        $this->identity->setCart($cart);
-        $cart['Cart'] = $this->identity->markCartAsSaved(); // modified timestamp is needed later on!
+        // the cart is finished: the modified timestamp is used as order date
+        $cart->status = APP_OFF;
+        TableRegistry::getTableLocator()->get('Carts')->saveOrFail($cart, ['associated' => false]);
+        $this->cart = null;
 
-        $cartType = $this->identity->getCartType();
         $userIdForActionLog = $this->identity->getId();
+        $formattedProductSum = Configure::read('app.numberHelper')->formatAsCurrency($cart->getProductSum());
 
-        $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        switch($cartType) {
+        switch($this->cartType) {
             case Cart::TYPE_WEEKLY_RHYTHM:
                 $actionLogType = 'customer_order_finished';
                 $message = __('Your_order_has_been_placed_succesfully.');
-                $messageForActionLog = __('{0}_has_placed_a_new_order_({1}).', [$this->identity->name, Configure::read('app.numberHelper')->formatAsCurrency($this->identity->getProductSum())]);
-                $cartGroupedByPickupDay = $cartsTable->getCartGroupedByPickupDay($cart, $customerSelectedPickupDay);
-                $this->sendConfirmationEmailToCustomer($cart, $cartGroupedByPickupDay, $products, $pickupDayEntities);
+                $messageForActionLog = __('{0}_has_placed_a_new_order_({1}).', [$this->identity->name, $formattedProductSum]);
+                $this->sendConfirmationEmailToCustomer($cart, $customerSelectedPickupDay, $products, $pickupDayEntities);
                 break;
             case Cart::TYPE_INSTANT_ORDER:
                 $actionLogType = 'instant_order_added';
                 $userIdForActionLog = $this->request->getSession()->read('OriginalIdentity')['id_customer'];
                 if (empty($manufacturersThatReceivedInstantOrderNotification)) {
                     $message = __('Instant_order_({0})_successfully_placed_for_{1}.', [
-                        Configure::read('app.numberHelper')->formatAsCurrency($this->identity->getProductSum()),
+                        $formattedProductSum,
                         '<b>' . $this->identity->name . '</b>'
                     ]);
                 } else {
                     $message = __('Instant_order_({0})_successfully_placed_for_{1}._The_following_manufacturers_were_notified:_{2}', [
-                        Configure::read('app.numberHelper')->formatAsCurrency($this->identity->getProductSum()),
+                        $formattedProductSum,
                         '<b>' . $this->identity->name . '</b>',
                         '<b>' . join(', ', $manufacturersThatReceivedInstantOrderNotification) . '</b>'
                     ]);
                 }
                 $message .= '<br />' . __('Pickup_day') . ': <b>' . Configure::read('app.timeHelper')->getDateFormattedWithWeekday(Configure::read('app.timeHelper')->getCurrentDay()).'</b>';
                 $messageForActionLog = $message;
-                $cartGroupedByPickupDay = $cartsTable->getCartGroupedByPickupDay($cart);
                 if (!(OrderCustomerService::isOrderForDifferentCustomerMode() && Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS'))) {
-                    $this->sendConfirmationEmailToCustomer($cart, $cartGroupedByPickupDay, $products, []);
+                    $this->sendConfirmationEmailToCustomer($cart, null, $products, []);
                 }
                 break;
             case Cart::TYPE_SELF_SERVICE:
@@ -214,15 +253,15 @@ class CartService
                         if (Configure::read('appDb.FCS_HELLO_CASH_API_ENABLED')) {
                             $helloCashService = new HelloCashService();
                             $responseObject = $helloCashService->generateInvoice($invoiceData, $currentDay, $paidInCash, false);
-                            $invoiceId = $responseObject->invoice_id;
-                            $invoiceRoute = Configure::read('app.slugHelper')->getHelloCashReceipt($invoiceId);
+                            $invoiceRoute = Configure::read('app.slugHelper')->getHelloCashReceipt($responseObject->invoice_id);
                         } else {
                             $invoiceToCustomerService = new GenerateInvoiceToCustomerService();
                             $newInvoice = $invoiceToCustomerService->run($invoiceData, $currentDay, $paidInCash);
-                            $invoiceId = $newInvoice->id;
                             $invoiceRoute = Configure::read('app.slugHelper')->getInvoiceDownloadRoute($newInvoice->filename);
                         }
-                        $cart['invoice_id'] = $invoiceId;
+                        if (!$this->identity->invoices_per_email_enabled) {
+                            $this->request->getSession()->write('invoiceRouteForAutoPrint', $invoiceRoute);
+                        }
                     }
                 }
 
@@ -234,14 +273,14 @@ class CartService
                 if (isset($invoiceRoute)) {
                     $message .= '<a onclick="'.h(Configure::read('app.jsNamespace') . '.Helper.openPrintDialogForFile("'.Configure::read('App.fullBaseUrl') . $invoiceRoute. '");'). '" class="btn-flash-message btn-flash-message-print-invoice btn btn-outline-light" href="javascript:void(0);"><i class="fas ok fa-print"></i> '.__('Print_receipt').'</a>';
                 }
-                $messageForActionLog = __('{0}_has_placed_a_new_order_({1}).', [$this->identity->name, Configure::read('app.numberHelper')->formatAsCurrency($this->identity->getProductSum())]);
+                $messageForActionLog = __('{0}_has_placed_a_new_order_({1}).', [$this->identity->name, $formattedProductSum]);
 
                 if (OrderCustomerService::isOrderForDifferentCustomerMode()) {
                     $userIdForActionLog = $this->request->getSession()->read('OriginalIdentity')['id_customer'];
                     $messageForActionLog = __('{0}_has_placed_a_new_order_for_{1}_({2}).', [
                         $this->request->getSession()->read('OriginalIdentity')['name'],
                         '<b>' . $this->identity->name . '</b>',
-                        Configure::read('app.numberHelper')->formatAsCurrency($this->identity->getProductSum()),
+                        $formattedProductSum,
                     ]);
                 } else {
                     $this->sendConfirmationEmailToCustomerSelfService($cart);
@@ -251,190 +290,120 @@ class CartService
 
         if (isset($actionLogType) && isset($messageForActionLog) && isset($message)) {
             $actionLogsTable = TableRegistry::getTableLocator()->get('ActionLogs');
-            $actionLogsTable->customSave($actionLogType, $userIdForActionLog, $cart['Cart']->id_cart, 'carts', $messageForActionLog);
+            $actionLogsTable->customSave($actionLogType, $userIdForActionLog, $cart->id_cart, 'carts', $messageForActionLog);
             $this->controller->Flash->success($message);
         }
 
-        return $cart;
     }
 
     /**
-     * @return array<string, mixed>
+     * validates the cart and places the order
+     * @return Cart|null the finished cart, null if errors occurred (view vars "cartErrors" and "formErrors" are set)
      */
-    public function finish(): array
+    public function finish(): ?Cart
     {
 
-        $cart = $this->identity->getCart();
+        $cart = $this->getCart();
 
-        $cartsTable = TableRegistry::getTableLocator()->get('Carts');
-        $pickupDaysTable = TableRegistry::getTableLocator()->get('PickupDays');
         $productsTable = TableRegistry::getTableLocator()->get('Products');
-
-        // START check if no amount is 0
-        $productWithAmount0Found = false;
-        foreach ($this->identity->getProducts() as $cartProduct) {
-            $ids = $productsTable->getProductIdAndAttributeId($cartProduct['productId']);
-            if ($cartProduct['amount'] == 0) {
-                $cartProductTable = TableRegistry::getTableLocator()->get('CartProducts');
-                $cartProductTable->remove($ids['productId'], $ids['attributeId'], $this->identity->getCartId());
-                $productWithAmount0Found = true;
-            }
-        }
-
-        if ($productWithAmount0Found) {
-            $cart = $this->identity->getCart();
-            $this->identity->setCart($cart);
-        }
-        // END check if no amount is 0
+        $deliveryRhythmService = new DeliveryRhythmService();
+        $productQuantityService = new ProductQuantityService();
 
         $cartErrors = [];
 
         if (Configure::read('app.htmlHelper')->paymentIsCashless() && !OrderCustomerService::isOrderForDifferentCustomerMode()) {
-            if ($this->identity->getCreditBalanceMinusCurrentCartSum() < Configure::read('appDb.FCS_MINIMAL_CREDIT_BALANCE')) {
-                $message = __('Please_add_credit_({0})_(minimal_credit_is_{1}).', [
-                    '<b>'.Configure::read('app.numberHelper')->formatAsCurrency($this->identity->getCreditBalanceMinusCurrentCartSum()).'</b>',
+            $creditBalance = $this->getCreditBalanceMinusCartSum($cart);
+            if ($creditBalance < Configure::read('appDb.FCS_MINIMAL_CREDIT_BALANCE')) {
+                $cartErrors['global'][] = __('Please_add_credit_({0})_(minimal_credit_is_{1}).', [
+                    '<b>'.Configure::read('app.numberHelper')->formatAsCurrency($creditBalance).'</b>',
                     '<b>'.Configure::read('app.numberHelper')->formatAsCurrency(Configure::read('appDb.FCS_MINIMAL_CREDIT_BALANCE')).'</b>',
                 ]);
-                $cartErrors['global'][] = $message;
             }
         }
+
+        $customerSelectedPickupDay = null;
+        if (Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')) {
+            $customerSelectedPickupDay = h($this->request->getData('Carts.pickup_day'));
+        }
+        $purchasePriceEnabledForCustomer = Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')
+            && in_array($this->identity->shopping_price, [Customer::PURCHASE_PRICE, Customer::SELLING_PRICE]);
+        $pleaseDelete = ' ' . __('Please_delete_product_from_cart_to_place_order.');
 
         $orderDetails2save = [];
         $products = [];
         $stockAvailable2saveData = [];
         $stockAvailable2saveConditions = [];
 
-        $contain = $this->getProductContain();
-        $productQuantityService = new ProductQuantityService();
-
-        foreach ($this->identity->getProducts() as $cartProduct) {
+        foreach ($cart->products as $cartProduct) {
 
             $ids = $productsTable->getProductIdAndAttributeId($cartProduct['productId']);
+            /** @var \App\Model\Entity\Product $product */
             $product = $productsTable->find('all',
                 conditions: [
                     'Products.id_product' => $ids['productId']
                 ],
-                contain: $contain,
+                contain: $this->getProductContain(),
             )->first();
-
-            $product->next_delivery_day = (new DeliveryRhythmService())->getNextDeliveryDayForProduct($product);
+            $product->next_delivery_day = $deliveryRhythmService->getNextDeliveryDayForProduct($product);
             $products[] = $product;
 
-            $stockAvailableQuantity = $product->stock_available->quantity;
-            $stockAvailableAvailableQuantity = $stockAvailableQuantity;
-            if ($product->is_stock_product && $product->manufacturer->stock_management_enabled) {
-                $stockAvailableAvailableQuantity = $product->stock_available->quantity - $product->stock_available->quantity_limit;
-            }
-
-            $orderedQuantityInUnits = $cartProduct['orderedQuantityInUnits'] ?? -1;
-            $isAmountBasedOnQuantityInUnits = $productQuantityService->isAmountBasedOnQuantityInUnits($product, $product->unit_product);
-            if ($isAmountBasedOnQuantityInUnits) {
-                if ($orderedQuantityInUnits == -1 && !OrderCustomerService::isSelfServiceMode()) {
-                    $orderedQuantityInUnits = $product->unit_product->quantity_in_units * $cartProduct['amount'];
-                }
-            }
-
-            $message = $this->isAmountAvailableProduct(
-                (bool) $product->is_stock_product,
-                (bool) $product->manufacturer->stock_management_enabled,
-                (bool) $product->stock_available->always_available,
-                $ids['attributeId'],
-                $stockAvailableAvailableQuantity,
-                $isAmountBasedOnQuantityInUnits ? $orderedQuantityInUnits : $cartProduct['amount'],
-                $product->name,
-                $isAmountBasedOnQuantityInUnits ? $product->unit_product->name : '',
-                false,
-            );
-            if ($message !== true) {
-                $message .= ' ' . __('Please_change_amount_or_delete_product_from_cart_to_place_order.');
-                $cartErrors[$cartProduct['productId']][] = $message;
-            }
-
-            // purchase price check for product
-            if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
-                $purchasePriceProductsTable = TableRegistry::getTableLocator()->get('PurchasePriceProducts');
-                if ($ids['attributeId'] == 0 && !$purchasePriceProductsTable->isPurchasePriceSet($product)) {
-                    $message = __('The_product_{0}_cannot_be_ordered_any_more_due_to_interal_reasons.', ['<b>' . $product->name . '</b>']);
-                    $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
-                    $cartErrors[$cartProduct['productId']][] = $message;
-                }
-            }
+            $errors = [];
 
             $attribute = null;
             if ($ids['attributeId'] > 0) {
-                $attributeIdFound = false;
-                $attributesTable = TableRegistry::getTableLocator()->get('Attributes');
-
-                foreach ($product->product_attributes as $attribute) {
-                    if ($attribute->id_product_attribute == $ids['attributeId']) {
-
-                        $attributeIdFound = true;
-                        $stockAvailableQuantity = $attribute->stock_available->quantity;
-                        $stockAvailableAvailableQuantity = $stockAvailableQuantity;
-                        if ($product->is_stock_product && $product->manufacturer->stock_management_enabled) {
-                            $stockAvailableAvailableQuantity = $attribute->stock_available->quantity - $attribute->stock_available->quantity_limit;
-                        }
-
-                        $attributeEntity = $attributesTable->find('all',
-                            conditions: [
-                                'Attributes.id_attribute' => $attribute->product_attribute_combination->id_attribute,
-                            ]
-                        )->first();
-
-                        $errorMessage = $this->isAmountAvailableAttribute(
-                            (bool) $product->is_stock_product,
-                            (bool) $product->manufacturer->stock_management_enabled,
-                            (bool) $attribute->stock_available->always_available,
-                            $stockAvailableAvailableQuantity,
-                            $cartProduct['amount'],
-                            $attributeEntity->name,
-                            $product->name,
-                            '',
-                            false,
-                        );
-                        if ($errorMessage !== true) {
-                            $message .= $errorMessage;
-                            $message .= ' ' . __('Please_change_amount_or_delete_product_from_cart_to_place_order.');
-                            $cartErrors[$cartProduct['productId']][] = $message;
-                        }
-
-                        // purchase price check for attribute
-                        if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
-                            $purchasePriceProductAttributesTable = TableRegistry::getTableLocator()->get('PurchasePriceProductAttributes');
-                            if (!$purchasePriceProductAttributesTable->isPurchasePriceSet($attribute)) {
-                                $message = __('The_attribute_{0}_of_the_product_{1}_cannot_be_ordered_any_more_due_to_interal_reasons.', ['<b>' . $attributeEntity->name . '</b> ', '<b>' . $product->name . '</b>']);
-                                $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
-                                $cartErrors[$cartProduct['productId']][] = $message;
-                            }
-                        }
-
-                        break;
-                    }
+                $attribute = $product->getProductAttribute($ids['attributeId']);
+                if ($attribute === null) {
+                    $errors[] = __('The_attribute_does_not_exist.') . $pleaseDelete;
                 }
-                if (! $attributeIdFound) {
-                    $message = __('The_attribute_does_not_exist.');
-                    $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
-                    $cartErrors[$cartProduct['productId']][] = $message;
+            } elseif (!empty($product->product_attributes)) {
+                $errors[] = __('The_product_now_contains_attributes.') . $pleaseDelete . ' ' . __('You_can_add_it_again_after_having_it_deleted.');
+            }
+
+            $stockAvailable = ($attribute ?? $product)->stock_available;
+            $unitObject = $attribute === null ? $product->unit_product : $attribute->unit_product_attribute;
+            $isStockProductWithStockManagement = $product->is_stock_product && $product->manufacturer->stock_management_enabled;
+
+            $availableQuantity = $stockAvailable->quantity;
+            if ($isStockProductWithStockManagement) {
+                $availableQuantity -= $stockAvailable->quantity_limit;
+            }
+
+            $isAmountBasedOnQuantityInUnits = $productQuantityService->isAmountBasedOnQuantityInUnits($product, $unitObject);
+            $orderedQuantity = $cartProduct['amount'];
+            if ($isAmountBasedOnQuantityInUnits) {
+                $orderedQuantity = $cartProduct['orderedQuantityInUnits'] ?? -1;
+                if ($orderedQuantity == -1 && !OrderCustomerService::isSelfServiceMode()) {
+                    $orderedQuantity = $unitObject->quantity_in_units * $cartProduct['amount'];
                 }
+            }
+            $unitName = $isAmountBasedOnQuantityInUnits ? $unitObject->name : '';
+
+            if ($attribute === null) {
+                $message = $this->isAmountAvailableProduct((bool) $product->is_stock_product, (bool) $product->manufacturer->stock_management_enabled, (bool) $stockAvailable->always_available, $ids['attributeId'], $availableQuantity, $orderedQuantity, $product->name, $unitName, false);
             } else {
+                $message = $this->isAmountAvailableAttribute((bool) $product->is_stock_product, (bool) $product->manufacturer->stock_management_enabled, (bool) $stockAvailable->always_available, $availableQuantity, $orderedQuantity, $attribute->product_attribute_combination->attribute->name, $product->name, $unitName, false);
+            }
+            if ($message !== true) {
+                $errors[] = $message . ' ' . __('Please_change_amount_or_delete_product_from_cart_to_place_order.');
+            }
 
-                if (!empty($product->product_attributes)) {
-                    $message = __('The_product_now_contains_attributes.');
-                    $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
-                    $message .= ' ' . __('You_can_add_it_again_after_having_it_deleted.');
-                    $cartErrors[$cartProduct['productId']][] = $message;
+            if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
+                if ($ids['attributeId'] == 0 && !TableRegistry::getTableLocator()->get('PurchasePriceProducts')->isPurchasePriceSet($product)) {
+                    $errors[] = __('The_product_{0}_cannot_be_ordered_any_more_due_to_interal_reasons.', ['<b>' . $product->name . '</b>']) . $pleaseDelete;
+                }
+                if ($attribute !== null && !TableRegistry::getTableLocator()->get('PurchasePriceProductAttributes')->isPurchasePriceSet($attribute)) {
+                    $errors[] = __('The_attribute_{0}_of_the_product_{1}_cannot_be_ordered_any_more_due_to_interal_reasons.', ['<b>' . $attribute->product_attribute_combination->attribute->name . '</b> ', '<b>' . $product->name . '</b>']) . $pleaseDelete;
                 }
             }
 
             $message = $this->isProductActive($product->active, $product->name);
             if ($message !== true) {
-                $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
-                $cartErrors[$cartProduct['productId']][] = $message;
+                $errors[] = $message . $pleaseDelete;
             }
 
             $message = $this->hasProductDeliveryRhythmTriggeredDeliveryBreak($product->next_delivery_day, $product->name);
             if ($message !== true) {
-                $cartErrors[$cartProduct['productId']][] = $message;
+                $errors[] = $message;
             }
 
             $message = $this->isManufacturerActiveOrManufacturerHasDeliveryBreak(
@@ -446,8 +415,7 @@ class CartService
                 $product->name,
             );
             if ($message !== true) {
-                $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
-                $cartErrors[$cartProduct['productId']][] = $message;
+                $errors[] = $message . $pleaseDelete;
             }
 
             $message = $this->isProductBulkOrderStillPossible(
@@ -458,21 +426,23 @@ class CartService
                 $product->name,
             );
             if ($message !== true) {
-                $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
-                $cartErrors[$cartProduct['productId']][] = $message;
+                $errors[] = $message . $pleaseDelete;
             }
 
             $message = $this->isGlobalDeliveryBreakEnabled($product->next_delivery_day, $product->name);
             if ($message !== true) {
-                $message .= ' ' . __('Please_delete_product_from_cart_to_place_order.');
-                $cartErrors[$cartProduct['productId']][] = $message;
+                $errors[] = $message . $pleaseDelete;
             }
 
-            // prepare data for table order_detail
+            if (!empty($errors)) {
+                $cartErrors[$cartProduct['productId']] = $errors;
+                continue;
+            }
+
             $orderDetail2save = [
                 'product_id' => $ids['productId'],
                 'product_attribute_id' => $ids['attributeId'],
-                'product_name' => $cartsTable->getProductNameWithUnity($cartProduct['productName'], $cartProduct['unity']),
+                'product_name' => TableRegistry::getTableLocator()->get('Carts')->getProductNameWithUnity($cartProduct['productName'], $cartProduct['unity']),
                 'product_amount' => $cartProduct['amount'],
                 'total_price_tax_excl' => $cartProduct['priceExcl'],
                 'total_price_tax_incl' => $cartProduct['price'],
@@ -482,19 +452,12 @@ class CartService
                 'order_state' => OrderDetail::STATE_OPEN,
                 'id_customer' => $this->identity->getId(),
                 'id_cart_product' => $cartProduct['cartProductId'],
-                'pickup_day' => $cartProduct['pickupDay'],
+                'pickup_day' => $customerSelectedPickupDay ?? $cartProduct['pickupDay'],
                 'deposit' => $cartProduct['deposit'],
                 'product' => $product,
                 'cartProductId' => $cartProduct['cartProductId'],
             ];
 
-            $customerSelectedPickupDay = null;
-            if (Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')) {
-                $customerSelectedPickupDay = h($this->request->getData('Carts.pickup_day'));
-                $orderDetail2save['pickup_day'] = $customerSelectedPickupDay;
-            }
-
-            // prepare data for table order_detail_units
             if (isset($cartProduct['quantityInUnits'])) {
                 $orderDetail2save['order_detail_unit'] = [
                     'unit_name' => $cartProduct['unitName'],
@@ -504,45 +467,25 @@ class CartService
                     'quantity_in_units' => $cartProduct['quantityInUnits'],
                     'product_quantity_in_units' => $cartProduct['productQuantityInUnits']
                 ];
-                if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')
-                    && in_array($this->identity->shopping_price, [Customer::PURCHASE_PRICE, Customer::SELLING_PRICE])
-                    && isset($cartProduct['purchasePriceInclPerUnit'])
-                    ) {
+                if ($purchasePriceEnabledForCustomer && isset($cartProduct['purchasePriceInclPerUnit'])) {
                     $orderDetail2save['order_detail_unit']['purchase_price_incl_per_unit'] = $cartProduct['purchasePriceInclPerUnit'];
                 }
             }
 
-            if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')
-                && in_array($this->identity->shopping_price, [Customer::PURCHASE_PRICE, Customer::SELLING_PRICE])
-                ) {
-                $orderDetailPurchasePrices = $this->prepareOrderDetailPurchasePrices($ids, $product, $cartProduct);
-                $orderDetail2save['order_detail_purchase_price'] = $orderDetailPurchasePrices;
+            if ($purchasePriceEnabledForCustomer) {
+                $orderDetail2save['order_detail_purchase_price'] = $this->prepareOrderDetailPurchasePrices($product, $attribute, $cartProduct);
             }
 
             $orderDetails2save[] = $orderDetail2save;
 
-            $decreaseQuantity = ($product->is_stock_product && $product->manufacturer->stock_management_enabled) || !$product->stock_available->always_available;
-            if (isset($attribute->stock_available)) {
-                $decreaseQuantity = ($product->is_stock_product && $product->manufacturer->stock_management_enabled) || !$attribute->stock_available->always_available;
-            }
-
-            if ($decreaseQuantity) {
-
-                $newQuantity = $stockAvailableQuantity - $cartProduct['amount'];
-                $productQuantityService = new ProductQuantityService();
-
-                $unitObject = $product->unit_product;
-                if ($attribute !== null) {
-                    $unitObject = $attribute->unit_product_attribute;
+            if ($isStockProductWithStockManagement || !$stockAvailable->always_available) {
+                $newQuantity = $stockAvailable->quantity - $cartProduct['amount'];
+                if ($isAmountBasedOnQuantityInUnits) {
+                    $newQuantity = $stockAvailable->quantity - ($unitObject->quantity_in_units * $cartProduct['amount']);
                 }
-                if ($productQuantityService->isAmountBasedOnQuantityInUnits($product, $unitObject)) {
-                    $newQuantity = $stockAvailableQuantity - ($unitObject->quantity_in_units * $cartProduct['amount']);
-                }
-
                 if ($productQuantityService->isAmountBasedOnQuantityInUnitsIncludingSelfServiceCheck($product, $unitObject) && isset($cartProduct['productQuantityInUnits']) && $cartProduct['productQuantityInUnits'] > 0) {
-                    $newQuantity = $stockAvailableQuantity - $cartProduct['productQuantityInUnits'];
+                    $newQuantity = $stockAvailable->quantity - $cartProduct['productQuantityInUnits'];
                 }
-
                 $stockAvailable2saveData[] = [
                     'quantity' => $newQuantity,
                 ];
@@ -559,6 +502,7 @@ class CartService
 
         if (Configure::read('appDb.FCS_ORDER_COMMENT_ENABLED')) {
             // save pickup day: primary key needs to be changed!
+            $pickupDaysTable = TableRegistry::getTableLocator()->get('PickupDays');
             $pickupDaysTable->setPrimaryKey(['customer_id', 'pickup_day']);
             $options = [
                 'associated' => [
@@ -585,102 +529,61 @@ class CartService
             $options['validate'] = 'customerCanSelectPickupDay';
         }
 
-        if ($this->identity->getCartType() == Cart::TYPE_SELF_SERVICE
-            && OrderCustomerService::isOrderForDifferentCustomerMode()) {
+        if ($this->cartType == Cart::TYPE_SELF_SERVICE && OrderCustomerService::isOrderForDifferentCustomerMode()) {
             $options['validate'] = 'selfServiceForDifferentCustomer';
         }
 
-        $cart['Cart'] = $cartsTable->patchEntity(
-            $cart['Cart'],
-            $this->request->getData(),
-            $options,
-        );
+        // the patched cart is shown in the form (with validation errors)
+        TableRegistry::getTableLocator()->get('Carts')->patchEntity($cart, $this->request->getData(), $options);
 
-        // $preparedPickupDayEntities are not merged properly in $cartsTable->patchEntity above, so set the entities manually
-        $cart['Cart']->pickup_day_entities = $preparedPickupDayEntities ?? [];
+        // $preparedPickupDayEntities are not merged properly in patchEntity above, so set the entities manually
+        $cart->pickup_day_entities = $preparedPickupDayEntities ?? [];
 
-        $formErrors = false;
-        if ($cart['Cart']->hasErrors()) {
-            $formErrors = true;
-        }
-        $this->controller->set('cart', $cart['Cart']); // to show error messages in form (from validation)
+        $formErrors = $cart->hasErrors();
         $this->controller->set('formErrors', $formErrors);
 
-        if (!empty($cartErrors) || !empty($formErrors)) {
+        if (!empty($cartErrors) || $formErrors) {
             $this->controller->Flash->error(__('Errors_occurred.'));
-            return $cart;
+            return null;
         }
 
-        $cart = $this->saveCart($cart, $orderDetails2save, $stockAvailable2saveData, $stockAvailable2saveConditions, $customerSelectedPickupDay ?? null, $products);
+        $this->saveCart($cart, $orderDetails2save, $stockAvailable2saveData, $stockAvailable2saveConditions, $customerSelectedPickupDay, $products);
         return $cart;
 
     }
 
     /**
-     * @param array{productId: int, attributeId: int} $ids
      * @param array<string, mixed> $cartProduct
      * @return array{tax_rate: float|int, total_price_tax_incl: float|int, total_price_tax_excl: float|int, tax_unit_amount: float|int, tax_total_amount: float|int}
      */
-    private function prepareOrderDetailPurchasePrices(array $ids, Product $product, array $cartProduct): array
+    private function prepareOrderDetailPurchasePrices(Product $product, ?ProductAttribute $attribute, array $cartProduct): array
     {
 
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $amount = $cartProduct['amount'];
+        $taxRate = $product->purchase_price_product->tax->rate ?? 0;
+        $unit = $attribute === null ? $product->unit_product : $attribute->unit_product_attribute;
+        $purchasePrice = $attribute === null ? $product->purchase_price_product : $attribute->purchase_price_product_attribute;
 
-        $purchasePriceTaxRate = $product->purchase_price_product->tax->rate ?? 0;
-        $totalPurchasePriceTaxIncl = 0;
-        $totalPurchasePriceTaxExcl = 0;
-        $unitPurchasePriceTaxAmount = 0;
-        $totalPurchasePriceTaxAmount = 0;
-
-        if ($ids['attributeId'] > 0) {
-            // attribute
-            foreach ($product->product_attributes as $attribute) {
-                if ($attribute->id_product_attribute == $ids['attributeId']) {
-                    if ($attribute->price_per_unit_enabled) {
-                        $totalPurchasePriceTaxIncl = $attribute->unit_product_attribute->purchase_price_incl_per_unit ?? 0;
-                        $totalPurchasePriceTaxIncl = round((float) $totalPurchasePriceTaxIncl * $cartProduct['productQuantityInUnits'] / $attribute->unit_product_attribute->amount, 2);
-                        $totalPurchasePriceTaxExcl = $productsTable->getNetPrice($totalPurchasePriceTaxIncl, $purchasePriceTaxRate);
-                        $totalPurchasePriceTaxExcl = round($totalPurchasePriceTaxExcl, 2);
-                    } else {
-                        $totalPurchasePriceTaxExcl = $attribute->purchase_price_product_attribute->price ?? 0;
-                        $totalPurchasePriceTaxExcl = round((float) $totalPurchasePriceTaxExcl, 2);
-                        $totalPurchasePriceTaxIncl = $productsTable->getGrossPrice($totalPurchasePriceTaxExcl, $purchasePriceTaxRate);
-                        $totalPurchasePriceTaxIncl *= $amount;
-                        $totalPurchasePriceTaxExcl *= $amount;
-                    }
-                    continue;
-                }
-            }
+        if (!empty($unit) && $unit->price_per_unit_enabled) {
+            $totalPriceTaxIncl = round((float) ($unit->purchase_price_incl_per_unit ?? 0) * $cartProduct['productQuantityInUnits'] / $unit->amount, 2);
+            $totalPriceTaxExcl = round($productsTable->getNetPrice($totalPriceTaxIncl, $taxRate), 2);
         } else {
-            // main product
-            if (!empty($product->unit_product) && $product->unit_product->price_per_unit_enabled) {
-                $totalPurchasePriceTaxIncl = $product->unit_product->purchase_price_incl_per_unit ?? 0;
-                $totalPurchasePriceTaxIncl = round((float) $totalPurchasePriceTaxIncl * $cartProduct['productQuantityInUnits'] / $product->unit_product->amount, 2);
-                $totalPurchasePriceTaxExcl = $productsTable->getNetPrice($totalPurchasePriceTaxIncl, $purchasePriceTaxRate);
-                $totalPurchasePriceTaxExcl = round($totalPurchasePriceTaxExcl, 2);
-            } else {
-                $totalPurchasePriceTaxExcl = $product->purchase_price_product->price ?? 0;
-                $totalPurchasePriceTaxExcl = round((float) $totalPurchasePriceTaxExcl, 2);
-                $totalPurchasePriceTaxIncl = $productsTable->getGrossPrice($totalPurchasePriceTaxExcl, $purchasePriceTaxRate);
-                $totalPurchasePriceTaxIncl *= $amount;
-                $totalPurchasePriceTaxExcl *= $amount;
-            }
+            $priceTaxExcl = round((float) ($purchasePrice->price ?? 0), 2);
+            $totalPriceTaxIncl = $productsTable->getGrossPrice($priceTaxExcl, $taxRate) * $amount;
+            $totalPriceTaxExcl = $priceTaxExcl * $amount;
         }
 
-        $unitPurchasePriceExcl = $productsTable->getNetPrice($totalPurchasePriceTaxIncl / $amount, $purchasePriceTaxRate);
-        $unitPurchasePriceTaxAmount = $productsTable->getUnitTax($totalPurchasePriceTaxIncl, $unitPurchasePriceExcl, $amount);
-        $totalPurchasePriceTaxAmount = $unitPurchasePriceTaxAmount * $amount;
+        $unitPriceTaxExcl = $productsTable->getNetPrice($totalPriceTaxIncl / $amount, $taxRate);
+        $unitTaxAmount = $productsTable->getUnitTax($totalPriceTaxIncl, $unitPriceTaxExcl, $amount);
 
-        $result = [
-            'tax_rate' => $purchasePriceTaxRate,
-            'total_price_tax_incl' => $totalPurchasePriceTaxIncl,
-            'total_price_tax_excl' => $totalPurchasePriceTaxExcl,
-            'tax_unit_amount' => $unitPurchasePriceTaxAmount,
-            'tax_total_amount' => $totalPurchasePriceTaxAmount,
+        return [
+            'tax_rate' => $taxRate,
+            'total_price_tax_incl' => $totalPriceTaxIncl,
+            'total_price_tax_excl' => $totalPriceTaxExcl,
+            'tax_unit_amount' => $unitTaxAmount,
+            'tax_total_amount' => $unitTaxAmount * $amount,
         ];
-
-        return $result;
 
     }
 
@@ -743,7 +646,7 @@ class CartService
                 ->setSubject(__('Notification_about_instant_order_order'))
                 ->setViewVars([
                     'identity' => $this->identity,
-                    'cart' => ['CartProducts' => $cartProducts],
+                    'cartProducts' => $cartProducts,
                     'originalLoggedCustomer' => $this->request->getSession()->read('OriginalIdentity'),
                     'manufacturer' => $manufacturer,
                     'depositSum' => $depositSum,
@@ -848,22 +751,15 @@ class CartService
 
     }
 
-    /**
-     * @param array<string, mixed>|null $cart
-     */
-    private function sendConfirmationEmailToCustomerSelfService(?array $cart): void
+    private function sendConfirmationEmailToCustomerSelfService(Cart $cart): void
     {
-        if (is_null($cart)) {
-            return;
-        }
-
-        $cartsTable = TableRegistry::getTableLocator()->get('Carts');
         $email = new AppMailer();
         $email->viewBuilder()->setTemplate('order_successful_self_service');
         $email->setTo($this->identity->email)
         ->setSubject(__('Your_purchase'))
         ->setViewVars([
-            'cart' => $cartsTable->getCartGroupedByPickupDay($cart),
+            'cart' => $cart,
+            'productsByPickupDay' => $cart->getProductsGroupedByPickupDay(),
             'identity' => $this->identity,
         ]);
         $email->addToQueue();
@@ -905,13 +801,11 @@ class CartService
 
     /**
      * does not send email to inactive users (superadmins can place instant orders for inactive users!)
-     * @param array<string, mixed> $cart
-     * @param array{Cart: \App\Model\Entity\Cart, CartProducts: array<string, array{CartDepositSum: float, CartProductSum: float, Products: list<array<string, mixed>>}>, CartDepositSum?: float, CartProductSum?: float, CartTaxSum?: float, CartProductSumExcl?: float, ProductsWithUnitCount?: int} $cartGroupedByPickupDay
      * @param list<\App\Model\Entity\Product> $products
      * @param list<\App\Model\Entity\PickupDay>|null $pickupDayEntities
      * @return null
      */
-    private function sendConfirmationEmailToCustomer(array $cart, array $cartGroupedByPickupDay, array $products, ?array $pickupDayEntities): null
+    private function sendConfirmationEmailToCustomer(Cart $cart, ?string $customerSelectedPickupDay, array $products, ?array $pickupDayEntities): null
     {
 
         if (!$this->identity->active) {
@@ -923,7 +817,8 @@ class CartService
         $email->setTo($this->identity->email)
         ->setSubject(__('Order_confirmation'))
         ->setViewVars([
-            'cart' => $cartGroupedByPickupDay,
+            'cart' => $cart,
+            'productsByPickupDay' => $cart->getProductsGroupedByPickupDay($customerSelectedPickupDay),
             'pickupDayEntities' => $pickupDayEntities,
             'identity' => $this->identity,
             'originalLoggedCustomer' => $this->request->getSession()->check('OriginalIdentity') ? $this->request->getSession()->read('OriginalIdentity') : null
@@ -938,17 +833,17 @@ class CartService
         }
         if (Configure::read('app.generalTermsAndConditionsEnabled')) {
             $generalTermsAndConditionsFiles = [];
-            $uniqueManufacturers = $this->identity->getUniqueManufacturers();
-            foreach($uniqueManufacturers as $manufacturerId => $manufacturer) {
+            $manufacturerNames = $cart->getManufacturerNames();
+            foreach($manufacturerNames as $manufacturerId => $manufacturerName) {
                 $src = Configure::read('app.htmlHelper')->getManufacturerTermsOfUseSrc($manufacturerId);
                 if ($src !== false) {
-                    $generalTermsAndConditionsFiles[__('Filename_General-terms-and-conditions') . '-' . StringComponent::slugify($manufacturer['name']) . '.pdf'] = [
+                    $generalTermsAndConditionsFiles[__('Filename_General-terms-and-conditions') . '-' . StringComponent::slugify($manufacturerName) . '.pdf'] = [
                         'file' => WWW_ROOT . Configure::read('app.htmlHelper')->getManufacturerTermsOfUseSrcTemplate($manufacturerId), // avoid timestamp
                         'mimetype' => 'application/pdf'
                     ];
                 }
             }
-            if (count($uniqueManufacturers) > count($generalTermsAndConditionsFiles)) {
+            if (count($manufacturerNames) > count($generalTermsAndConditionsFiles)) {
                 $generalTermsAndConditionsFiles[__('Filename_General-terms-and-conditions').'.pdf'] = [
                     'data' => $this->generateGeneralTermsAndConditions(),
                     'mimetype' => 'application/pdf'
@@ -963,10 +858,9 @@ class CartService
     }
 
     /**
-     * @param array<string, mixed> $cart
      * @param \App\Model\Entity\Product[] $products
      */
-    private function generateRightOfWithdrawalInformationAndForm(array $cart, array $products): string
+    private function generateRightOfWithdrawalInformationAndForm(Cart $cart, array $products): string
     {
         $manufacturers = [];
         foreach ($products as $product) {
@@ -989,17 +883,14 @@ class CartService
         return $pdfWriter->writeAttachment();
     }
 
-    /**
-     * @param array<string, mixed> $cart
-     */
-    private function generateOrderConfirmation(array $cart): string
+    private function generateOrderConfirmation(Cart $cart): string
     {
 
         $manufacturers = [];
         $cartsTable = TableRegistry::getTableLocator()->get('Carts');
         $cart = $cartsTable->find('all',
             conditions: [
-                'Carts.id_cart' => $cart['Cart']->id_cart,
+                'Carts.id_cart' => $cart->id_cart,
             ],
             contain: [
                 'CartProducts.OrderDetails',

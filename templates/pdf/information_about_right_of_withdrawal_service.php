@@ -80,7 +80,7 @@ if (!empty($manufacturers)) {
             $pdf->writeHTML($html);
             $pdf->ln(3);
 
-            $html = '<p>'.__('Ordered_on').' (*): '.$cart['Cart']->modified->i18nFormat(Configure::read('app.timeHelper')->getI18Format('DateNTimeShort2')).'</p>';
+            $html = '<p>'.__('Ordered_on').' (*): '.$cart->modified->i18nFormat(Configure::read('app.timeHelper')->getI18Format('DateNTimeShort2')).'</p>';
             $pdf->writeHTML($html);
 
             $html = '<p>'.__('Received_on').' (*): </p>';

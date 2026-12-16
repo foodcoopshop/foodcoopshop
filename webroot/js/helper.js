@@ -96,36 +96,6 @@ foodcoopshop.Helper = {
         $('#full-page-loader').remove();
     },
 
-    initShowLoaderOnContentChange: function() {
-        var allowList = [
-            'a, button',
-        ];
-        var disallowList = [
-            foodcoopshop.Cart.disabledButtonsDuringUpdateCartRequest,
-            '#user-menu a',
-            '.order-for-different-customer-info a',
-            '.swiper-button-prev',
-            '.swiper-button-next',
-            '.toggle-link',
-            'a.calculator-toggle-button',
-            'a.as',
-            'a[href^="http://"]',
-            'a[href^="https://"]',
-            'a.sb-toggle-left',
-            'a.open-with-modal',
-            'a.color-mode-toggle',
-            'button.dropdown-toggle',
-            '.product-search-form-wrapper button',
-            '.modal-content button',
-            '.modal-content a',
-            '#flashMessage a',
-            'a.responsive-cart'
-        ];
-        $(allowList.join(',')).not(disallowList.join(',')).on('click', function() {
-            foodcoopshop.Helper.showLoader();
-        });
-    },
-
     isNumeric: function(str) {
         if (typeof str != 'string') return false; // we only process strings!
         return !isNaN(str) && // use type coercion to parse the _entirety_ of the string (`parseFloat` alone does not do this)...
@@ -677,17 +647,6 @@ foodcoopshop.Helper = {
     disableButton: function (button) {
         button.attr('disabled', 'disabled');
         button.addClass('disabled'); // :enabled selector does not work in chrome, bootstrap adds pointer-events: none;
-    },
-
-    applyBlinkEffect: function (container, callback) {
-        container.fadeTo(150, 1, function () {
-            $(this).fadeTo(150, 0, function () {
-                $(this).fadeTo(150, 1);
-                if (callback) {
-                    callback();
-                }
-            });
-        });
     },
 
     formatFloatAsCurrency: function (float) {

@@ -1009,23 +1009,44 @@ body.carts .pickup-day-header {
 #cart .pickup-day-header:first-of-type {
     margin-top: 15px;
 }
+/* notices in the cart (instant order, shopping price): light tinted bar with a red accent */
 #cart .cart-extra-info,
 body.carts .cart-extra-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    margin: 10px 0;
+    padding: 8px 12px ! important;
+    color: var(--cart-extra-info-font-color);
+    background-color: var(--cart-extra-info-bg-color);
+    border: 1px solid var(--cart-extra-info-border-color);
+    border-left: 4px solid #f3515c;
+    border-radius: 6px;
+    text-align: left;
+    line-height: 1.4;
+}
+#cart .cart-extra-info .info-text,
+body.carts .cart-extra-info .info-text {
+    flex: 1 1 180px;
+}
+/* cancel button of instant order: compact and not full width like the other buttons in #cart */
+#cart .cart-extra-info a.btn,
+body.carts .cart-extra-info a.btn {
+    width: auto;
+    margin: 0;
+    padding: 3px 14px;
+    white-space: nowrap;
+    color: var(--cart-extra-info-btn-color);
+    background-color: transparent;
+    border-color: var(--cart-extra-info-btn-color);
+}
+#cart .cart-extra-info a.btn:hover,
+body.carts .cart-extra-info a.btn:hover {
     color: #fff;
-    background-color: #f3515c;
-    padding-bottom: 5px ! important;
-    text-align: center;
-}
-body.carts .cart-extra-info {
-    padding-top: 5px;
-}
-#cart .cart-extra-info a,
-body.carts .cart-extra-info a {
-    margin-top: 3px;
-}
-#cart .cart-extra-info:not(:first-child),
-body.carts .cart-extra-info:not(:first-child) {
-    border-top: 1px solid #d6d4d4;
+    background-color: #f3515c ! important;
+    border-color: #f3515c ! important;
 }
 #cart .products span.product span:not(:first-of-type) {
     margin-right: 3px;
@@ -1117,9 +1138,6 @@ body.carts .load-last-order-details,
 #cart a.btn.btn-success {
     margin-bottom: 5px;
 }
-#cart .tmp-wrapper {
-    display: none;
-}
 .btn {
     padding: 4px 8px;
 }
@@ -1145,9 +1163,6 @@ body.carts .load-last-order-details,
 .cart .delete a.btn:hover,
 .cart span.amount .btn:hover {
     color: #d6d4d4 ! important;
-}
-.cart .price-per-unit {
-    display: none;
 }
 body.carts .cart:not(#cart) span.product-name-wrapper {
     width: 210px;

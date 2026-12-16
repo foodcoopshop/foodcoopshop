@@ -23,6 +23,13 @@
     --warning-red: #a40000;
     --sidebar-width: 250px;
     --light-grey: #bbb;
+    --disabled-bg-color: #f3f3f3;
+    --disabled-border-color: #e1e1e1;
+    --disabled-font-color: #ababab;
+    --cart-extra-info-bg-color: #fdeeef;
+    --cart-extra-info-border-color: #f8c9cc;
+    --cart-extra-info-font-color: #8f1d25;
+    --cart-extra-info-btn-color: #c8333d;
     --content-max-width: 1500px;
     --content-small-max-width: 1140px;
     --modal-width: 600px;
@@ -167,9 +174,18 @@ button,
 .btn-outline-light:disabled:not(.btn-danger),
 .btn-warning.disabled,
 .btn-warning:disabled {
-    background-color: var(--light-grey) ! important;
-    border-color: var(--light-grey) ! important;
-    color: #fff ! important;
+    background-color: var(--disabled-bg-color) ! important;
+    border-color: var(--disabled-border-color) ! important;
+    color: var(--disabled-font-color) ! important;
+    opacity: 1 ! important; /* the colors are already muted, bootstrap's opacity would make them washed out */
+}
+.btn-success.disabled i,
+.btn-success:disabled i,
+.btn-outline-light.disabled:not(.btn-danger) i,
+.btn-outline-light:disabled:not(.btn-danger) i,
+.btn-warning.disabled i,
+.btn-warning:disabled i {
+    color: var(--disabled-font-color) ! important;
 }
 /* buttons are blocked by the disabled attribute: pointer events are needed for the cursor (links are only blocked by bootstrap's pointer-events: none) */
 button.btn:disabled {
