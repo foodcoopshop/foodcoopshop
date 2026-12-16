@@ -109,7 +109,6 @@ class CartsController extends FrontendController
 
         $finishedCart = $this->cartService->finish();
         if ($finishedCart !== null) {
-            $this->resetOriginalLoggedCustomer();
             return $this->redirect(Configure::read('app.slugHelper')->getCartFinished($finishedCart->id_cart));
         }
 
@@ -134,7 +133,6 @@ class CartsController extends FrontendController
 
         $this->set('title_for_layout', __('Your_order_has_been_placed'));
 
-        $this->resetOriginalLoggedCustomer();
         $this->destroyOrderCustomer();
     }
 
@@ -148,8 +146,6 @@ class CartsController extends FrontendController
 
         $this->request = $this->request->withParam('_ext', 'json');
 
-        // ajax calls do not call beforeRender
-        $this->resetOriginalLoggedCustomer();
         $this->destroyOrderCustomer();
 
         $this->set([
@@ -183,9 +179,6 @@ class CartsController extends FrontendController
             $this->viewBuilder()->setOption('serialize', ['status', 'msg', 'productId']);
             return null;
         }
-
-        // ajax calls do not call beforeRender
-        $this->resetOriginalLoggedCustomer();
 
         $result = [
             'status' => 1,
@@ -310,9 +303,6 @@ class CartsController extends FrontendController
         );
 
         $result = $this->cartService->addProduct($ids['productId'], $ids['attributeId'], $amount, $orderedQuantityInUnits);
-
-        // ajax calls do not call beforeRender
-        $this->resetOriginalLoggedCustomer();
 
         // result is ok
         if (!is_array($result)) {

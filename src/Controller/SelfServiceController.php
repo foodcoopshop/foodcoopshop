@@ -196,7 +196,6 @@ class SelfServiceController extends FrontendController
             }
 
             if ($this->cartService->finish() !== null) {
-                $this->resetOriginalLoggedCustomer();
                 $this->destroyOrderCustomer();
                 return $this->redirect(Configure::read('app.slugHelper')->getSelfService());
             }

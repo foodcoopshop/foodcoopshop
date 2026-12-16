@@ -1188,6 +1188,25 @@ class CartsControllerTest extends AppCakeTestCase
         $this->assertResponseContains('\\"price\\":1.85'); // selling price of the order customer, not zero price
     }
 
+    public function testInstantOrderDoesNotChangeLoggedInCustomerInSession(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getOrderDetailsList().'/initInstantOrder/' . Configure::read('test.customerId'));
+        $this->loginAsSuperadminAddOrderCustomerToSession($_SESSION);
+        $this->assertSession(Configure::read('test.superadminId'), 'OriginalIdentity.id_customer');
+        $this->assertSession(Configure::read('test.customerId'), 'OrderIdentity.id_customer');
+
+        // ajax request (no beforeRender) must not persist the order customer as logged in customer
+        $this->addProductToCart(ProductsFixture::ID_MILK_0_5L, 1);
+        $this->assertSession(Configure::read('test.superadminId'), 'Auth');
+
+        // redirect (no beforeRender) must not persist the order customer as logged in customer
+        $this->get('/warenkorb/emptyCart');
+        $this->assertSession(Configure::read('test.superadminId'), 'Auth');
+        $this->assertSession(Configure::read('test.superadminId'), 'OriginalIdentity.id_customer');
+        $this->assertSession(Configure::read('test.customerId'), 'OrderIdentity.id_customer');
+    }
+
     public function testInstantOrderWithDeliveryBreak(): void
     {
         $this->changeConfiguration('FCS_NO_DELIVERY_DAYS_GLOBAL', (new DeliveryRhythmService())->getDeliveryDateByCurrentDayForDb());
