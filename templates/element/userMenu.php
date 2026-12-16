@@ -63,7 +63,7 @@ if ($identity !== null && !$identity->isManufacturer()) {
     $this->element('addScript', [
         'script' => Configure::read('app.jsNamespace').".ModalCart.init('#user-menu a.modal-link-cart');"
     ]);
-    if ($identity && $this->Html->paymentIsCashless()) {
+    if ($identity && $this->Html->paymentIsCashless() && !OrderCustomerService::isSelfServiceOrOrderForDifferentCustomerMode()) {
         $creditBalanceClasses = [];
         if ($creditBalance < 0) {
             $creditBalanceClasses = ['negative'];

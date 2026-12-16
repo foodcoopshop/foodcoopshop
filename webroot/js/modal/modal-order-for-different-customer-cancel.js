@@ -13,9 +13,15 @@
  */
 foodcoopshop.ModalOrderForDifferentCustomerCancel = {
 
+    /**
+     * called once on page load: the cancel button is in the cart on the page (eg. self service) and in the cart overlay
+     */
     init : function() {
 
         var modalSelector = '#order-for-different-customer-cancel';
+        if ($(modalSelector).length > 0) {
+            return;
+        }
 
         var buttons = [
             foodcoopshop.Modal.createButton(['btn-success'], __('Yes'), 'fa-fw fas fa-check'),
@@ -33,7 +39,7 @@ foodcoopshop.ModalOrderForDifferentCustomerCancel = {
             foodcoopshop.ModalOrderForDifferentCustomerCancel.getSuccessHandler();
         });
 
-        $('#cart .order-for-different-customer-info a.btn').on('click', function () {
+        $(document).on('click', '.order-for-different-customer-info a.btn', function () {
             foodcoopshop.ModalOrderForDifferentCustomerCancel.getOpenHandler(modalSelector);
         });
 

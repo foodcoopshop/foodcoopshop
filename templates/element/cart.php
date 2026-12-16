@@ -62,12 +62,17 @@ if (!empty($cartErrors)) {
 
     <?php
         if (OrderCustomerService::isOrderForDifferentCustomerMode()) {
+            $this->element('addScript', ['script' =>
+                Configure::read('app.jsNamespace').".ModalOrderForDifferentCustomerCancel.init();"
+            ]);
             echo '<p class="cart-extra-info order-for-different-customer-info">';
-                echo __('This_order_will_be_placed_for_{0}.', ['<b>'.$identity->name.'</b>']);
-                if (Configure::read('appDb.FCS_SHOW_NON_STOCK_PRODUCTS_IN_INSTANT_ORDERS')) {
-                    echo ' ' . __('Only_stock_products_are_shown.');
-                }
-            echo '<b><a class="btn btn-outline-light" href="javascript:void(0);">'.__('Cancel').'</a></b>';
+                echo '<span class="info-text">';
+                    echo __('This_order_will_be_placed_for_{0}.', ['<b>'.$identity->name.'</b>']);
+                    if (Configure::read('appDb.FCS_SHOW_NON_STOCK_PRODUCTS_IN_INSTANT_ORDERS')) {
+                        echo ' ' . __('Only_stock_products_are_shown.');
+                    }
+                echo '</span>';
+                echo '<a class="btn btn-outline-light" href="javascript:void(0);">'.__('Cancel').'</a>';
             echo '</p>';
         }
 
@@ -90,7 +95,7 @@ if (!empty($cartErrors)) {
             ]);
         }
 
-        if ($identity && $this->Html->paymentIsCashless() && !$identity->isSelfServiceCustomer()) {
+        if ($identity && $this->Html->paymentIsCashless() && !$identity->isSelfServiceCustomer() && !OrderCustomerService::isSelfServiceOrOrderForDifferentCustomerMode()) {
             $class = ['payment'];
             if ($creditBalance < 0) {
                 $class[] = 'negative';

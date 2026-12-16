@@ -26,6 +26,10 @@
     --disabled-bg-color: #f3f3f3;
     --disabled-border-color: #e1e1e1;
     --disabled-font-color: #ababab;
+    --cart-extra-info-bg-color: #fdeeef;
+    --cart-extra-info-border-color: #f8c9cc;
+    --cart-extra-info-font-color: #8f1d25;
+    --cart-extra-info-btn-color: #c8333d;
     --content-max-width: 1500px;
     --content-small-max-width: 1140px;
     --modal-width: 600px;

@@ -28,6 +28,11 @@ class OrderCustomerService
         return Router::getRequest()->getSession()->check('OrderIdentity');
     }
 
+    public static function isSelfServiceOrOrderForDifferentCustomerMode(): bool
+    {
+        return self::isSelfServiceMode() || self::isOrderForDifferentCustomerMode();
+    }
+
     public static function getCartType(): int
     {
         if (self::isSelfServiceMode()) {

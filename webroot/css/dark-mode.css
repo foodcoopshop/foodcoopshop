@@ -17,6 +17,10 @@ body.dark {
     --disabled-bg-color: #1b1b1b;
     --disabled-border-color: #2e2e2e;
     --disabled-font-color: #5c5c5c;
+    --cart-extra-info-bg-color: #2a1416;
+    --cart-extra-info-border-color: #5a2328;
+    --cart-extra-info-font-color: #f5b8bc;
+    --cart-extra-info-btn-color: #f08a91;
 }
 body.dark img {
     filter: brightness(.8) contrast(1.2);
@@ -177,7 +181,6 @@ body.dark h2.info,
 body.dark h2.info2,
 body.dark .box h3,
 body.dark .box h3 i,
-body.dark .cart-extra-info,
 body.dark .vertical.menu li.header,
 body.dark #footer .bottom a i,
 body.dark #footer .bottom a,

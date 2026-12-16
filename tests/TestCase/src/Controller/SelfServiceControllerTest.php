@@ -51,6 +51,9 @@ class SelfServiceControllerTest extends AppCakeTestCase
             $this->Slug->getSelfService()
         ];
         $this->assertPagesForErrors($testUrls);
+        // no links to the credit balance (admin area) in self service mode
+        $this->assertResponseNotContains('class="credit-balance has-icon"');
+        $this->assertResponseNotContains('credit-balance-wrapper');
     }
 
     public function testBarCodeLoginAsSuperadminValid(): void

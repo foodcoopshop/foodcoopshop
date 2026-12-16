@@ -1196,6 +1196,9 @@ class CartsControllerTest extends AppCakeTestCase
         $this->get('/'); // the cart in the layout is loaded in beforeRender
         $this->assertResponseContains('"productId":"60-10"');
         $this->assertResponseContains('"price":1.85'); // selling price of the order customer, not zero price
+        // no links to the credit balance (admin area) in instant order mode
+        $this->assertResponseNotContains('class="credit-balance has-icon"');
+        $this->assertResponseNotContains('credit-balance-wrapper');
     }
 
     public function testInstantOrderDoesNotChangeLoggedInCustomerInSession(): void
