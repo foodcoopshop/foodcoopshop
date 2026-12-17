@@ -553,15 +553,18 @@ body.dark .pc .pc-round {
 .pc-variants.is-open .pc-variants-list {
     display: block;
 }
-.pc .pc-variants-list .radio {
+.pc .pc-variants-list .radio,
+.pc-quick-view .pc-variants-list .radio {
     margin: 0;
     padding: 0;
 }
 /* small gap: hover backgrounds of neighbouring variants must not touch */
-.pc .pc-variants-list .radio + .radio {
+.pc .pc-variants-list .radio + .radio,
+.pc-quick-view .pc-variants-list .radio + .radio {
     margin-top: 3px;
 }
-.pc label.attribute-button {
+.pc label.attribute-button,
+.pc-quick-view label.attribute-button {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -573,27 +576,33 @@ body.dark .pc .pc-round {
     cursor: pointer;
     outline: none;
 }
-.pc label.attribute-button input {
+.pc label.attribute-button input,
+.pc-quick-view label.attribute-button input {
     position: absolute;
     opacity: 0;
     pointer-events: none;
 }
 .pc label.attribute-button:hover,
-.pc label.attribute-button:focus {
+.pc-quick-view label.attribute-button:hover,
+.pc label.attribute-button:focus,
+.pc-quick-view label.attribute-button:focus {
     background-color: var(--pc-chip-bg);
 }
-.pc .radio[aria-selected="true"] label.attribute-button {
+.pc .radio[aria-selected="true"] label.attribute-button,
+.pc-quick-view .radio[aria-selected="true"] label.attribute-button {
     font-weight: 600;
     color: var(--pc-strong);
 }
-.pc .radio[aria-selected="true"] label.attribute-button::before {
+.pc .radio[aria-selected="true"] label.attribute-button::before,
+.pc-quick-view .radio[aria-selected="true"] label.attribute-button::before {
     content: '\f00c';
     font-family: 'Font Awesome 7 Free';
     font-weight: 900;
     font-size: 11px;
     color: var(--theme-color);
 }
-.pc label.attribute-button.is-on-shopping-list::after {
+.pc label.attribute-button.is-on-shopping-list::after,
+.pc-quick-view label.attribute-button.is-on-shopping-list::after {
     content: '\f004';
     font-family: 'Font Awesome 7 Free';
     font-weight: 900;
@@ -638,9 +647,28 @@ body.dark .pc .pc-round {
     font-size: 15px;
     width: auto;
 }
+/* the cart glyph is not centered in its own box: move its ink to the middle */
+.pc .pc-cart-button i.fa-cart-plus {
+    transform: translate(1px, 1px);
+}
 .pc .pc-cart-button:hover,
 .pc .pc-cart-button:focus {
     filter: brightness(.95);
+}
+/* bootstrap's .btn:active would show an empty (white) background on click */
+.pc .pc-cart-button:not(.disabled):active {
+    background-color: var(--theme-color);
+    color: var(--pc-on-accent) ! important;
+    filter: brightness(.9);
+}
+/* while the product is being added (spinner): faded accent color, not the gray of "not available" */
+.pc .pc-cart-button.disabled:has(.fa-spin) {
+    background-color: var(--theme-color);
+    color: var(--pc-on-accent) ! important;
+    opacity: .65;
+}
+.pc .pc-cart-button.disabled:has(.fa-spin) i {
+    color: var(--pc-on-accent) ! important;
 }
 .pc .pc-cart-button.disabled {
     background-color: var(--pc-chip-bg);
@@ -917,12 +945,53 @@ body.dark .pc .pc-round {
 #modal-product-quick-view .pc-quick-view-head .price {
     font-size: 20px; /* as on the product detail page */
 }
-.pc-quick-view-variant {
-    margin: 8px 0 0;
+/* buy row as on the detail page: variant or unit left, cart button with label right */
+.pc-quick-view-buy {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 16px;
+}
+.pc-quick-view-buy .pc-unit {
+    flex: 1 1 auto;
+    min-height: 44px;
+}
+.pc-quick-view-buy .pc-variants {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.pc-quick-view-buy .pc-variants-button {
+    height: 100%;
+    min-height: 44px;
+}
+#modal-product-quick-view .pc-quick-view-cart-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 6px 20px;
+    border: 0;
+    border-radius: 8px;
+    background-color: var(--theme-color);
+    color: var(--pc-on-accent) ! important;
+    font-size: var(--pc-fs);
     font-weight: 600;
 }
-.pc-quick-view-variant i {
-    color: var(--theme-color);
+#modal-product-quick-view .pc-quick-view-cart-button:hover,
+#modal-product-quick-view .pc-quick-view-cart-button:focus {
+    filter: brightness(.95);
+}
+#modal-product-quick-view .pc-quick-view-cart-button i {
+    font-size: 15px;
+    width: auto;
+}
+#modal-product-quick-view .pc-quick-view-cart-button i.fa-cart-plus {
+    transform: translate(1px, 1px);
 }
 .pc-quick-view .pc-short {
     min-height: 0;

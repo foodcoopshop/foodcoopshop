@@ -29,70 +29,8 @@ foodcoopshop.ProductCard = {
 
         var self = this;
 
-        $('.pc-variants').each(function () {
-
-            var wrapper = $(this);
-            var button = wrapper.find('.pc-variants-button');
-
-            button.on('click', function () {
-                if (wrapper.hasClass('is-open')) {
-                    self.closeDropdown(wrapper, true);
-                } else {
-                    self.openDropdown(wrapper);
-                }
-            });
-
-            button.on('keydown', function (e) {
-                if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) !== -1) {
-                    e.preventDefault();
-                    self.openDropdown(wrapper);
-                }
-            });
-
-            wrapper.find('.attribute-button').on('click', function () {
-                wrapper.find('.radio').attr('aria-selected', 'false');
-                $(this).closest('.radio').attr('aria-selected', 'true');
-                wrapper.find('.pc-variants-label').html($(this).find('.pc-option-label').html());
-                self.closeDropdown(wrapper, true);
-            });
-
-            wrapper.find('.pc-variants-list').on('keydown', function (e) {
-                var options = wrapper.find('.attribute-button');
-                var index = options.index($(document.activeElement));
-                switch (e.key) {
-                    case 'ArrowDown':
-                        e.preventDefault();
-                        options.eq(Math.min(index + 1, options.length - 1)).trigger('focus');
-                        break;
-                    case 'ArrowUp':
-                        e.preventDefault();
-                        options.eq(Math.max(index - 1, 0)).trigger('focus');
-                        break;
-                    case 'Home':
-                        e.preventDefault();
-                        options.first().trigger('focus');
-                        break;
-                    case 'End':
-                        e.preventDefault();
-                        options.last().trigger('focus');
-                        break;
-                    case 'Enter':
-                    case ' ':
-                        e.preventDefault();
-                        if (index > -1) {
-                            options.eq(index).trigger('click');
-                        }
-                        break;
-                    case 'Escape':
-                        e.preventDefault();
-                        self.closeDropdown(wrapper, true);
-                        break;
-                    case 'Tab':
-                        self.closeDropdown(wrapper, false);
-                        break;
-                }
-            });
-
+        $('.pc .pc-variants').each(function () {
+            self.initVariantDropdown($(this));
         });
 
         $(document).on('click.productCardDropdown', function (e) {
@@ -103,6 +41,71 @@ foodcoopshop.ProductCard = {
             });
         });
 
+    },
+
+    initVariantDropdown: function (wrapper) {
+
+        var self = this;
+        var button = wrapper.find('.pc-variants-button');
+
+        button.on('click', function () {
+            if (wrapper.hasClass('is-open')) {
+                self.closeDropdown(wrapper, true);
+            } else {
+                self.openDropdown(wrapper);
+            }
+        });
+
+        button.on('keydown', function (e) {
+            if (['ArrowDown', 'ArrowUp', 'Enter', ' '].indexOf(e.key) !== -1) {
+                e.preventDefault();
+                self.openDropdown(wrapper);
+            }
+        });
+
+        wrapper.find('.attribute-button').on('click', function () {
+            wrapper.find('.radio').attr('aria-selected', 'false');
+            $(this).closest('.radio').attr('aria-selected', 'true');
+            wrapper.find('.pc-variants-label').html($(this).find('.pc-option-label').html());
+            self.closeDropdown(wrapper, true);
+        });
+
+        wrapper.find('.pc-variants-list').on('keydown', function (e) {
+            var options = wrapper.find('.attribute-button');
+            var index = options.index($(document.activeElement));
+            switch (e.key) {
+                case 'ArrowDown':
+                    e.preventDefault();
+                    options.eq(Math.min(index + 1, options.length - 1)).trigger('focus');
+                    break;
+                case 'ArrowUp':
+                    e.preventDefault();
+                    options.eq(Math.max(index - 1, 0)).trigger('focus');
+                    break;
+                case 'Home':
+                    e.preventDefault();
+                    options.first().trigger('focus');
+                    break;
+                case 'End':
+                    e.preventDefault();
+                    options.last().trigger('focus');
+                    break;
+                case 'Enter':
+                case ' ':
+                    e.preventDefault();
+                    if (index > -1) {
+                        options.eq(index).trigger('click');
+                    }
+                    break;
+                case 'Escape':
+                    e.preventDefault();
+                    self.closeDropdown(wrapper, true);
+                    break;
+                case 'Tab':
+                    self.closeDropdown(wrapper, false);
+                    break;
+            }
+        });
     },
 
     openDropdown: function (wrapper) {
@@ -117,7 +120,7 @@ foodcoopshop.ProductCard = {
         var spaceBelow = window.innerHeight - buttonRect.bottom;
         wrapper.toggleClass('is-up', spaceBelow < list.outerHeight() + 10 && buttonRect.top > spaceBelow);
         wrapper.find('.pc-variants-button').attr('aria-expanded', 'true');
-        var checked = wrapper.find('input[type="radio"]:checked').closest('.attribute-button');
+        var checked = wrapper.find('.radio[aria-selected="true"] .attribute-button');
         (checked.length > 0 ? checked : wrapper.find('.attribute-button').first()).trigger('focus');
     },
 
@@ -151,58 +154,118 @@ foodcoopshop.ProductCard = {
 
     openQuickView: function (card) {
 
+        var self = this;
         var modalSelector = this.quickViewSelector;
         $(modalSelector).remove();
-
-        var activeEntityWrapper = card.find('.ew.active');
 
         var media = $('<div class="pc-quick-view-media"></div>');
         var image = card.find('.pc-image');
         media.append($('<img />').attr('src', image.data('large-image')).attr('alt', card.find('.pc-name').text().trim()));
 
-        var text = $('<div class="pc-quick-view-text"></div>');
-        var head = $('<div class="pc-quick-view-head"></div>');
-        head.append(this.getClone(card.find('.pc-head')));
-        head.append(this.getClone(activeEntityWrapper.find('.pc-price')));
-        text.append(head);
-        if (card.find('.pc-variants').length > 0) {
-            text.append($('<p class="pc-quick-view-variant"></p>')
-                .append('<i class="fas fa-fw fa-layer-group"></i> ')
-                .append(card.find('.pc-variants-label').html()));
-        }
-        text.append(this.getClone(card.find('.pc-short')));
-        text.append(this.getClone(card.find('.ew.active .pc-chips, .pc-body > .pc-chips').first()));
-        text.append(this.getClone(card.find('.pc-description')));
-        text.append(this.getClone(card.find('.pc-facts')));
+        var body = $('<div class="pc-quick-view"></div>').append(media).append(this.getQuickViewText(card));
 
-        var body = $('<div class="pc-quick-view"></div>').append(media).append(text);
-
-        // the cart button in the quick view triggers the cart button of the card (selected variant)
-        var buttons = [];
-        var cartButton = activeEntityWrapper.find('.btn-cart');
-        var hasQuantityInUnitsField = activeEntityWrapper.find('.quantity-in-units-input-field-wrapper').length > 0;
-        if (cartButton.length > 0 && !cartButton.hasClass('disabled') && !hasQuantityInUnitsField) {
-            buttons.push('<button type="button" class="btn btn-success pc-quick-view-cart-button">' + cartButton.html() + '</button>');
-        }
-        buttons.push(foodcoopshop.Modal.createButton(['btn-outline-light'], __('Close'), null, true));
+        var buttons = [foodcoopshop.Modal.createButton(['btn-outline-light'], __('Close'), null, true)];
 
         var title = card.find('.pc-name').html();
         foodcoopshop.Modal.appendModalToDom(modalSelector, title, body.prop('outerHTML'), buttons);
         $(modalSelector).addClass('pc-quick-view-modal');
         $(modalSelector + ' .modal-dialog').addClass('modal-dialog-centered modal-lg');
 
-        $(modalSelector + ' .pc-quick-view-cart-button').on('click', function () {
-            bootstrap.Modal.getInstance(document.getElementById(modalSelector.replace(/#/, ''))).hide();
-            cartButton.trigger('click');
-        });
+        this.initQuickViewText(card);
 
         $(modalSelector).on('hidden.bs.modal', function () {
             $(modalSelector).remove();
         });
 
-        foodcoopshop.Helper.initTooltip(modalSelector + ' .pc-tip');
         new bootstrap.Modal(document.getElementById(modalSelector.replace(/#/, ''))).show();
 
-    }
+    },
 
+    getQuickViewText: function (card) {
+
+        var activeEntityWrapper = card.find('.ew.active');
+
+        var text = $('<div class="pc-quick-view-text"></div>');
+        var head = $('<div class="pc-quick-view-head"></div>');
+        head.append(this.getClone(card.find('.pc-head')));
+        head.append(this.getClone(activeEntityWrapper.find('.pc-price')));
+        text.append(head);
+        text.append(this.getClone(card.find('.pc-short')));
+        text.append(this.getClone(card.find('.ew.active .pc-chips, .pc-body > .pc-chips').first()));
+
+        // buy row as on the detail page: variant dropdown or unit left, cart button right
+        var buyRow = $('<div class="pc-quick-view-buy"></div>');
+        var showCartButton = this.getQuickViewCartButton(card) !== null;
+        var variants = card.find('.pc-variants');
+        if (variants.length > 0) {
+            buyRow.append(this.getQuickViewVariants(variants));
+        } else if (showCartButton) {
+            buyRow.append(this.getClone(activeEntityWrapper.find('.pc-unit')));
+        }
+        if (showCartButton) {
+            buyRow.append('<button type="button" class="btn btn-success pc-quick-view-cart-button">' + activeEntityWrapper.find('.btn-cart').html() + '</button>');
+        }
+        if (buyRow.children().length > 0) {
+            text.append(buyRow);
+        }
+
+        text.append(this.getClone(card.find('.pc-description')));
+        text.append(this.getClone(card.find('.pc-facts')));
+
+        return text;
+
+    },
+
+    // copy of the variant dropdown of the card: without ids and radio buttons, an option selects the variant of the card
+    getQuickViewVariants: function (variants) {
+        var clone = variants.clone();
+        clone.removeClass('is-open is-up');
+        clone.find('.pc-variants-button').removeAttr('aria-controls').attr('aria-expanded', 'false');
+        clone.find('.pc-variants-list').removeAttr('id');
+        clone.find('.attribute-button').each(function (index) {
+            $(this).removeAttr('id').attr('data-index', index);
+        });
+        clone.find('input[type="radio"]').remove();
+        return clone;
+    },
+
+    getQuickViewCartButton: function (card) {
+        var activeEntityWrapper = card.find('.ew.active');
+        var cartButton = activeEntityWrapper.find('.btn-cart');
+        var hasQuantityInUnitsField = activeEntityWrapper.find('.quantity-in-units-input-field-wrapper').length > 0;
+        if (cartButton.length === 0 || cartButton.hasClass('disabled') || hasQuantityInUnitsField) {
+            return null;
+        }
+        return cartButton;
+    },
+
+    initQuickViewText: function (card) {
+
+        var self = this;
+        var modalSelector = this.quickViewSelector;
+
+        // the cart button in the quick view triggers the cart button of the card (selected variant)
+        $(modalSelector + ' .pc-quick-view-cart-button').on('click', function () {
+            var cartButton = self.getQuickViewCartButton(card);
+            bootstrap.Modal.getInstance(document.getElementById(modalSelector.replace(/#/, ''))).hide();
+            if (cartButton !== null) {
+                cartButton.trigger('click');
+            }
+        });
+
+        var variants = $(modalSelector + ' .pc-quick-view-buy .pc-variants');
+        if (variants.length > 0) {
+            this.initVariantDropdown(variants);
+            variants.find('.attribute-button').on('click', function () {
+                // select the variant in the card, then show price, chips and button of this variant
+                card.find('.pc-variants .attribute-button').eq($(this).data('index')).trigger('click');
+                $(modalSelector + ' .pc-quick-view-text').replaceWith(self.getQuickViewText(card));
+                self.initQuickViewText(card);
+                $(modalSelector + ' .pc-quick-view-buy .pc-variants-button').trigger('focus');
+            });
+        }
+
+        foodcoopshop.Helper.initTooltip(modalSelector + ' .pc-tip');
+
+    }
 };

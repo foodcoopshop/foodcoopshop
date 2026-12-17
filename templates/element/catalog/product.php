@@ -273,7 +273,9 @@ echo '<article class="' . join(' ', $classes) . '" id="pw-' . $product->id_produ
             echo '<h4 class="pc-name">' . $productNameHtml . '</h4>';
         echo '</div>';
 
-        echo '<div class="pc-short">' . $product->description_short . '</div>';
+        // trailing line breaks / empty paragraphs would leave a gap before the chips
+        $descriptionShort = preg_replace('/(\s|&nbsp;|<br\b[^>]*>|<p\b[^>]*>(\s|&nbsp;|<br\b[^>]*>)*<\/p>)+$/i', '', (string) $product->description_short);
+        echo '<div class="pc-short">' . $descriptionShort . '</div>';
 
         $chipsHtml = join('', $chips);
         $entityParams = [
