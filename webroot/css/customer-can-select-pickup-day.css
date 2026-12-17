@@ -14,7 +14,8 @@
  #cart .pickup-day-header:not(:first-of-type) {
     margin-top: 0 ! important;
 }
-.pickup-day-header span.label {
+.pickup-day-header span.label,
+#cart .pickup-day-header span.label {
     display: none;
 }
 .select-pickup-day-wrapper {
