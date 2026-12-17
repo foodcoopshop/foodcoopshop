@@ -383,12 +383,14 @@ body.dark .pc .pc-round {
     align-items: flex-start;
     gap: 3px;
 }
-.pc .price {
+.pc .price,
+#modal-product-quick-view .price {
     font-size: var(--pc-fs-l);
     font-weight: 700;
     color: var(--pc-strong);
 }
-.pc .price-asterisk {
+.pc .price-asterisk,
+#modal-product-quick-view .price-asterisk {
     font-size: var(--pc-fs-s);
     font-weight: 700;
     color: var(--pc-strong);
@@ -911,6 +913,9 @@ body.dark .pc .pc-round {
 }
 .pc-quick-view-head .pc-price {
     padding-left: 0;
+}
+#modal-product-quick-view .pc-quick-view-head .price {
+    font-size: 20px; /* as on the product detail page */
 }
 .pc-quick-view-variant {
     margin: 8px 0 0;

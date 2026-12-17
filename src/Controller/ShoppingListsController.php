@@ -233,7 +233,7 @@ class ShoppingListsController extends FrontendController
         $removedListNames = [];
         foreach ($listsAfter as $shoppingList) {
             $amountBefore = $amountsBefore[$shoppingList['id']] ?? null;
-            $listName = '<b>' . h($shoppingList['name']) . '</b>';
+            $listName = '<a href="' . Configure::read('app.slugHelper')->getShoppingListDetail($shoppingList['id'], $shoppingList['name']) . '"><b>' . h($shoppingList['name']) . '</b></a>';
             if ($shoppingList['amount'] !== null && $shoppingList['amount'] !== $amountBefore) {
                 $savedListNames[] = $listName;
             }
