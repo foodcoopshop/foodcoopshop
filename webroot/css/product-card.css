@@ -31,6 +31,7 @@
     --pc-warning-bg: #fdf0e1;
     --pc-danger: var(--not-ok-red);
     --pc-danger-bg: #fde8ec;
+    --pc-on-accent: #fff; /* text and icons on accent color buttons */
     --pc-radius: 12px;
     /* only three font sizes => calm, consistent with the rest of the page (16px) */
     --pc-fs-l: 17px;
@@ -41,7 +42,7 @@ body.dark .pc,
 body.dark #modal-product-quick-view {
     --pc-bg: var(--dark-mode-2nd-bg-color);
     --pc-border: #333;
-    --pc-strong: var(--dark-mode-2nd-font-color);
+    --pc-strong: #e2e2e2; /* no pure white: too glaring on dark background */
     --pc-text: var(--dark-mode-main-font-color);
     --pc-muted: #9a9a9a;
     --pc-chip-bg: #2a2a2a;
@@ -50,6 +51,7 @@ body.dark #modal-product-quick-view {
     --pc-warning-bg: #3a2a16;
     --pc-danger: #f0717f;
     --pc-danger-bg: #3a1a1f;
+    --pc-on-accent: #e8e8e8;
 }
 
 /* ---------- list ---------- */
@@ -284,6 +286,11 @@ body.dark .pc {
     color: #8a8a8a ! important;
     cursor: pointer;
 }
+body.dark .pc .pc-round {
+    background: #2a2a2a;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 0 6px rgba(0, 0, 0, .4);
+    color: #b0b0b0 ! important;
+}
 .pc .pc-round.hide {
     display: none;
 }
@@ -471,6 +478,12 @@ body.dark .pc {
     background-color: var(--pc-danger-bg);
     color: var(--pc-danger);
 }
+/* delivery break: must be recognizable at first glance */
+.pc.delivery-break-enabled .pc-chip.is-danger {
+    background-color: var(--pc-danger);
+    color: #fff;
+    font-weight: 600;
+}
 
 /* variants: custom dropdown */
 .pc-variants {
@@ -542,6 +555,10 @@ body.dark .pc {
     margin: 0;
     padding: 0;
 }
+/* small gap: hover backgrounds of neighbouring variants must not touch */
+.pc .pc-variants-list .radio + .radio {
+    margin-top: 3px;
+}
 .pc label.attribute-button {
     display: flex;
     align-items: center;
@@ -610,12 +627,12 @@ body.dark .pc {
     border: 0;
     border-radius: 8px;
     background-color: var(--theme-color);
-    color: #fff ! important;
+    color: var(--pc-on-accent) ! important;
     font-size: var(--pc-fs);
     font-weight: 600;
 }
 .pc .pc-cart-button i {
-    color: #fff ! important;
+    color: var(--pc-on-accent) ! important;
     font-size: 15px;
     width: auto;
 }
@@ -631,6 +648,13 @@ body.dark .pc {
 }
 .pc .pc-cart-button.disabled i {
     color: var(--pc-muted) ! important;
+}
+.pc .pc-cart-button.is-delivery-break {
+    background-color: var(--pc-danger-bg);
+    color: var(--pc-danger) ! important;
+}
+.pc .pc-cart-button.is-delivery-break i {
+    color: var(--pc-danger) ! important;
 }
 
 /* hint instead of a button (eg. stock product only orderable via self service) */
@@ -924,7 +948,7 @@ body.dark .pc {
     color: inherit ! important;
 }
 #modal-product-quick-view .pc-quick-view-cart-button i {
-    color: #fff ! important;
+    color: var(--pc-on-accent) ! important;
 }
 
 /* ---------- self service: products next to the cart ---------- */
@@ -1093,7 +1117,7 @@ body.dark .pc {
 }
 body.dark .tooltipster-content .pc-tt,
 body.dark .tooltipster-content .pc-tt-value {
-    color: var(--dark-mode-2nd-font-color);
+    color: #e2e2e2;
 }
 body.dark .tooltipster-content .pc-tt-note {
     color: var(--dark-mode-main-font-color);

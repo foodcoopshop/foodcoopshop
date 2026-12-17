@@ -137,7 +137,8 @@ if (!Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')) {
     }
 
     // the regular pickup day is shown once above the list (catalog/nextPickupDayInfo), chips only show differences
-    if (!$isSelfServiceMode && !$isInstantOrderMode) {
+    // delivery break: dates are not relevant as the product can not be ordered
+    if (!$isSelfServiceMode && !$isInstantOrderMode && !$deliveryBreakManufacturerEnabled) {
         if ($lastOrderDay != '') {
             $lastOrderDayShort = $this->MyTime->getDateFormattedWithShortWeekday(strtotime($lastOrderDay));
             $tooltip = $this->Html->getProductCardTooltip(
