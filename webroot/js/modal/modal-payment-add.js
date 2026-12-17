@@ -64,7 +64,7 @@ foodcoopshop.ModalPaymentAdd = {
 
         foodcoopshop.ModalPaymentAdd.getOpenHandler(modalSelector, form);
 
-        var customerDropdownSelector = modalSelector + ' #payments-customerid';
+        var customerDropdownSelector = modalSelector + ' select#payments-customerid';
         if ($(customerDropdownSelector).length > 0) {
             $(customerDropdownSelector).find('option[value=""]').remove();
             foodcoopshop.Admin.initCustomerDropdown(0, 0, 0, customerDropdownSelector, null, {
