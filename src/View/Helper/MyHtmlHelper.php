@@ -968,6 +968,63 @@ class MyHtmlHelper extends HtmlHelper
         return $result;
     }
 
+    /**
+     * structured tooltip content for the product card: small label above each value, notes below
+     * @param array<string, string> $rows label => value (html)
+     * @param string[] $notes html
+     */
+    public function getProductCardTooltip(array $rows, array $notes = [], string $heading = ''): string
+    {
+        $html = '<div class="pc-tt">';
+        if ($heading != '') {
+            $html .= '<div class="pc-tt-heading">' . $heading . '</div>';
+        }
+        foreach ($rows as $label => $value) {
+            $html .= '<div class="pc-tt-row"><span class="pc-tt-label">' . $label . '</span><span class="pc-tt-value">' . $value . '</span></div>';
+        }
+        foreach ($notes as $note) {
+            $html .= '<div class="pc-tt-note">' . $note . '</div>';
+        }
+        $html .= '</div>';
+        return $html;
+    }
+
+    /**
+     * image for the product card: medium size as src, large size for high dpi screens / wide cards
+     * @return array{src:string,srcset:string,largeSrc:string,largeExists:bool}
+     */
+    public function getProductCardImageData(int $productImageId, int $manufacturerId): array
+    {
+        $largeSrc = $this->getProductImageSrc($productImageId, 'thickbox');
+        if ($this->largeImageExists($largeSrc)) {
+            $src = $this->getProductImageSrc($productImageId, 'large');
+            return [
+                'src' => $src,
+                'srcset' => $src . ' 358w, ' . $largeSrc . ' 800w',
+                'largeSrc' => $largeSrc,
+                'largeExists' => true,
+            ];
+        }
+        $manufacturerLargeSrc = $this->getManufacturerImageSrc($manufacturerId, 'large');
+        if ($this->largeImageExists($manufacturerLargeSrc)) {
+            $src = $this->getManufacturerImageSrc($manufacturerId, 'medium');
+            return [
+                'src' => $src,
+                'srcset' => $src . ' 200w, ' . $manufacturerLargeSrc . ' 800w',
+                'largeSrc' => $manufacturerLargeSrc,
+                'largeExists' => true,
+            ];
+        }
+        // placeholder image only exists in "home" size
+        $src = $this->getProductImageSrc($productImageId, 'home');
+        return [
+            'src' => $src,
+            'srcset' => '',
+            'largeSrc' => $src,
+            'largeExists' => false,
+        ];
+    }
+
     public function largeImageExists(string $imgSrc): bool
     {
         return !preg_match('/de-default/', $imgSrc);

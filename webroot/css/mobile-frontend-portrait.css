@@ -39,24 +39,12 @@
     .blog-post-wrapper span.date {
         display: none;
     }
-    .pw .price {
-        margin-bottom: 5px ! important;
-    }
-    .pw .deposit {
-        margin-left: 0 ! important;
-        float: left ! important;
-        font-size: 14px ! important;
-        margin-bottom: 5px ! important;
-    }
     div.c2 {
         padding-right: 6px ! important;
     }
     div.c3 {
         padding-left: 6px ! important;
         padding-right: 0px ! important;
-    }
-    .pw .amount-wrapper {
-        margin-bottom: 5px ! important;
     }
     body.blog_posts.detail p.neighbors a {
         width: 100% ! important;

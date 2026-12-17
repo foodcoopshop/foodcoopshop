@@ -22,8 +22,9 @@ if (!$showInfoText) {
 }
 ?>
 
-<div class="line">
-    <p>
+<div class="pc-notice">
+    <i class="fas fa-fw fa-store"></i>
+    <span>
     <?php
     if (Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED') && !Configure::read('appDb.FCS_SELF_SERVICE_MODE_TEST_MODE_ENABLED')) {
             echo __('Stock_product:_order_possible_only_by_{0}.', [
@@ -32,5 +33,5 @@ if (!$showInfoText) {
         } else {
             echo __('Stock_product:_order_possible_only_with_instant_order_on_pick_up.');
         }
-     ?></p>
+     ?></span>
 </div>

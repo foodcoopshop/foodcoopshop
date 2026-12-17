@@ -94,22 +94,6 @@ body.self_services #content {
     padding-top: 50px;
     min-height: calc(100vh - 100px - 66px - 2px);
 }
-.self-service .pw {
-    border-right: 1px solid #d6d4d4;
-    width: 70%;
-}
-.self-service .pw div.c1 {
-    width: 26%;
-}
-.self-service .pw div.c1 img {
-    width: 150px;
-}
-.self-service .pw div.c2 {
-    width: 45%;
-}
-.self-service .pw div.c3 {
-    width: 26%;
-}
 .self-service #flashMessage {
     top: 46px;
     z-index: 1200;
@@ -179,10 +163,6 @@ body.self_services #content {
     z-index: 1000;
     padding-left: 10px;
 }
-.pw {
-    border-top: none;
-    padding-top: 10px;
-}
 .self-service .footer .left-wrapper {
     position: absolute;
     bottom: 17px;
@@ -246,9 +226,6 @@ body.customers.login .footer .right-wrapper .btn-add-deposit {
 .self-service .cart span.product-name-wrapper {
     width: 265px;
 }
-.self-service .pw .pickup-day {
-    display: none;
-}
 .self-service #SelfServiceForm {
     padding-top: 10px;
     padding-bottom: 80px;
@@ -309,32 +286,6 @@ body.customers.login .footer .right-wrapper .btn-add-deposit {
     margin-left: 0;
     width: auto;
     line-height: 16px;
-}
-.self-service .pw .unit-amount {
-    display: none;
-}
-.self-service .pw .quantity-in-units-input-field-wrapper {
-    float: left;
-    margin-top: 5px;
-    margin-left: -5px;
-    padding: 0 5px;
-    width: 100%;
-}
-.self-service .pw .quantity-in-units-input-field-wrapper.error {
-    background: #f3515c;
-    color: #fff;
-}
-.self-service .pw .quantity-in-units-input-field-wrapper input {
-    width: 62px;
-    text-align: right;
-}
-.self-service .pw .quantity-in-units-input-field-wrapper .calculator-input {
-    width: 100%;
-    margin-top: 5px;
-}
-.self-service .pw .amount-wrapper .fas {
-    font-size: 30px;
-    margin-top: -1px;
 }
 .self-service #add-payment-deposit-form {
     display: none;

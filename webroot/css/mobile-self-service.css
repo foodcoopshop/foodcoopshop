@@ -17,9 +17,6 @@
     .self-service #products {
        width: 100%;
     }
-    .self-service .pw .quantity-in-units-input-field-wrapper input {
-      width: 75% ! important;
-    }
     body.customers.login #content.self-service {
        min-height: 100vh;
     }
@@ -32,10 +29,6 @@
     body.self_services #content {
        border-right: none;
        display: none;
-    }
-    .self-service .pw {
-       padding-left: 10px;
-       width: 100%;
     }
     .self-service #login-form {
        padding-top: 0;
@@ -158,16 +151,5 @@
     body.self_services .btn-add-deposit {
         float: right;
         margin-top: 11px;
-    }
-    .self-service .pw div.c2 {
-       width: 40% ! important;
-    }
-    .self-service .pw div.c3 {
-       width: 33% ! important;
-    }
-    .self-service .pw .quantity-in-units-input-field-wrapper {
-        padding: 0;
-        margin-left: 0;
-        margin-bottom: 5px;
     }
 }

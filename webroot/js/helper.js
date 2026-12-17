@@ -174,7 +174,7 @@ foodcoopshop.Helper = {
         var lines;
 
         for(productId in groupedOrderDetails) {
-            html = '<p style="margin-top:5px;"><i><b>';
+            html = '';
             lines = [];
             linesHtml = '';
             for(i in groupedOrderDetails[productId]) {
@@ -183,10 +183,12 @@ foodcoopshop.Helper = {
                 lines.push(linesHtml);
             }
             html += lines.join('<br />');
-            html += '</b></i></p>';
             result.push(html);
-            $('#pw-' + productId).find('.c2').append(html);
+            // product card: chip with tooltip (every entity wrapper has its own chips)
+            var chip = $('<span class="pc-chip pc-tip is-highlighted future-order-details" tabindex="0"><i class="fas fa-fw fa-check"></i></span>').attr('title', '<div class="pc-tt"><div class="pc-tt-note">' + html + '</div></div>');
+            $('#pw-' + productId).find('.pc-chips').append(chip);
         }
+        this.initTooltip('.future-order-details');
 
     },
 
@@ -332,39 +334,6 @@ foodcoopshop.Helper = {
         if ((prevElement || nextElement)) {
             $('#inner-content .prev-next-button.bottom').first().before($('<hr style="clear:both;" />'));
         }
-    },
-
-    initAmountSwitcher : function() {
-        $('.ew a.as').on('click', function() {
-            var inputField = $(this).closest('.amount-wrapper').find('input[name="amount"]');
-            var currentValue = parseInt(inputField.val());
-            if (isNaN(currentValue)) {
-                currentValue = 0;
-            }
-            var result = 0;
-            if ($(this).hasClass('as-plus')) {
-                result = currentValue + 1;
-            } else {
-                result = currentValue - 1;
-            }
-            if (result < 2) {
-                result = 1;
-            }
-            var maximum = $(this).closest('.amount-wrapper').find('.availibility');
-            if (maximum.length > 0) {
-                var max = parseInt(maximum.html().replace(/\D+/g, ''));
-                if (result > max) {
-                    result = max;
-                }
-            }
-            var amountSwitcherMinus = $(this).closest('.amount-wrapper').find('.as-minus .fas');
-            if (result > 1) {
-                amountSwitcherMinus.show();
-            } else {
-                amountSwitcherMinus.hide();
-            }
-            inputField.val(result);
-        });
     },
 
     getUniqueHtmlValueOfDomElements: function(domElements, defaultValue) {
@@ -617,13 +586,12 @@ foodcoopshop.Helper = {
 
     initProductAttributesButtons: function () {
         $('.attribute-button').on('click', function () {
-            var entityWrappers = $(this).closest('.pw').find('.ew');
-            entityWrappers.hide();
-            entityWrappers.removeClass('active');
+            // visibility is handled by css (.ew.active), product card uses display: contents
+            var productWrapper = $(this).closest('.pw');
+            productWrapper.find('.ew').removeClass('active');
             var id = $(this).attr('id').replace(/attribute-button-/, '');
-            var activeEntityWrapper = $('#ew-' + id);
-            activeEntityWrapper.addClass('active');
-            activeEntityWrapper.show();
+            var mainProductId = productWrapper.attr('id').replace(/pw-/, '');
+            $('#ew-' + mainProductId + '-' + id).addClass('active');
         });
     },
 

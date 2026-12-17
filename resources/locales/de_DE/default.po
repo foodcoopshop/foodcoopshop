@@ -1,3 +1,12 @@
+msgid "until {0}"
+msgstr "bis {0}"
+
+msgid "Next pickup day: {0}"
+msgstr "Nächster Abholtag: {0}"
+
+msgid "applies to all products without their own date"
+msgstr "gilt für alle Produkte ohne eigenes Datum"
+
 msgid "(Link_only_works_for_superadmins)."
 msgstr "(Link nur für Superadmins)."
 

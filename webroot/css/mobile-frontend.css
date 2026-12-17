@@ -131,18 +131,12 @@
     .carts .credit-balance-wrapper .payment {
         float: right ! important;
     }
-    .image-badge {
-        right: -10px ! important;
-    }
     /* button "save as shopping list" below the heading */
     .cart-heading {
         flex-direction: column;
         align-items: flex-start;
     }
     /* the image column is too narrow for the heart and the full "new" badge */
-    .pw .c1:has(.btn-shopping-list:not(.hide)) .image-badge-text {
-        display: none;
-    }
     body.pages.home .home-block-text,
     .header-promo-text {
         font-size: 16px;
@@ -176,7 +170,7 @@
         width: 100% ! important;
         height: auto ! important;
     }
-    body.superadmin .pw .heading h4,
+    
     .blog-post-wrapper .c2 h4 {
         max-width: 89%;
     }
@@ -211,19 +205,6 @@
     div.c3 {
         width: 30% ! important;
         padding-right: 8px ! important;
-    }
-    div.c3 .ew {
-        margin-bottom: 0 ! important;
-    }
-    .pw .amount-wrapper .loi {
-        display: none;
-    }
-    .pw .amount-wrapper {
-        width: 100%;
-    }
-    .pw .amount-wrapper .fas {
-        font-size: 18px;
-        margin-top: 5px;
     }
     .manufacturer-wrapper div.c3 a.btn {
         margin-top: 0 ! important;
@@ -400,7 +381,6 @@
         float: left ! important;
     }
     #responsive-header .fa-spin,
-    .ew .btn-cart i.fa-spin,
     .btn-cart-detail i.fa-spin {
         padding-top: 0px;
     }

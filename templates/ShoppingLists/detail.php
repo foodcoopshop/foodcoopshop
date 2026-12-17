@@ -19,11 +19,9 @@ use Cake\Core\Configure;
 
 $this->element('addScript', ['script' =>
     Configure::read('app.jsNamespace').".Helper.init();".
-    Configure::read('app.jsNamespace').".Helper.initTooltip('.ew .price, .c3 .is-stock-product');".
-    Configure::read('app.jsNamespace').".ModalImage.addLightboxToWysiwygEditorImages('.pw .toggle-content.description img');".
+    Configure::read('app.jsNamespace').".ProductCard.init();".
+    Configure::read('app.jsNamespace').".ModalImage.addLightboxToWysiwygEditorImages('.pc.is-detail .pc-description img');".
     Configure::read('app.jsNamespace').".ModalImage.init('.pw a.open-with-modal');".
-    Configure::read('app.jsNamespace').".Helper.bindToggleLinks();".
-    Configure::read('app.jsNamespace').".Helper.initAmountSwitcher();".
     Configure::read('app.jsNamespace').".Helper.initProductAttributesButtons();".
     Configure::read('app.jsNamespace').".Cart.initAddToCartButton();".
     Configure::read('app.jsNamespace').".ShoppingListPage.init(" . $shoppingList->id . ", " . json_encode($amounts, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_FORCE_OBJECT) . ");"
@@ -102,6 +100,7 @@ if (!empty($unavailableCompositeProductIds)) {
 
 echo $this->element('stockProductInListInfo');
 
+echo $this->element('catalog/nextPickupDayInfo', ['products' => $products]);
 echo '<div class="products-wrapper">';
     foreach ($products as $product) {
         echo $this->element('catalog/product', [

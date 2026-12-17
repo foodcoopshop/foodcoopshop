@@ -108,11 +108,9 @@ echo $this->element('blogPosts', [
 if (!empty($newProducts)) {
 
     $this->element('addScript', ['script' =>
-        Configure::read('app.jsNamespace').".ModalImage.addLightboxToWysiwygEditorImages('.pw .toggle-content.description img');".
+        Configure::read('app.jsNamespace').".ModalImage.addLightboxToWysiwygEditorImages('.pc.is-detail .pc-description img');".
         Configure::read('app.jsNamespace').".ModalImage.init('.pw a.open-with-modal');".
-        Configure::read('app.jsNamespace').".Helper.initTooltip('.ew .price, .c3 .is-stock-product');".
-        Configure::read('app.jsNamespace').".Helper.bindToggleLinks();".
-        Configure::read('app.jsNamespace').".Helper.initAmountSwitcher();".
+        Configure::read('app.jsNamespace').".ProductCard.init();".
         Configure::read('app.jsNamespace').".Helper.initProductAttributesButtons();".
         Configure::read('app.jsNamespace').".Cart.initAddToCartButton();"
     ]);
@@ -123,17 +121,12 @@ if (!empty($newProducts)) {
         ]);
     }
 
-    if (Configure::read('app.showOrderedProductsTotalAmountInCatalog')) {
-        $this->element('addScript', ['script' =>
-            Configure::read('app.jsNamespace') . ".Helper.initTooltip('.ordered-products-total-amount');"
-        ]);
-    }
-
     $isFirstElement = empty($blogPosts) || $blogPosts->count() == 0;
     echo '<h1 style="float:left;' . (!$isFirstElement ? 'margin-top:10px;' : '') . '">';
         echo __('New_products');
     echo '</h2>';
 
+    echo $this->element('catalog/nextPickupDayInfo', ['products' => $newProducts]);
     echo '<div class="products-wrapper">';
         foreach ($newProducts as $product) {
             echo $this->element('catalog/product', [
