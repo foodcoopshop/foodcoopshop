@@ -54,6 +54,7 @@ $chips = [];
 $facts = [];
 $bulkOrderBadge = '';
 
+$manufacturerHeadHtml = '';
 if (Configure::read('app.showManufacturerListAndDetailPage')) {
     $manufacturerHtml = $product->manufacturer->name;
     if ($showManufacturerDetailLink) {
@@ -63,7 +64,7 @@ if (Configure::read('app.showManufacturerListAndDetailPage')) {
             ['escape' => false],
         );
     }
-    $facts[__('Manufacturer')] = $manufacturerHtml;
+    $manufacturerHeadHtml = $manufacturerHtml;
 }
 
 if (!Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')) {
@@ -129,7 +130,10 @@ if (!Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')) {
 
     if ($lastOrderDay != '') {
         $lastOrderDayFormatted = $this->Time->getDateFormattedWithWeekday(strtotime($lastOrderDay));
-        $facts[__('Order_possible_until')] = '<span class="last-order-day">' . $lastOrderDayFormatted . '</span>';
+        // fact only if not already shown as badge (see below)
+        if ($isSelfServiceMode) {
+            $facts[__('Order_possible_until')] = '<span class="last-order-day">' . $lastOrderDayFormatted . '</span>';
+        }
     }
 
     // the regular pickup day is shown once above the list (catalog/nextPickupDayInfo), chips only show differences
@@ -171,13 +175,15 @@ if (!Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')) {
 }
 
 if ($isStockProduct) {
-    $facts[__('Stock_product')] = __('Yes');
+    // fact only if not already shown as badge
     if (!$isSelfServiceMode && !$isStockProductOrderPossible) {
         $chips[] = $chip('fa-store', __('Stock_product'), $this->Html->getProductCardTooltip([], [__('Stock_product')]));
+    } else {
+        $facts[__('Stock_product')] = __('Yes');
     }
 }
 
-// badges shown first (on the image): new, delivery break, bulk order
+// badges shown first: new, delivery break, bulk order
 $leadingChips = [];
 if ($product->is_new) {
     $isNewSrc = $showIsNewBadgeAsLink ? $this->Slug->getNewProducts() : 'javascript:void(0);';
@@ -259,8 +265,9 @@ echo '<article class="' . join(' ', $classes) . '" id="pw-' . $product->id_produ
     echo '<div class="pc-body">';
 
         echo '<div class="pc-head">';
-            if (isset($facts[__('Manufacturer')])) {
-                echo '<div class="pc-manufacturer">' . $facts[__('Manufacturer')] . '</div>';
+            // manufacturer is only shown here (not again in .pc-facts)
+            if ($manufacturerHeadHtml != '') {
+                echo '<div class="pc-manufacturer">' . $manufacturerHeadHtml . '</div>';
             }
             echo '<h4 class="pc-name">' . $productNameHtml . '</h4>';
         echo '</div>';

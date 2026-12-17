@@ -71,23 +71,15 @@ foodcoopshop.ShoppingListPage = {
         }
 
         var savedAttributes = [];
-        productWrapper.find('.shopping-list-amount').remove();
         $.each(this.amounts, function (compositeProductId, amount) {
             var ids = String(compositeProductId).split('-');
             if (ids[0] !== String(mainProductId)) {
                 return;
             }
-            // every attribute has its own (hidden) amount field, the amount is shown as chip in the product card
-            var entityWrapper = productWrapper.find('.ew input[name="productId"]').filter(function () {
+            // every attribute has its own (hidden) amount field
+            productWrapper.find('.ew input[name="productId"]').filter(function () {
                 return $(this).val() === String(compositeProductId);
-            }).closest('.ew');
-            entityWrapper.find('input[name="amount"]').val(amount);
-            entityWrapper.find('.pc-chips').prepend(
-                $('<span class="pc-chip is-highlighted shopping-list-amount"></span>')
-                    .attr('title', __('Amount'))
-                    .append('<i class="fas fa-fw fa-heart"></i> ')
-                    .append(document.createTextNode(amount + '×'))
-            );
+            }).closest('.ew').find('input[name="amount"]').val(amount);
             if (ids.length === 2 && $('#attribute-button-' + ids[1]).length > 0) {
                 savedAttributes.push({ attributeId: ids[1], amount: amount });
             }

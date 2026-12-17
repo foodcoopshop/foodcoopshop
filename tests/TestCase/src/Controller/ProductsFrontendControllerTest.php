@@ -131,7 +131,7 @@ class ProductsFrontendControllerTest extends AppCakeTestCase
         $manufacturerId = 5;
         $this->changeManufacturerNoDeliveryDays($manufacturerId, (new DeliveryRhythmService())->getDeliveryDateByCurrentDayForDb());
         $this->get($this->Slug->getProductDetail(ProductsFixture::ID_ARTICHOKE, 'Artischocke'));
-        $this->assertResponseContains('<i class="fas fa-fw fa-lg fa-times"></i> Lieferpause!');
+        $this->assertResponseContains('<i class="fas fa-fw fa-lg fa-times"></i> <span class="pc-cart-label">Lieferpause!</span>');
     }
 
     public function testProductDetailProductNoPurchasePricePerPiece(): void

@@ -51,7 +51,17 @@ body.self_services #content {
     padding-top: 10px;
 }
 .self-service .ts-wrapper {
-    width: 203px ! important;
+    width: 220px ! important;
+}
+/* same height and font size as the search input */
+.self-service .ts-wrapper .ts-control {
+    min-height: 40px;
+    height: 40px;
+    padding: 0 26px 0 10px ! important;
+}
+.self-service .ts-wrapper .ts-control > .item,
+.self-service .ts-wrapper .ts-control > input.items-placeholder {
+    font-size: 16px;
 }
 .self-service .product-search-form-wrapper {
     top: 110px;

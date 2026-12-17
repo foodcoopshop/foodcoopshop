@@ -38,6 +38,7 @@ use Cake\Core\Configure;
  * @var string $chipsHtml
  * @var bool $showProductPrice
  * @var bool $isStockProductOrderPossible
+ * @var bool $showUnitBox
  */
 
 $isSelfServiceMode = OrderCustomerService::isSelfServiceModeByUrl();
@@ -115,6 +116,11 @@ echo '<div class="ew' . ($isActive ? ' active' : '') . '" id="ew-' . $productId 
         $variantChips[] = '<span class="pc-chip pc-tip ordered-products-total-amount" tabindex="0" title="' . h($this->Html->getProductCardTooltip([], [$tooltip])) . '"><i class="fas fa-fw fa-users"></i> <span>' . $orderedTotalAmount . '×</span></span>';
     }
     echo '<div class="pc-chips">' . $chipsHtml . join('', $variantChips) . '</div>';
+
+    // product without variants: unit is shown left of the cart button (where the variant dropdown is placed otherwise)
+    if (!empty($showUnitBox) && !empty($unityStrings)) {
+        echo '<div class="pc-unit">' . join(' · ', $unityStrings) . '</div>';
+    }
 
     echo '<div class="pc-buy">';
         echo $this->element('catalog/hiddenProductIdField', ['productId' => $productId]);

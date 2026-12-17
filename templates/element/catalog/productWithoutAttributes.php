@@ -45,4 +45,5 @@ echo $this->element('catalog/entityWrapper', [
     'chipsHtml' => $chipsHtml,
     'showProductPrice' => $showProductPrice,
     'isStockProductOrderPossible' => $isStockProductOrderPossible,
+    'showUnitBox' => true,
 ]);

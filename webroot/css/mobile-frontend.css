@@ -165,7 +165,7 @@
         text-align: center;
     }
     /* show all editor images in full width and below each other */
-    #inner-content img:not(.manufacturer-logo):not(.blog-post-image) {
+    #inner-content img:not(.manufacturer-logo):not(.blog-post-image):not(.pc-image img) {
         display: block ! important;
         width: 100% ! important;
         height: auto ! important;
