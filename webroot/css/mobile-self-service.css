@@ -58,12 +58,17 @@
        padding-right: 0;
        padding-bottom: 10px;
     }
+    .self-service #products {
+       padding-left: 0;
+       padding-right: 0;
+    }
     .self-service .footer {
        display: none;
     }
     .self-service .right-box {
        float: left;
        position: static;
+       border-left: none;
        display: none;
        width: 100%;
        padding-bottom: 20px;

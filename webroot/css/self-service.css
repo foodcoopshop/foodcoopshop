@@ -14,11 +14,16 @@
 
 body.self_services {
     margin: 0;
+    --self-service-cart-width: 410px;
+    /* one spacing for everything: page edge, title, search row, cards */
+    --self-service-gap: 16px;
+    --self-service-header-height: 124px;
 }
+/* full width: cart always on the right, header and products use the remaining width */
 body.self_services #content,
 .self-service,
 .self-service .footer {
-    width: 1234px;
+    width: 100%;
 }
 body.self_services #content {
     margin-top: -46px;
@@ -26,15 +31,17 @@ body.self_services #content {
 .self-service {
     background-color: #fff;
     min-height: 500px;
-    padding-right: 10px;
+    padding-right: var(--self-service-cart-width);
     position: relative;
     float: left;
 }
 .self-service .right-box {
     position: fixed;
-    left: 865px;
-    width: 368px;
+    right: 0;
+    width: var(--self-service-cart-width);
     top: 0;
+    bottom: 66px; /* footer */
+    border-left: 1px solid #d6d4d4; /* separator from top to footer */
     overflow-y: auto;
     background-color: #fff;
 }
@@ -44,11 +51,24 @@ body.self_services #content {
     height: 60px;
     font-size: 20px;
 }
-.self-service .header h1 span {
-    margin-right: 10px;
-}
 .self-service .header h2 {
-    padding-top: 10px;
+    grid-area: title;
+    margin: 0;
+    padding-top: 19px; /* = 16px visible gap above the title text */
+}
+.self-service .header > br {
+    display: none;
+}
+/* number of products: in the same row, right of the category dropdown */
+.self-service .header h1 {
+    grid-area: count;
+    width: auto;
+    white-space: nowrap;
+    margin: 0;
+    padding: 0;
+}
+.self-service .header h1 span {
+    float: none ! important;
 }
 .self-service .ts-wrapper {
     width: 220px ! important;
@@ -64,19 +84,37 @@ body.self_services #content {
     font-size: 16px;
 }
 .self-service .product-search-form-wrapper {
-    top: 110px;
-    left: 8px;
+    position: static;
+    grid-area: search;
+    /* search input shrinks on narrow screens, so that the number of products stays in this row */
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+.self-service .product-search-form-wrapper #product-search-1 {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 170px;
+}
+.self-service .product-search-form-wrapper .product-search-input-wrapper {
+    flex: 0 1 auto;
+    width: 416px;
+    min-width: 0;
+}
+.self-service .product-search-form-wrapper #product-search-2 {
+    flex: 0 0 auto;
 }
 .self-service .product-search-form-wrapper .btn {
     padding: 6px 14px;
 }
 .self-service .product-search-form-wrapper .btn[type="submit"] {
     margin-left: 0;
-    margin-right: 13px;
+    margin-right: var(--self-service-gap);
     height: 40px;
 }
 .self-service .product-search-form-wrapper input[name="keyword"] {
-    width: 416px;
+    width: 100%;
     font-size: 16px;
     height: 40px;
 }
@@ -98,16 +136,18 @@ body.self_services #content {
 .self-service #products {
     float: left;
     width: 100%;
-    margin-left: 10px;
-    margin-top: 10px;
+    /* directly below the fixed header */
+    margin-top: calc(var(--self-service-header-height) - 102px);
+    padding-left: var(--self-service-gap);
+    padding-right: var(--self-service-gap);
     margin-bottom: 80px;
-    padding-top: 50px;
+    padding-top: 0;
     min-height: calc(100vh - 100px - 66px - 2px);
 }
 .self-service #flashMessage {
     top: 46px;
     z-index: 1200;
-    left: 315px;
+    left: calc((100% - var(--self-service-cart-width) - 396px) / 2);
     width: 396px;
 }
 .self-service #login-form form {
@@ -168,10 +208,20 @@ body.self_services #content {
     position: fixed;
     top: 0;
     left: 0;
-    height: 160px;
-    width: 865px;
+    display: grid;
+    grid-template-columns: minmax(0, max-content) max-content;
+    justify-content: start;
+    grid-template-areas:
+        "title  title"
+        "search count";
+    align-items: center;
+    align-content: start;
+    column-gap: var(--self-service-gap);
+    row-gap: 18px; /* = 16px visible gap below the title text */
+    height: var(--self-service-header-height);
+    width: calc(100% - var(--self-service-cart-width));
     z-index: 1000;
-    padding-left: 10px;
+    padding-left: var(--self-service-gap);
 }
 .self-service .footer .left-wrapper {
     position: absolute;
@@ -220,26 +270,34 @@ body.customers.login .footer .right-wrapper .btn-add-deposit {
     border: 1px solid #ccc;
     border-top: none;
     border-right: none;
+    border-left: none;
     width: 100%;
-    font-size: 14px;
+    font-size: 16px; /* as the checkboxes below, only the total is bigger */
     padding: 5px;
+}
+.self-service #cart span.product-name-wrapper span.unity {
+    font-size: inherit;
 }
 .self-service #cart span.right {
     float: none;
 }
 .self-service #cart .delete a.btn {
     margin-top: 0;
+    /* centered on the text line of name and price (line-height 20px) */
+    display: flex;
+    align-items: center;
+    height: 20px;
+    line-height: 1;
 }
 .self-service #cart .pickup-day-header:first-of-type {
     margin-top: 5px;
 }
 .self-service .cart span.product-name-wrapper {
-    width: 265px;
+    width: calc(100% - 125px); /* room for amount, price and delete button */
 }
 .self-service #SelfServiceForm {
     padding-top: 10px;
     padding-bottom: 80px;
-    border-left: 1px solid #d6d4d4;
 }
 .self-service #SelfServiceForm p.payment-type {
     padding-left: 5px;
@@ -282,7 +340,7 @@ body.customers.login .footer .right-wrapper .btn-add-deposit {
 }
 .self-service .right-box .input.checkbox,
 .self-service .right-box .input.radio {
-    width: 345px;
+    width: calc(100% - 23px);
     margin-left: 5px;
 }
 .self-service .right-box input[type="checkbox"] {

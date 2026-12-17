@@ -1027,10 +1027,11 @@ body.dark .pc .pc-round {
 
 /* ---------- self service: products next to the cart ---------- */
 
-/* cart (.right-box) is fixed at left: 865px */
+/* cart (.right-box) is fixed on the right, the products use the remaining width */
 .self-service div.products-wrapper {
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    max-width: 835px;
+    gap: var(--self-service-gap);
+    max-width: none;
 }
 @media only screen and (max-device-width: 850px) {
     .self-service div.products-wrapper {
