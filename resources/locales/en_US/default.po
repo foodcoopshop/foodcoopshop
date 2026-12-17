@@ -5583,3 +5583,9 @@ msgstr "Do you want to save your cart as shopping list “{0}”?"
 
 msgid "Your_cart_has_been_saved_as_shopping_list_{0}."
 msgstr "Your cart has been saved as shopping list {0}."
+
+msgid "Configuration_text_FCS_BLOG_POSTS_ON_PRODUCT_PAGES"
+msgstr "Blog posts on product pages"
+
+msgid "Configuration_subtext_FCS_BLOG_POSTS_ON_PRODUCT_PAGES"
+msgstr "Applies to categories, new products, random products and search. The blog posts that are shown on the home page are shown."

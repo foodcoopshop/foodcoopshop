@@ -429,6 +429,14 @@ class ConfigurationsFixture extends AppFixture
         ],
         [
             'active' => 1,
+            'name' => 'FCS_BLOG_POSTS_ON_PRODUCT_PAGES',
+            'value' => Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_BELOW,
+            'type' => 'dropdown',
+            'group_id' => Configuration::GROUP_PRODUCTS,
+            'position' => 90,
+        ],
+        [
+            'active' => 1,
             'name' => 'FCS_HELLO_CASH_API_ENABLED',
             'value' => '0',
             'type' => 'readonly',

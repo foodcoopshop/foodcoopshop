@@ -15,6 +15,7 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 
+use App\Model\Entity\Configuration;
 use Cake\Core\Configure;
 
 $this->element('addScript', ['script' =>
@@ -33,9 +34,10 @@ if ($identity !== null) {
     ]);
 }
 
-if (!empty($blogPosts) && $blogPosts->count() > 0) {
+$blogPostsPosition = $blogPostsPosition ?? Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_HIDDEN;
+if ($blogPostsPosition == Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_ABOVE) {
     echo $this->element('blogPosts', [
-    'blogPosts' => $blogPosts
+        'blogPosts' => $blogPosts,
     ]);
 }
 ?>
@@ -96,5 +98,12 @@ echo $this->element('catalog/pagination', [
     'pagesCount' => $pagesCount,
     'keyword' => $keyword ?? '',
 ]);
+
+if ($blogPostsPosition == Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_BELOW) {
+    echo $this->element('blogPosts', [
+        'blogPosts' => $blogPosts,
+        'style' => 'margin-top: 20px;',
+    ]);
+}
 
 ?>

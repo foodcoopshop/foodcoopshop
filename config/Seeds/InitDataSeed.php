@@ -84,6 +84,7 @@ class InitDataSeed extends BaseSeed
             // FCS_HOME_TEXT added in Migration AddConfigurationTextForHome
             // FCS_CUSTOM_CSS added in Migration AddConfigurationCustomCss
             // FCS_FONT_HEADER_PROMO_TITLE and FCS_FONT_BLOCK_HEADING added in Migration AddConfigurationFontsForHomeTexts
+            // FCS_BLOG_POSTS_ON_PRODUCT_PAGES added in Migration AddConfigurationBlogPostsOnProductPages
         $this->execute($query);
 
         $query = "

@@ -6148,3 +6148,18 @@ msgstr "Fehler werden per E-Mail versendet"
 
 msgid "Admins can see the statistics"
 msgstr "Admins können die Statistik sehen"
+
+msgid "Configuration_text_FCS_BLOG_POSTS_ON_PRODUCT_PAGES"
+msgstr "Blog-Artikel auf den Produktseiten"
+
+msgid "Configuration_subtext_FCS_BLOG_POSTS_ON_PRODUCT_PAGES"
+msgstr "Gilt für Kategorien, Neue Produkte, Bunt gemischt und die Suche. Es werden die Blog-Artikel angezeigt, die auch auf der Startseite angezeigt werden."
+
+msgid "Above the products"
+msgstr "Oberhalb der Produkte"
+
+msgid "Below the products"
+msgstr "Unterhalb der Produkte"
+
+msgid "Do not show"
+msgstr "Nicht anzeigen"
