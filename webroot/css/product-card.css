@@ -250,6 +250,10 @@ body.dark .pc {
     height: 100%;
     object-fit: cover;
 }
+/* portrait images (class set in catalog/product.php) are not cropped */
+.pc-image img.is-portrait {
+    object-fit: contain;
+}
 /* default image (logo) must not be cropped */
 .pc-image img.is-placeholder {
     object-fit: contain;

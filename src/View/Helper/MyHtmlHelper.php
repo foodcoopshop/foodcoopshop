@@ -991,7 +991,8 @@ class MyHtmlHelper extends HtmlHelper
 
     /**
      * image for the product card: medium size as src, large size for high dpi screens / wide cards
-     * @return array{src:string,srcset:string,largeSrc:string,largeExists:bool}
+     * isPortrait: portrait images are shown completely in the card, landscape images are cropped
+     * @return array{src:string,srcset:string,largeSrc:string,largeExists:bool,isPortrait:bool}
      */
     public function getProductCardImageData(int $productImageId, int $manufacturerId): array
     {
@@ -1003,6 +1004,7 @@ class MyHtmlHelper extends HtmlHelper
                 'srcset' => $src . ' 358w, ' . $largeSrc . ' 800w',
                 'largeSrc' => $largeSrc,
                 'largeExists' => true,
+                'isPortrait' => $this->isPortraitImage($src),
             ];
         }
         $manufacturerLargeSrc = $this->getManufacturerImageSrc($manufacturerId, 'large');
@@ -1013,6 +1015,7 @@ class MyHtmlHelper extends HtmlHelper
                 'srcset' => $src . ' 200w, ' . $manufacturerLargeSrc . ' 800w',
                 'largeSrc' => $manufacturerLargeSrc,
                 'largeExists' => true,
+                'isPortrait' => $this->isPortraitImage($src),
             ];
         }
         // placeholder image only exists in "home" size
@@ -1022,7 +1025,24 @@ class MyHtmlHelper extends HtmlHelper
             'srcset' => '',
             'largeSrc' => $src,
             'largeExists' => false,
+            'isPortrait' => false,
         ];
+    }
+
+    /**
+     * @param string $imgSrc url as returned by prepareAsUrl (with ?filemtime)
+     */
+    public function isPortraitImage(string $imgSrc): bool
+    {
+        $physicalFile = substr(WWW_ROOT, 0, - 1) . str_replace('/', DS, (string) strtok($imgSrc, '?'));
+        if (!is_file($physicalFile)) {
+            return false;
+        }
+        $size = @getimagesize($physicalFile);
+        if ($size === false) {
+            return false;
+        }
+        return $size[1] > $size[0];
     }
 
     public function largeImageExists(string $imgSrc): bool
