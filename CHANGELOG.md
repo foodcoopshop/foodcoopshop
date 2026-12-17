@@ -8,6 +8,7 @@ Das Format basiert auf [keepachangelog.com](http://keepachangelog.com) und verwe
 
 ## unreleased
 
+- Modernes Redesign der Produkte, sie nutzen außerdem die gesamte Bildschirmbreite. [I#956](https://github.com/foodcoopshop/foodcoopshop/issues/956) / [PR#1311](https://github.com/foodcoopshop/foodcoopshop/pull/1311) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 - Technisch notwendige Verschlankung des Warenkorb-Quellcodes. [I#986](https://github.com/foodcoopshop/foodcoopshop/issues/986) / [PR#1310](https://github.com/foodcoopshop/foodcoopshop/pull/1310) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 - Die Einstellungen sind jetzt übersichtlicher nach Themen gruppiert und haben sprechendere Beschreibungen. [I#587](https://github.com/foodcoopshop/foodcoopshop/issues/587) / [PR#1309](https://github.com/foodcoopshop/foodcoopshop/pull/1309) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 - Die Slideshow wurde komplett entfernt (Datenbank-Tabelle, Quellcode und hochgeladene Bilder). Seit v4.3 wurde sie nicht mehr angezeigt. [I#1254](https://github.com/foodcoopshop/foodcoopshop/issues/1254) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a> / [PR#1308](https://github.com/foodcoopshop/foodcoopshop/pull/1308)
