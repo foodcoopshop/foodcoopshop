@@ -12,6 +12,17 @@
  * @link          https://www.foodcoopshop.com
  */
 @media only screen and (max-device-width: 850px) {
+    /* top row: next pickup day in its own row above the prev / next buttons */
+    #inner-content .prev-next-top {
+        grid-template-columns: 1fr 1fr;
+    }
+    #inner-content .prev-next-top > :nth-child(2) {
+        grid-column: 1 / -1;
+        order: -1;
+    }
+    #inner-content .prev-next-top > span:empty:nth-child(2) {
+        display: none;
+    }
 
     #container,
     #header,

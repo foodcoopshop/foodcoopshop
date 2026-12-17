@@ -315,21 +315,28 @@ foodcoopshop.Helper = {
             i++;
         });
         var productsAvailable = $('#inner-content .pw').length > 0;
+        // top: one row with prev button, next pickup day (if shown) and next button
+        var topRow = $('<div class="prev-next-top"></div>');
         if (prevElement) {
             prevElement.attr('class', 'prev-next-button prev-button btn btn-outline-light');
             prevElement.html('<i class="fas fa-arrow-circle-left fa"></i> ' + prevElement.text());
-            if (productsAvailable) {
-                $(afterContainerTop).after(prevElement.clone());
-            }
+            topRow.append(prevElement.clone());
             $('#inner-content').append(prevElement.addClass('bottom'));
+        } else {
+            topRow.append('<span></span>');
         }
+        var nextPickupDay = $('#inner-content .pc-next-pickup-day');
+        topRow.append(nextPickupDay.length > 0 ? nextPickupDay : '<span></span>');
         if (nextElement) {
             nextElement.attr('class', 'prev-next-button next-button btn btn-outline-light');
             nextElement.html(nextElement.text() + ' <i class="fas fa-arrow-circle-right fa"></i>');
-            if (productsAvailable) {
-                $(afterContainerTop).after(nextElement.clone());
-            }
+            topRow.append(nextElement.clone());
             $('#inner-content').append(nextElement.addClass('bottom'));
+        } else {
+            topRow.append('<span></span>');
+        }
+        if (productsAvailable && (prevElement || nextElement)) {
+            $(afterContainerTop).after(topRow);
         }
         if ((prevElement || nextElement)) {
             $('#inner-content .prev-next-button.bottom').first().before($('<hr style="clear:both;" />'));

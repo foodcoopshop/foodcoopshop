@@ -1069,6 +1069,39 @@ body.carts #CartsDetailForm {
 #inner-content .next-button {
     float: right;
 }
+/* top: prev button | next pickup day | next button in one row */
+#inner-content .prev-next-top {
+    clear: both; /* manufacturer page: below the floated manufacturer infos */
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+#inner-content .prev-next-top > * {
+    min-height: 36px;
+}
+#inner-content .prev-next-top .prev-next-button {
+    float: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    justify-self: start;
+    margin: 0;
+}
+#inner-content .prev-next-top .next-button {
+    justify-self: end;
+}
+#inner-content .prev-next-top .pc-next-pickup-day {
+    margin: 0;
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+/* same spacing between title, top row, description and products */
+body.categories.detail #inner-content h1.middle-line,
+body.categories div.description-wrapper {
+    margin-bottom: 12px;
+}
 .pagination-wrapper {
     display: flex;
     justify-content: center;
@@ -2112,4 +2145,53 @@ h1.shopping-list-heading .shopping-list-buttons {
 }
 #modal-shopping-list-edit .btn-delete-shopping-list {
     color: #dc3545;
+}
+
+/* ---------- hints: light style as .pc-next-pickup-day, backend is unchanged ---------- */
+
+body:not(.admin) {
+    --msg-success-bg: color-mix(in srgb, var(--theme-color) 12%, #fff);
+    --msg-error-color: #c62f39;
+    --msg-error-bg: color-mix(in srgb, #f3515c 12%, #fff);
+    --msg-text: #333;
+}
+body.dark:not(.admin) {
+    --msg-success-bg: color-mix(in srgb, var(--theme-color) 18%, #161616);
+    --msg-error-color: #ff8a91;
+    --msg-error-bg: color-mix(in srgb, #f3515c 18%, #161616);
+    --msg-text: #e2e2e2;
+}
+
+/* hints (eg. delivery break of a manufacturer, only stock products) */
+body:not(.admin) #inner-content h2.info,
+body:not(.admin) #inner-content h2.info2,
+body:not(.admin) #inner-content h2.warning,
+body:not(.admin) h2.info,
+body:not(.admin) h2.info2,
+body:not(.admin) h2.warning {
+    float: none;
+    clear: both;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 12px;
+    border: 0;
+    padding: 8px 14px ! important;
+    border-radius: 8px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--msg-text);
+    background-color: var(--msg-success-bg);
+}
+body:not(.admin) #inner-content h2.warning,
+body:not(.admin) h2.warning {
+    color: var(--msg-error-color);
+    background-color: var(--msg-error-bg);
+}
+body:not(.admin) h2.info a:not(.btn) {
+    color: var(--theme-color) ! important;
+}
+body:not(.admin) h2.info::selection,
+body:not(.admin) h2.info b::selection {
+    background-color: var(--theme-color);
+    color: #fff;
 }
