@@ -167,6 +167,17 @@ class MyTimeHelper extends TimeHelper
         return $date;
     }
 
+    /**
+     * compact date for small badges, eg. "Fr 18.12." (de_DE) or "Fr 12/18" (en_US)
+     */
+    public function getDateFormattedWithShortWeekday(int $date): string
+    {
+        $weekday = mb_substr($this->getWeekdayName($this->formatAsWeekday($date)), 0, 2);
+        $format = $this->getI18Format('DateShortAlt');
+        $format = str_ends_with($format, '.Y') ? substr($format, 0, -1) : (string) preg_replace('/[^a-zA-Z]?Y[^a-zA-Z]?/', '', $format);
+        return $weekday . ' ' . date($format, $date);
+    }
+
     public function getTomorrowForDatabase(): string
     {
         return $this->getInXDaysForDatabase(1);

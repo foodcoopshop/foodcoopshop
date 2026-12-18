@@ -15,16 +15,15 @@ declare(strict_types=1);
  * @link          https://www.foodcoopshop.com
  */
 
+use App\Model\Entity\Configuration;
 use Cake\Core\Configure;
 
 $this->element('addScript', ['script' =>
     Configure::read('app.jsNamespace').".Helper.init();".
     Configure::read('app.jsNamespace').".Helper.addPrevAndNextCategoryLinks();".
-    Configure::read('app.jsNamespace').".Helper.initTooltip('.ew .price, .c3 .is-stock-product');".
-    Configure::read('app.jsNamespace').".ModalImage.addLightboxToWysiwygEditorImages('.pw .toggle-content.description img');".
+    Configure::read('app.jsNamespace').".ProductCard.init();".
+    Configure::read('app.jsNamespace').".ModalImage.addLightboxToWysiwygEditorImages('.pc.is-detail .pc-description img');".
     Configure::read('app.jsNamespace').".ModalImage.init('.pw a.open-with-modal');".
-    Configure::read('app.jsNamespace').".Helper.bindToggleLinks();".
-    Configure::read('app.jsNamespace').".Helper.initAmountSwitcher();".
     Configure::read('app.jsNamespace').".Helper.initProductAttributesButtons();".
     Configure::read('app.jsNamespace').".Cart.initAddToCartButton();"
 ]);
@@ -35,15 +34,10 @@ if ($identity !== null) {
     ]);
 }
 
-if (Configure::read('app.showOrderedProductsTotalAmountInCatalog')) {
-    $this->element('addScript', ['script' =>
-        Configure::read('app.jsNamespace') . ".Helper.initTooltip('.ordered-products-total-amount');"
-    ]);
-}
-
-if (!empty($blogPosts) && $blogPosts->count() > 0) {
+$blogPostsPosition = $blogPostsPosition ?? Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_HIDDEN;
+if ($blogPostsPosition == Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_ABOVE) {
     echo $this->element('blogPosts', [
-    'blogPosts' => $blogPosts
+        'blogPosts' => $blogPosts,
     ]);
 }
 ?>
@@ -81,6 +75,7 @@ if (!empty($category)) {
 
 echo $this->element('stockProductInListInfo');
 
+echo $this->element('catalog/nextPickupDayInfo', ['products' => $products]);
 echo '<div class="products-wrapper">';
     foreach ($products as $product) {
         echo $this->element('catalog/product', [
@@ -103,5 +98,12 @@ echo $this->element('catalog/pagination', [
     'pagesCount' => $pagesCount,
     'keyword' => $keyword ?? '',
 ]);
+
+if ($blogPostsPosition == Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_BELOW) {
+    echo $this->element('blogPosts', [
+        'blogPosts' => $blogPosts,
+        'style' => 'margin-top: 20px;',
+    ]);
+}
 
 ?>

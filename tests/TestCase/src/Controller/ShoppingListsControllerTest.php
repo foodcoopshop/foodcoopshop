@@ -345,7 +345,7 @@ class ShoppingListsControllerTest extends AppCakeTestCase
         $this->assertJsonOk();
         $response = $this->getJsonDecodedResponse();
         $this->assertContains((string) ProductsFixture::ID_GARLIC, $response->productIds);
-        $this->assertEquals('Das Produkt <b>Knoblauch</b> wurde auf den Einkaufslisten <b>Grillen</b>, <b>Wocheneinkauf</b> gespeichert.', $response->msg);
+        $this->assertEquals('Das Produkt <b>Knoblauch</b> wurde auf den Einkaufslisten <a href="/einkaufsliste/3-Grillen"><b>Grillen</b></a>, <a href="/einkaufsliste/1-Wocheneinkauf"><b>Wocheneinkauf</b></a> gespeichert.', $response->msg);
         // updated sidebar menu with new list and product counts
         $this->assertStringContainsString('id="shopping-lists-menu"', $response->sidebarMenu);
         $this->assertStringContainsString('Grillen <span class="additional-info"> (1)</span>', $response->sidebarMenu);
@@ -368,7 +368,7 @@ class ShoppingListsControllerTest extends AppCakeTestCase
             'amounts' => [ShoppingListsFixture::ID_CUSTOMER_WEEKLY => 3],
         ]);
         $this->assertJsonOk();
-        $this->assertEquals('Das Produkt <b>Milch : 0,5l</b> wurde auf der Einkaufsliste <b>Wocheneinkauf</b> gespeichert.', $this->getJsonDecodedResponse()->msg);
+        $this->assertEquals('Das Produkt <b>Milch : 0,5l</b> wurde auf der Einkaufsliste <a href="/einkaufsliste/1-Wocheneinkauf"><b>Wocheneinkauf</b></a> gespeichert.', $this->getJsonDecodedResponse()->msg);
     }
 
     public function testAjaxSaveProductRemoveFromAllLists(): void
@@ -379,7 +379,7 @@ class ShoppingListsControllerTest extends AppCakeTestCase
         ]);
         $this->assertJsonOk();
         $response = $this->getJsonDecodedResponse();
-        $this->assertEquals('Das Produkt <b>Artischocke</b> wurde von der Einkaufsliste <b>Wocheneinkauf</b> entfernt.', $response->msg);
+        $this->assertEquals('Das Produkt <b>Artischocke</b> wurde von der Einkaufsliste <a href="/einkaufsliste/1-Wocheneinkauf"><b>Wocheneinkauf</b></a> entfernt.', $response->msg);
         $this->assertNotContains((string) ProductsFixture::ID_ARTICHOKE, $response->productIds);
         // used to update the shopping list page
         $this->assertEquals(ShoppingListsFixture::ID_CUSTOMER_WEEKLY, $response->shoppingLists[0]->id);
@@ -395,7 +395,7 @@ class ShoppingListsControllerTest extends AppCakeTestCase
             'newShoppingListAmount' => 2,
         ]);
         $this->assertJsonOk();
-        $this->assertEquals('Das Produkt <b>Artischocke</b> wurde auf der Einkaufsliste <b>Grillen</b> gespeichert und von der Einkaufsliste <b>Wocheneinkauf</b> entfernt.', $this->getJsonDecodedResponse()->msg);
+        $this->assertEquals('Das Produkt <b>Artischocke</b> wurde auf der Einkaufsliste <a href="/einkaufsliste/3-Grillen"><b>Grillen</b></a> gespeichert und von der Einkaufsliste <a href="/einkaufsliste/1-Wocheneinkauf"><b>Wocheneinkauf</b></a> entfernt.', $this->getJsonDecodedResponse()->msg);
     }
 
     public function testAjaxSaveProductNotChanged(): void

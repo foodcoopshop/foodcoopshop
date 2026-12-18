@@ -59,6 +59,8 @@ class ConfigurationHelper extends Helper
                 return (new ConfigurationDropdownOptionsService())->getMultipleDropdownOptions($name);
             case 'FCS_CASHLESS_PAYMENT_ADD_TYPE':
                 return $this->getCashlessPaymentAddTypeOptions();
+            case 'FCS_BLOG_POSTS_ON_PRODUCT_PAGES':
+                return $this->getBlogPostsOnProductPagesOptions();
             case 'FCS_FONT_HEADER_PROMO_TITLE':
             case 'FCS_FONT_BLOCK_HEADING':
                 return $this->getFontDropdownOptions();
@@ -80,6 +82,18 @@ class ConfigurationHelper extends Helper
         return [
             Configuration::CASHLESS_PAYMENT_ADD_TYPE_MANUAL => __('Customer_adds_payment_manually'),
             Configuration::CASHLESS_PAYMENT_ADD_TYPE_LIST_UPLOAD => __('Payment_is_added_by_uploading_a_list'),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function getBlogPostsOnProductPagesOptions(): array
+    {
+        return [
+            Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_ABOVE => __('Above the products'),
+            Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_BELOW => __('Below the products'),
+            Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_HIDDEN => __('Do not show'),
         ];
     }
 

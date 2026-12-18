@@ -193,7 +193,7 @@ class ConfigurationsControllerTest extends AppCakeTestCase
         $this->assertPagesForErrors($testUrls);
         foreach ($testUrls as $url) {
             $this->get($url);
-            $priceRegExp = '<div class="price" title=';
+            $priceRegExp = '<span class="price pc-tip" tabindex="0" title=';
             $priceAssertFunction = 'assertRegExpWithUnquotedString';
             if (!$expectPrice) {
                 $priceAssertFunction = 'assertDoesNotMatchRegularExpressionWithUnquotedString';

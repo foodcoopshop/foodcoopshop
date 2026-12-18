@@ -75,7 +75,7 @@ foodcoopshop.ModalShoppingList = {
 
     getProductName: function (button) {
         var productWrapper = button.closest('.pw');
-        var productName = productWrapper.find('.heading h4').first().text().trim();
+        var productName = productWrapper.find('.pc-name').first().text().trim();
         var attributeName = productWrapper.find('input[type="radio"]:checked').parent().text().trim();
         if (attributeName !== '') {
             productName += ': ' + attributeName;

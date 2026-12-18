@@ -76,7 +76,7 @@ foodcoopshop.ShoppingListPage = {
             if (ids[0] !== String(mainProductId)) {
                 return;
             }
-            // every attribute has its own amount field
+            // every attribute has its own (hidden) amount field
             productWrapper.find('.ew input[name="productId"]').filter(function () {
                 return $(this).val() === String(compositeProductId);
             }).closest('.ew').find('input[name="amount"]').val(amount);
@@ -114,7 +114,7 @@ foodcoopshop.ShoppingListPage = {
             .append('<i class="fas fa-heart"></i> ')
             .append(document.createTextNode(__('On_this_shopping_list') + ': '))
             .append(infoItems.join(', '));
-        productWrapper.find('.radio').last().after(info);
+        productWrapper.find('.pc-variants').append(info);
     },
 
     /**

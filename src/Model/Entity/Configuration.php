@@ -22,6 +22,10 @@ class Configuration extends AppEntity
     const CASHLESS_PAYMENT_ADD_TYPE_MANUAL = 'manual';
     const CASHLESS_PAYMENT_ADD_TYPE_LIST_UPLOAD = 'list-upload';
 
+    const BLOG_POSTS_ON_PRODUCT_PAGES_ABOVE = 'above';
+    const BLOG_POSTS_ON_PRODUCT_PAGES_BELOW = 'below';
+    const BLOG_POSTS_ON_PRODUCT_PAGES_HIDDEN = 'hidden';
+
     const GROUP_FOODCOOP = 10;
     const GROUP_PICKUP_DAY = 20;
     const GROUP_ORDERS = 30;
