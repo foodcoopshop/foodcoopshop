@@ -227,7 +227,7 @@ echo '<article class="' . join(' ', $classes) . '" id="pw-' . $product->id_produ
     echo '<div class="pc-media">';
 
         $imageAttributes = 'class="lazyload' . ($cardImage['largeExists'] ? '' : ' is-placeholder') . ($cardImage['isPortrait'] ? ' is-portrait' : '') . '" alt="' . h($product->name) . '" data-src="' . $cardImage['src'] . '"';
-        if ($cardImage['srcset'] != '') {
+        if ($isDetail && $cardImage['srcset'] != '') {
             $imageAttributes .= ' data-srcset="' . $cardImage['srcset'] . '" data-sizes="auto"';
         }
         if ($isDetail) {
