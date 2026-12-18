@@ -47,7 +47,12 @@ $isStockProductOrderPossible = $this->Html->isStockProductOrderPossible(
 );
 
 $chip = function (string $icon, string $label, string $tooltip, string $class = ''): string {
-    return '<span class="pc-chip pc-tip ' . $class . '" tabindex="0" title="' . h($tooltip) . '"><i class="fas fa-fw ' . $icon . '"></i>' . ($label != '' ? ' <span>' . $label . '</span>' : '') . '</span>';
+    $labelHtml = '<i class="fas fa-fw ' . $icon . '"></i>' . ($label != '' ? ' <span>' . $label . '</span>' : '');
+    // a tooltip that only repeats the label is omitted
+    if (trim(strip_tags($tooltip)) == trim(strip_tags($label))) {
+        return '<span class="pc-chip ' . $class . '">' . $labelHtml . '</span>';
+    }
+    return '<span class="pc-chip pc-tip ' . $class . '" tabindex="0" title="' . h($tooltip) . '">' . $labelHtml . '</span>';
 };
 
 $chips = [];
@@ -188,7 +193,7 @@ if ($isStockProduct) {
 $leadingChips = [];
 if ($product->is_new) {
     $isNewSrc = $showIsNewBadgeAsLink ? $this->Slug->getNewProducts() : 'javascript:void(0);';
-    $leadingChips[] = '<a href="' . $isNewSrc . '" class="pc-chip is-new" title="' . h(__('New')) . '"><i class="fas fa-fw fa-star"></i> <span>' . __('New') . '</span></a>';
+    $leadingChips[] = '<a href="' . $isNewSrc . '" class="pc-chip is-new"><i class="fas fa-fw fa-star"></i> <span>' . __('New') . '</span></a>';
 }
 if ($deliveryBreakManufacturerEnabled) {
     $leadingChips[] = $chip('fa-times', __('Delivery_break'), $this->Html->getProductCardTooltip([], [__('Delivery_break')]), 'is-danger');

@@ -291,9 +291,11 @@ foodcoopshop.Helper = {
     },
 
     addPrevAndNextManufacturerLinks : function() {
+        // blog posts of the manufacturer are shown above the prev / next row
+        var blogPosts = '#inner-content > .blog-wrapper';
         this.addPrevAndNextLinks(
             '#manufacturers-menu li a',
-            '#inner-content .manufacturer-infos'
+            $(blogPosts).length > 0 ? blogPosts : '#inner-content .manufacturer-infos'
         );
     },
 

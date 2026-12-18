@@ -161,8 +161,15 @@ foodcoopshop.ProductCard = {
         var media = $('<div class="pc-quick-view-media"></div>');
         var image = card.find('.pc-image');
         media.append($('<img />').attr('src', image.data('large-image')).attr('alt', card.find('.pc-name').text().trim()));
+        // shopping list and edit button as on the detail page
+        var actions = card.find('.pc-actions').clone();
+        actions.find('.btn-shopping-list').removeClass('btn-shopping-list').addClass('pc-quick-view-shopping-list');
+        if (actions.children().length > 0) {
+            media.append(actions);
+        }
 
         var body = $('<div class="pc-quick-view"></div>').append(media).append(this.getQuickViewText(card));
+        body.toggleClass('delivery-break-enabled', card.hasClass('delivery-break-enabled'));
 
         var buttons = [foodcoopshop.Modal.createButton(['btn-outline-light'], __('Close'), null, true)];
 
@@ -172,6 +179,13 @@ foodcoopshop.ProductCard = {
         $(modalSelector + ' .modal-dialog').addClass('modal-dialog-centered modal-lg');
 
         this.initQuickViewText(card);
+
+        // the shopping list modal of the card is opened after the quick view is closed
+        $(modalSelector + ' .pc-quick-view-shopping-list').on('click', function () {
+            self.hideQuickView(function () {
+                card.find('.btn-shopping-list').trigger('click');
+            });
+        });
 
         $(modalSelector).on('hidden.bs.modal', function () {
             $(modalSelector).remove();
@@ -193,9 +207,13 @@ foodcoopshop.ProductCard = {
         text.append(this.getClone(card.find('.pc-short')));
         text.append(this.getClone(card.find('.ew.active .pc-chips, .pc-body > .pc-chips').first()));
 
-        // buy row as on the detail page: variant dropdown or unit left, cart button right
+        // buy row as on the detail page: variant dropdown or unit left, cart button right (also if disabled, eg. delivery break)
+        // hint (eg. stock product only orderable via self service) below the buy row
         var buyRow = $('<div class="pc-quick-view-buy"></div>');
-        var showCartButton = this.getQuickViewCartButton(card) !== null;
+        var cartButton = activeEntityWrapper.find('.btn-cart');
+        var notice = activeEntityWrapper.find('.pc-notice');
+        var hasQuantityInUnitsField = activeEntityWrapper.find('.quantity-in-units-input-field-wrapper').length > 0;
+        var showCartButton = cartButton.length > 0 && notice.length === 0 && !hasQuantityInUnitsField;
         var variants = card.find('.pc-variants');
         if (variants.length > 0) {
             buyRow.append(this.getQuickViewVariants(variants));
@@ -203,10 +221,18 @@ foodcoopshop.ProductCard = {
             buyRow.append(this.getClone(activeEntityWrapper.find('.pc-unit')));
         }
         if (showCartButton) {
-            buyRow.append('<button type="button" class="btn btn-success pc-quick-view-cart-button">' + activeEntityWrapper.find('.btn-cart').html() + '</button>');
+            var quickViewCartButton = $('<button type="button" class="btn pc-quick-view-cart-button"></button>').html(cartButton.html());
+            if (cartButton.hasClass('disabled')) {
+                quickViewCartButton.addClass('disabled').attr('disabled', 'disabled');
+                quickViewCartButton.toggleClass('is-delivery-break', cartButton.hasClass('is-delivery-break'));
+            }
+            buyRow.append(quickViewCartButton);
         }
         if (buyRow.children().length > 0) {
             text.append(buyRow);
+        }
+        if (notice.length > 0) {
+            text.append($('<div class="pc-quick-view-notice"></div>').append(this.getClone(notice)));
         }
 
         text.append(this.getClone(card.find('.pc-description')));
@@ -239,15 +265,33 @@ foodcoopshop.ProductCard = {
         return cartButton;
     },
 
+    // the shopping list button refers to the selected variant
+    syncQuickViewShoppingListButton: function (card) {
+        var cardButton = card.find('.btn-shopping-list');
+        $(this.quickViewSelector + ' .pc-quick-view-shopping-list')
+            .toggleClass('hide', cardButton.hasClass('hide'))
+            .toggleClass('is-on-shopping-list', cardButton.hasClass('is-on-shopping-list'))
+            .attr('title', cardButton.attr('title'))
+            .attr('aria-label', cardButton.attr('aria-label'));
+    },
+
+    hideQuickView: function (callback) {
+        var modal = document.getElementById(this.quickViewSelector.replace(/#/, ''));
+        if (callback) {
+            modal.addEventListener('hidden.bs.modal', callback, { once: true });
+        }
+        bootstrap.Modal.getInstance(modal).hide();
+    },
+
     initQuickViewText: function (card) {
 
         var self = this;
         var modalSelector = this.quickViewSelector;
 
         // the cart button in the quick view triggers the cart button of the card (selected variant)
-        $(modalSelector + ' .pc-quick-view-cart-button').on('click', function () {
+        $(modalSelector + ' .pc-quick-view-cart-button:not(.disabled)').on('click', function () {
             var cartButton = self.getQuickViewCartButton(card);
-            bootstrap.Modal.getInstance(document.getElementById(modalSelector.replace(/#/, ''))).hide();
+            self.hideQuickView();
             if (cartButton !== null) {
                 cartButton.trigger('click');
             }
@@ -261,6 +305,7 @@ foodcoopshop.ProductCard = {
                 card.find('.pc-variants .attribute-button').eq($(this).data('index')).trigger('click');
                 $(modalSelector + ' .pc-quick-view-text').replaceWith(self.getQuickViewText(card));
                 self.initQuickViewText(card);
+                self.syncQuickViewShoppingListButton(card);
                 $(modalSelector + ' .pc-quick-view-buy .pc-variants-button').trigger('focus');
             });
         }

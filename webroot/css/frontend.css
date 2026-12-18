@@ -49,6 +49,24 @@ body {
 body.carts.detail #inner-content {
     max-width: var(--content-small-max-width);
 }
+/* product lists: the cards use the whole width on large screens (home page has its own layout) */
+body:not(.pages) #inner-content:has(div.products-wrapper) {
+    max-width: none;
+}
+/* manufacturer detail page: header, infos, blog posts and hints above the cards keep the content width (prev / next row uses the full width as the cards) */
+/* centered by margin-left (not auto): also works for floated elements and keeps narrow hints (h2.info) left-aligned in this area */
+body.manufacturers.detail #inner-content > :is(h1, .manufacturer-infos, .blog-wrapper, h2) {
+    max-width: var(--content-max-width);
+    margin-left: max(0px, calc((100% - var(--content-max-width)) / 2));
+}
+/* below the floated .manufacturer-infos, not next to it */
+body.manufacturers.detail #inner-content > .blog-wrapper {
+    clear: both;
+}
+/* edit button is positioned in #inner-content (padding 10px): right edge of the centered area */
+body.manufacturers.detail #inner-content .manufacturer-infos a.edit-shortcut-button {
+    right: max(3px, calc((100% - 20px - var(--content-max-width)) / 2 + 3px));
+}
 #inner-content.without-sidebar {
     width: 100%;
 }
