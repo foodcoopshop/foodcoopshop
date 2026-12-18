@@ -32,6 +32,7 @@
     --pc-danger: var(--not-ok-red);
     --pc-danger-bg: #fde8ec;
     --pc-on-accent: #fff; /* text and icons on accent color buttons */
+    --pc-shimmer: rgba(0, 0, 0, .09); /* dark band of the image placeholder */
     --pc-radius: 12px;
     /* only three font sizes => calm, consistent with the rest of the page (16px) */
     --pc-fs-l: 17px;
@@ -52,6 +53,7 @@ body.dark #modal-product-quick-view {
     --pc-danger: #f0717f;
     --pc-danger-bg: #3a1a1f;
     --pc-on-accent: #e8e8e8;
+    --pc-shimmer: rgba(0, 0, 0, .3);
 }
 
 /* ---------- list ---------- */
@@ -250,6 +252,30 @@ body.dark .pc {
     height: 100%;
     object-fit: cover;
 }
+/* placeholder while the image is loading (lazysizes: .lazyload => .lazyloaded): a wide dark vertical band moves slowly over the gray area, then the image fades in */
+.pc-image::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 35%, var(--pc-shimmer) 50%, transparent 65%) var(--pc-chip-bg);
+    background-size: 300% 100%;
+    animation: pc-shimmer 2.2s ease-in-out infinite;
+}
+.pc-image:has(img.lazyloaded)::before {
+    display: none;
+}
+.pc .pc-image img:not(.lazyloaded) {
+    opacity: 0;
+}
+.pc .pc-image img {
+    transition: opacity .3s ease-out;
+}
+@keyframes pc-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: 0% 0; }
+}
+
+
 /* portrait images (class set in catalog/product.php) are not cropped */
 .pc-image img.is-portrait {
     object-fit: contain;
@@ -917,6 +943,25 @@ body.dark :is(.pc, .pc-quick-view) .pc-round {
     justify-content: center;
     padding: 20px;
     background-color: var(--pc-chip-bg);
+}
+/* quick view: placeholder (as in the card) until the large image is loaded */
+.pc-quick-view-media:has(img.is-loading) {
+    min-height: min(50vh, 400px);
+}
+.pc-quick-view-media:has(img.is-loading)::before {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, transparent 35%, var(--pc-shimmer) 50%, transparent 65%) var(--pc-bg);
+    background-size: 300% 100%;
+    animation: pc-shimmer 2.2s ease-in-out infinite;
+}
+#modal-product-quick-view .pc-quick-view-media img.is-loading {
+    opacity: 0;
+}
+#modal-product-quick-view .pc-quick-view-media img {
+    transition: opacity .3s ease-out;
 }
 #modal-product-quick-view .pc-quick-view-media img {
     position: sticky;

@@ -160,7 +160,7 @@ foodcoopshop.ProductCard = {
 
         var media = $('<div class="pc-quick-view-media"></div>');
         var image = card.find('.pc-image');
-        media.append($('<img />').attr('src', image.data('large-image')).attr('alt', card.find('.pc-name').text().trim()));
+        media.append($('<img class="is-loading" />').attr('src', image.data('large-image')).attr('alt', card.find('.pc-name').text().trim()));
         // shopping list and edit button as on the detail page
         var actions = card.find('.pc-actions').clone();
         actions.find('.btn-shopping-list').removeClass('btn-shopping-list').addClass('pc-quick-view-shopping-list');
@@ -179,6 +179,17 @@ foodcoopshop.ProductCard = {
         $(modalSelector + ' .modal-dialog').addClass('modal-dialog-centered modal-lg');
 
         this.initQuickViewText(card);
+
+        // placeholder until the large image is loaded
+        var quickViewImage = $(modalSelector + ' .pc-quick-view-media img');
+        var showQuickViewImage = function () {
+            quickViewImage.removeClass('is-loading');
+        };
+        if (quickViewImage[0].complete) {
+            showQuickViewImage();
+        } else {
+            quickViewImage.on('load error', showQuickViewImage);
+        }
 
         // the shopping list modal of the card is opened after the quick view is closed
         $(modalSelector + ' .pc-quick-view-shopping-list').on('click', function () {
