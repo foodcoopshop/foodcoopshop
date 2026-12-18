@@ -36,7 +36,7 @@ class CatalogService
     protected mixed $identity;
     public bool $showOnlyProductsForNextWeekFilterEnabled = true;
 
-    const int MAX_PRODUCTS_PER_PAGE = 200;
+    const int MAX_PRODUCTS_PER_PAGE = 150;
     const string BARCODE_WITH_WEIGHT_PREFIX = '27';
     const string BARCODE_WITH_WEIGHT_PREFIX_INHOUSE = '21';
 
