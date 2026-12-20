@@ -1670,6 +1670,9 @@ body.blog_posts.detail p.neighbors a {
 .swiper-button-next:after {
     content: "\f35a" ! important;
 }
+.swiper-navigation-icon {
+    display: none;
+}
 .swiper-button-prev:after {
     content: "\f359" ! important;
 }
