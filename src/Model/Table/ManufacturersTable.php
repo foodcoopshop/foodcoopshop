@@ -267,9 +267,10 @@ class ManufacturersTable extends AppTable
     }
 
     /**
+     * @param array<int, int>|null $productCounts product count per manufacturer id, null hides the counts
      * @return list<array{name: string, slug: string}>
      */
-    public function getForMenu(): array
+    public function getForMenu(?array $productCounts = null): array
     {
 
         $conditions = [
@@ -295,6 +296,9 @@ class ManufacturersTable extends AppTable
         $manufacturersForMenu = [];
         foreach ($manufacturers as $manufacturer) {
             $manufacturerName = $manufacturer->name;
+            if ($productCounts !== null) {
+                $manufacturerName .= ' <span class="additional-info"> (' . ($productCounts[$manufacturer->id_manufacturer] ?? 0) . ')</span>';
+            }
             $additionalInfo = '';
             $noDeliveryDaysString = Configure::read('app.htmlHelper')->getManufacturerNoDeliveryDaysString($manufacturer, false, 1);
             if ($noDeliveryDaysString != '') {

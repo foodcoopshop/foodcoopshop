@@ -100,7 +100,7 @@ class FrontendController extends AppController
                 $categoriesTable = $this->getTableLocator()->get('Categories');
                 $allProductsCount = (int) $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, '', 0, true);
                 $newProductsCount = (int) $catalogService->getProducts(Configure::read('app.categoryAllProducts'), true, '', 0, true);
-                $categoriesForMenu = $categoriesTable->getForMenu();
+                $categoriesForMenu = $categoriesTable->getForMenu($catalogService->getProductCountsForMenu()['categories']);
                 array_unshift($categoriesForMenu, [
                     'slug' => Configure::read('app.slugHelper')->getRandomProducts(),
                     'name' => __('Random_products'),
@@ -157,11 +157,16 @@ class FrontendController extends AppController
                 'isLoggedIn-' . ((int) ($this->identity !== null)),
                 'forDifferentCustomer-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),
                 'getOnlyStockProducts-' . $catalogService->getOnlyStockProductsRespectingConfiguration(false),
+                'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             ]);
             $manufacturersForMenu = Cache::read($cacheKey);
             if ($manufacturersForMenu === null) {
                 $manufacturersTable = $this->getTableLocator()->get('Manufacturers');
-                $manufacturersForMenu = $manufacturersTable->getForMenu();
+                $productCounts = null;
+                if (Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS') || $this->identity !== null) {
+                    $productCounts = $catalogService->getProductCountsForMenu()['manufacturers'];
+                }
+                $manufacturersForMenu = $manufacturersTable->getForMenu($productCounts);
                 Cache::write($cacheKey, $manufacturersForMenu);
             }
             $this->set('manufacturersForMenu', $manufacturersForMenu);

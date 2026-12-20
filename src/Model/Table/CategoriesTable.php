@@ -6,7 +6,6 @@ namespace App\Model\Table;
 use App\Model\Traits\ProductCacheClearAfterSaveAndDeleteTrait;
 use Cake\Core\Configure;
 use Cake\Validation\Validator;
-use App\Services\CatalogService;
 use Cake\ORM\Query\SelectQuery;
 use App\Model\Entity\Category;
 
@@ -108,15 +107,16 @@ class CategoriesTable extends AppTable
     }
 
     /**
+     * @param array<int, int>|null $productCounts product count per category id, null hides the counts
      * @return list<array{name: string, slug: string, children: list<mixed>}> 
      */
-    public function getForMenu(): array
+    public function getForMenu(?array $productCounts = null): array
     {
         $conditions = [
             $this->aliasField('active') => APP_ON,
         ];
         $categories = $this->getThreaded($conditions);
-        $categorieForMenu = $this->prepareTreeResultForMenu($categories);
+        $categorieForMenu = $this->prepareTreeResultForMenu($categories, $productCounts);
         return $categorieForMenu;
     }
 
@@ -147,13 +147,14 @@ class CategoriesTable extends AppTable
     }
 
     /**
+     * @param array<int, int>|null $productCounts product count per category id, null hides the counts
      * @return array<int, string>
      */
     public function getForSelect(
         ?int $excludeCategoryId=null,
         bool $showOfflineCategories=true,
         bool $renderParentIdAndChildrenIdContainers=false,
-        bool $showProductCount=false,
+        ?array $productCounts=null,
         ): array
     {
         $conditions = [];
@@ -171,11 +172,9 @@ class CategoriesTable extends AppTable
             return html_entity_decode($category);
         }, $flattenedCategories);
 
-        if ($showProductCount) {
-            $catalogService = new CatalogService();
+        if ($productCounts !== null) {
             foreach($flattenedCategories as $categoryId => $category) {
-                $productCount = $catalogService->getProducts($categoryId, false, '', 0, true, Configure::read('app.selfServiceModeShowOnlyStockProducts'));	
-                $flattenedCategories[$categoryId] .= ' (' . $productCount . ')';
+                $flattenedCategories[$categoryId] .= ' (' . ($productCounts[$categoryId] ?? 0) . ')';
             }
         }
 
@@ -184,32 +183,38 @@ class CategoriesTable extends AppTable
 
     /**
      * @param SelectQuery<\App\Model\Entity\Category> $items
+     * @param array<int, int>|null $productCounts
      * @return list<array{name: string, slug: string, children: list<mixed>}> 
      */
-    public function prepareTreeResultForMenu(SelectQuery $items): array
+    public function prepareTreeResultForMenu(SelectQuery $items, ?array $productCounts = null): array
     {
         $itemsForMenu = [];
         /** @var \App\Model\Entity\Category $item */
         foreach ($items as $index => $item) {
-            $itemsForMenu[] = $this->buildItemForTree($item, $index);
+            $itemsForMenu[] = $this->buildItemForTree($item, $index, $productCounts);
         }
         return $itemsForMenu;
     }
 
     /**
+     * @param array<int, int>|null $productCounts
      * @return array{name: string, slug: string, children: list<array{name: string, slug: string, children: list<mixed>}>}
      */
-    private function buildItemForTree(Category $category, int $index): array
+    private function buildItemForTree(Category $category, int $index, ?array $productCounts = null): array
     {
+        $name = $category->name;
+        if ($productCounts !== null) {
+            $name .= ' <span class="additional-info"> (' . ($productCounts[$category->id_category] ?? 0) . ')</span>';
+        }
         $tmpMenuItem = [
-            'name' => $category->name,
+            'name' => $name,
             'slug' => Configure::read('app.slugHelper')->getCategoryDetail($category->id_category, $category->name),
             'children' => []
         ];
         if (! empty($category->children)) {
             /** @var \App\Model\Entity\Category $child */
             foreach ($category->children as $index => $child) {
-                $tmpMenuItem['children'][] = $this->buildItemForTree($child, $index);
+                $tmpMenuItem['children'][] = $this->buildItemForTree($child, $index, $productCounts);
             }
         }
 

@@ -91,10 +91,11 @@ class SelfServiceController extends FrontendController
             $keyword = h(trim($this->getRequest()->getQuery('productWithError')));
         }
 
-        $categoriesTable = $this->getTableLocator()->get('Categories');
-        $categoriesForSelect = $categoriesTable->getForSelect(null, false, false, false);
-
         $catalogService = new CatalogService();
+        $productCounts = $catalogService->getProductCountsForMenu(Configure::read('app.selfServiceModeShowOnlyStockProducts'));
+        $categoriesTable = $this->getTableLocator()->get('Categories');
+        $categoriesForSelect = $categoriesTable->getForSelect(null, false, false, $productCounts['categories']);
+
         $allProductsCount = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, '', 0, true, Configure::read('app.selfServiceModeShowOnlyStockProducts'));
         $categoriesForSelect = [
             Configure::read('app.categoryAllProducts') => __('All_products') . ' (' . $allProductsCount . ')',

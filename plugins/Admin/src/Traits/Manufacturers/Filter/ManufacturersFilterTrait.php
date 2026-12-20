@@ -87,10 +87,11 @@ trait ManufacturersFilterTrait
 
         $catalogService = new CatalogService();
         $catalogService->showOnlyProductsForNextWeekFilterEnabled = false;
-        
+        $productCounts = $catalogService->getProductCountsForMenu()['manufacturers'];
+
         /** @var \App\Model\Entity\Manufacturer $manufacturer */
         foreach ($manufacturers as $manufacturer) {
-            $manufacturer->product_count = $catalogService->getProductsByManufacturerId($manufacturer->id_manufacturer, true);
+            $manufacturer->product_count = $productCounts[$manufacturer->id_manufacturer] ?? 0;
             $sumDepositDelivered = $orderDetailsTable->getDepositSum($manufacturer->id_manufacturer, false);
             $sumDepositReturned = $paymentsTable->getMonthlyDepositSumByManufacturer($manufacturer->id_manufacturer, false);
             $manufacturer->sum_deposit_delivered = $sumDepositDelivered[0]['sumDepositDelivered'];

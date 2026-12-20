@@ -125,6 +125,64 @@ class CatalogService
         return $this->getProducts(0, false, '', 0, $countMode, false, $manufacturerId, $page);
     }
 
+    /**
+     * Product counts for the sidebar menus, computed with one product query and one grouped
+     * category query instead of one catalog query per category / manufacturer.
+     * Applies the same filters as getProducts(), so counts match the detail pages.
+     *
+     * @return array{categories: array<int, int>, manufacturers: array<int, int>}
+     */
+    public function getProductCountsForMenu(bool $getOnlyStockProducts = false): array
+    {
+        $cacheKey = join('_', [
+            'Catalog_getProductCountsForMenu',
+            'isLoggedIn-' . ((int) ($this->identity !== null)),
+            'fdc-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),
+            'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
+            'sopffwfe-' . ((int) $this->showOnlyProductsForNextWeekFilterEnabled),
+            'gosp-' . $this->getOnlyStockProductsRespectingConfiguration($getOnlyStockProducts),
+            'date-' . date('Y-m-d'),
+        ]);
+
+        return Cache::remember($cacheKey, function () use ($getOnlyStockProducts) {
+            $products = $this->getQuery(0, false, '', 0, $getOnlyStockProducts, 0)->toArray();
+            $products = $this->hideProductsWithActivatedDeliveryRhythmOrDeliveryBreak($products);
+            $products = $this->removeProductIfAllAttributesRemovedDueToNoPurchasePrice($products);
+            $products = $this->removeProductIfShowOnlyProductsForNextWeekEnabled($products);
+
+            $counts = [
+                'categories' => [],
+                'manufacturers' => [],
+            ];
+            $productIds = [];
+            foreach ($products as $product) {
+                $productIds[] = $product->id_product;
+                $manufacturerId = $product->id_manufacturer;
+                $counts['manufacturers'][$manufacturerId] = ($counts['manufacturers'][$manufacturerId] ?? 0) + 1;
+            }
+
+            $categoryProductsTable = TableRegistry::getTableLocator()->get('CategoryProducts');
+            foreach (array_chunk(array_unique($productIds), 5000) as $productIdsChunk) {
+                $query = $categoryProductsTable->find();
+                $rows = $query
+                    ->select([
+                        'id_category' => 'CategoryProducts.id_category',
+                        'product_count' => $query->func()->count('DISTINCT CategoryProducts.id_product'),
+                    ])
+                    ->where(['CategoryProducts.id_product IN' => $productIdsChunk])
+                    ->groupBy('CategoryProducts.id_category')
+                    ->disableHydration()
+                    ->toArray();
+                foreach ($rows as $row) {
+                    $categoryId = (int) $row['id_category'];
+                    $counts['categories'][$categoryId] = ($counts['categories'][$categoryId] ?? 0) + (int) $row['product_count'];
+                }
+            }
+
+            return $counts;
+        });
+    }
+
     public function getOnlyStockProductsRespectingConfiguration(bool $getOnlyStockProducts): bool
     {
 

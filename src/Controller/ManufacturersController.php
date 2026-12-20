@@ -64,9 +64,9 @@ class ManufacturersController extends FrontendController
         }
 
         if ($this->identity !== null || Configure::read('appDb.FCS_SHOW_PRODUCTS_FOR_GUESTS')) {
-            $catalogService = new CatalogService();
+            $productCounts = (new CatalogService())->getProductCountsForMenu()['manufacturers'];
             foreach ($manufacturers as $manufacturer) {
-                $manufacturer->product_count = $catalogService->getProductsByManufacturerId($manufacturer->id_manufacturer, true);
+                $manufacturer->product_count = $productCounts[$manufacturer->id_manufacturer] ?? 0;
             }
         }
 
