@@ -15,6 +15,7 @@ declare(strict_types=1);
  * @copyright     Copyright (c) Mario Rothauer, https://www.rothauer-it.com
  * @link          https://www.foodcoopshop.com
  */
+use App\Model\Entity\Configuration;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\LoginTrait;
@@ -94,6 +95,35 @@ class BlogPostsFrontendControllerTest extends AppCakeTestCase
                 'content' => 'This is a text with an emoji: 😟'
             ])
         );
+    }
+
+    public function testBlogPostsOnProductPages(): void
+    {
+        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
+        $blogPost = $blogPostsTable->get(2);
+        $blogPost->show_on_start_page_until = date('Y-m-d', strtotime('+1 month'));
+        $blogPostsTable->save($blogPost);
+        $this->loginAsCustomer();
+
+        $url = $this->Slug->getCategoryDetail(16, 'Fleischprodukte');
+        $blogWrapper = '<div class="blog-wrapper"';
+        $productsWrapper = '<div class="products-wrapper">';
+
+        $this->changeConfiguration('FCS_BLOG_POSTS_ON_PRODUCT_PAGES', Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_HIDDEN);
+        $this->get($url);
+        $this->assertResponseNotContains($blogWrapper);
+
+        $this->changeConfiguration('FCS_BLOG_POSTS_ON_PRODUCT_PAGES', Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_ABOVE);
+        $this->get($url);
+        $body = (string) $this->_response->getBody();
+        $this->assertResponseContains('Demo Blog Artikel');
+        $this->assertLessThan(strpos($body, $productsWrapper), strpos($body, $blogWrapper));
+
+        $this->changeConfiguration('FCS_BLOG_POSTS_ON_PRODUCT_PAGES', Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_BELOW);
+        $this->get($url);
+        $body = (string) $this->_response->getBody();
+        $this->assertResponseContains('Demo Blog Artikel');
+        $this->assertGreaterThan(strpos($body, $productsWrapper), strpos($body, $blogWrapper));
     }
 
     protected function changeBlogPost(int $blogPostId, int $isPrivate = 0, ?int $manufacturerId = 0, int $active = 1): void

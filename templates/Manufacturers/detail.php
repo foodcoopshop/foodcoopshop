@@ -21,24 +21,16 @@ use App\Services\OrderCustomerService;
 $this->element('addScript', ['script' =>
     Configure::read('app.jsNamespace').".Helper.init();".
     Configure::read('app.jsNamespace').".Helper.addPrevAndNextManufacturerLinks();".
-    Configure::read('app.jsNamespace').".Helper.initTooltip('.ew .price, .c3 .is-stock-product');".
-    Configure::read('app.jsNamespace').".ModalImage.addLightboxToWysiwygEditorImages('.pw .toggle-content.description img');".
+    Configure::read('app.jsNamespace').".ProductCard.init();".
+    Configure::read('app.jsNamespace').".ModalImage.addLightboxToWysiwygEditorImages('.pc.is-detail .pc-description img');".
     Configure::read('app.jsNamespace').".ModalImage.init('.pw a.open-with-modal, .manufacturer-infos a.open-with-modal');".
     Configure::read('app.jsNamespace').".Helper.initProductAttributesButtons();".
-    Configure::read('app.jsNamespace').".Helper.bindToggleLinks();".
-    Configure::read('app.jsNamespace').".Helper.initAmountSwitcher();".
     Configure::read('app.jsNamespace').".Cart.initAddToCartButton();"
 ]);
 
 if ($identity !== null) {
     $this->element('addScript', ['script' =>
         Configure::read('app.jsNamespace').".Helper.setFutureOrderDetails('".addslashes(json_encode($identity->getFutureOrderDetails()))."');"
-    ]);
-}
-
-if (Configure::read('app.showOrderedProductsTotalAmountInCatalog')) {
-    $this->element('addScript', ['script' =>
-        Configure::read('app.jsNamespace') . ".Helper.initTooltip('.ordered-products-total-amount');"
     ]);
 }
 
@@ -115,6 +107,7 @@ if (!OrderCustomerService::isOrderForDifferentCustomerMode() && !OrderCustomerSe
 echo $this->element('stockProductInListInfo');
 
 if (!empty($manufacturer['Products'])) {
+    echo $this->element('catalog/nextPickupDayInfo', ['products' => $manufacturer['Products']]);
     echo '<div class="products-wrapper">';
         foreach ($manufacturer['Products'] as $product) {
             echo $this->element('catalog/product', [

@@ -23,11 +23,9 @@ if ($hideButton) {
 }
 ?>
 
-<div class="line">
-
-    <?php
+<?php
     $availableQuantity = $stockAvailableQuantity;
-    $classes = ['btn', 'btn-cart', 'btn-outline-light'];
+    $classes = ['btn', 'btn-cart', 'pc-cart-button'];
 
     if ($product->is_stock_product && $product->manufacturer->stock_management_enabled) {
         $availableQuantity = $stockAvailableQuantity - $stockAvailableQuantityLimit;
@@ -37,7 +35,7 @@ if ($hideButton) {
         $classes[] = 'disabled';
 
         if ($deliveryBreakManufacturerEnabled) {
-            $classes[] = 'btn-danger';
+            $classes[] = 'is-delivery-break';
             $cartButtonIcon = 'fa-times';
             $cartButtonLabel = __('Delivery_break') . '!';
         }
@@ -45,8 +43,6 @@ if ($hideButton) {
     }
     ?>
 
-    <a id="btn-cart-<?php echo $productId; ?>" data-product-id="<?php echo $productId; ?>" class="<?php echo join(' ', $classes); ?>" href="javascript:void(0);">
-        <i class="fas fa-fw fa-lg <?php echo $cartButtonIcon; ?>"></i> <?php echo $cartButtonLabel; ?>
+    <a id="btn-cart-<?php echo $productId; ?>" data-product-id="<?php echo $productId; ?>" class="<?php echo join(' ', $classes); ?>" href="javascript:void(0);" title="<?php echo h($cartButtonLabel); ?>" aria-label="<?php echo h($cartButtonLabel); ?>">
+        <i class="fas fa-fw fa-lg <?php echo $cartButtonIcon; ?>"></i> <span class="pc-cart-label"><?php echo $cartButtonLabel; ?></span>
     </a>
-
-</div>

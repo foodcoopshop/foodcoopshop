@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Controller\Component\StringComponent;
+use App\Model\Entity\Configuration;
 use App\Controller\Traits\PaginatedProductsTrait;
 use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Core\Configure;
@@ -29,6 +30,17 @@ class CategoriesController extends FrontendController
 
     use PaginatedProductsTrait;
 
+    private function setBlogPostsForProductPages(): void
+    {
+        $position = Configure::read('appDb.FCS_BLOG_POSTS_ON_PRODUCT_PAGES');
+        if (!in_array($position, [Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_ABOVE, Configuration::BLOG_POSTS_ON_PRODUCT_PAGES_BELOW])) {
+            return;
+        }
+        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
+        $this->set('blogPosts', $blogPostsTable->findBlogPosts(null, true));
+        $this->set('blogPostsPosition', $position);
+    }
+
     public function beforeFilter(EventInterface $event): void
     {
         parent::beforeFilter($event);
@@ -48,9 +60,7 @@ class CategoriesController extends FrontendController
         }
         $page = (int) $this->getRequest()->getQuery('page', 1);
 
-        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
-        $blogPosts = $blogPostsTable->findBlogPosts(null, true);
-        $this->set('blogPosts', $blogPosts);
+        $this->setBlogPostsForProductPages();
 
         $catalogService = new CatalogService();
         $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), true, page: $page);
@@ -79,9 +89,7 @@ class CategoriesController extends FrontendController
         }
         $page = (int) $this->getRequest()->getQuery('page', 1);
 
-        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
-        $blogPosts = $blogPostsTable->findBlogPosts(null, true);
-        $this->set('blogPosts', $blogPosts);
+        $this->setBlogPostsForProductPages();
 
         $catalogService = new CatalogService();
         $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), filterByNewProducts: false, randomize: true);
@@ -123,9 +131,7 @@ class CategoriesController extends FrontendController
 
         $this->set('keyword', $keyword);
 
-        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
-        $blogPosts = $blogPostsTable->findBlogPosts(null, true);
-        $this->set('blogPosts', $blogPosts);
+        $this->setBlogPostsForProductPages();
 
         $catalogService = new CatalogService();
         $products = $catalogService->getProducts(Configure::read('app.categoryAllProducts'), false, $keyword, page: $page);
@@ -171,9 +177,7 @@ class CategoriesController extends FrontendController
             return $this->redirect(Configure::read('app.slugHelper')->getCategoryDetail($categoryId, $category->name));
         }
 
-        $blogPostsTable = $this->getTableLocator()->get('BlogPosts');
-        $blogPosts = $blogPostsTable->findBlogPosts(null, true);
-        $this->set('blogPosts', $blogPosts);
+        $this->setBlogPostsForProductPages();
 
         $catalogService = new CatalogService();
         $products = $catalogService->getProducts(

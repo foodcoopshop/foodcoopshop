@@ -247,6 +247,12 @@ class ConfigurationsTable extends AppTable
         return $validator->inList('value', $values, __('The_following_values_are_valid:') . ' ' . implode(', ', $values));
     }
 
+    public function validationFcsBlogPostsOnProductPages(Validator $validator): Validator
+    {
+        $values = array_keys(Configure::read('app.configurationHelper')->getBlogPostsOnProductPagesOptions());
+        return $validator->inList('value', $values, __('The_following_values_are_valid:') . ' ' . implode(', ', $values));
+    }
+
     public function validationFcsFontHeaderPromoTitle(Validator $validator): Validator
     {
         $values = array_keys(Configure::read('app.configurationHelper')->getFontDropdownOptions());

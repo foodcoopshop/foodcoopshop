@@ -69,8 +69,7 @@ body.dark .dropdown .dropdown-toggle,
 body.dark .dropdown .dropdown-menu,
 body.dark .dropdown .no-results,
 body.dark form.sync-login-form,
-body.dark.syncs.product_data table.product-list tr.horizontal-checkboxes,
-body.dark .pw.delivery-break-enabled {
+body.dark.syncs.product_data table.product-list tr.horizontal-checkboxes{
     background-color: var(--dark-mode-2nd-bg-color);
     border-color: var(--dark-mode-main-border-color);
 }
@@ -87,7 +86,6 @@ body.dark select,
 body.dark .product-search-form-wrapper input,
 body.dark .product-search-form-wrapper select,
 body.dark input,
-body.dark .pw .amount-wrapper input,
 body.dark textarea,
 body.dark .dropdown .form-control:focus,
 body.dark.admin #home h1,
@@ -258,7 +256,6 @@ body.dark.carts .cart:not(#cart) .product,
 body.dark #cart p.product-sum-wrapper,
 body.dark #cart p.total-sum-wrapper,
 body.dark #right .inner-right,
-body.dark .pw,
 body.dark .manufacturer-wrapper,
 body.dark a.blog-post-wrapper h3,
 body.dark .modal-footer,
@@ -266,6 +263,7 @@ body.dark .h1-registration,
 body.dark #cart .pickup-day-header,
 body.dark .self-service #SelfServiceForm,
 body.dark .self-service #cart,
+body.dark .self-service .right-box,
 body.dark .self-service #login-form h2,
 body.dark.admin .filter-container,
 body.dark.admin table.list th,
@@ -340,8 +338,6 @@ body.dark.pages.home .home-block.no-image .home-block-body,
 body.dark.pages.home .home-block.image-right .home-block-body {
     color: var(--dark-mode-main-font-color);
 }
-
-
 
 body.dark #header {
     border-bottom-color: var(--dark-mode-main-border-color);

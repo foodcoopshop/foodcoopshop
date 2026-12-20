@@ -5456,3 +5456,18 @@ msgstr "Ошибки отправляются по e-mail"
 
 msgid "Admins can see the statistics"
 msgstr "Админы могут видеть статистику"
+
+msgid "Configuration_text_FCS_BLOG_POSTS_ON_PRODUCT_PAGES"
+msgstr "Записи блога на страницах продуктов"
+
+msgid "Configuration_subtext_FCS_BLOG_POSTS_ON_PRODUCT_PAGES"
+msgstr "Относится к категориям, новым продуктам, случайным продуктам и поиску. Показываются записи блога, которые показываются на главной странице."
+
+msgid "Above the products"
+msgstr "Над продуктами"
+
+msgid "Below the products"
+msgstr "Под продуктами"
+
+msgid "Do not show"
+msgstr "Не показывать"

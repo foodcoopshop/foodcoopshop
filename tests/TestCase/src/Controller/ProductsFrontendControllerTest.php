@@ -43,7 +43,7 @@ class ProductsFrontendControllerTest extends AppCakeTestCase
     {
         $this->loginAsCustomer();
         $this->get($this->Slug->getProductDetail(ProductsFixture::ID_ARTICHOKE, 'Artischocke'));
-        $this->assertResponseContains('class="btn btn-outline-light btn-shopping-list hide"');
+        $this->assertResponseContains('class="pc-round btn-shopping-list hide"');
         $this->assertResponseContains('ModalShoppingList.init(');
     }
 
@@ -82,7 +82,7 @@ class ProductsFrontendControllerTest extends AppCakeTestCase
     {
         $this->changeConfiguration('FCS_SHOW_PRODUCT_PRICE_FOR_GUESTS', 1);
         $this->get($this->Slug->getProductDetail(60, 'Milch'));
-        $this->assertResponseContains('Steuersatz: 13%&lt;br /&gt;Verkaufspreis: 0,62 €">0,62 €</div><div class="deposit">+ <b>0,50 €</b> Pfand</div><div class="tax">0,07 €</div>');
+        $this->assertResponseContains('Steuersatz&lt;/span&gt;&lt;span class=&quot;pc-tt-value&quot;&gt;13%&lt;/span&gt;&lt;/div&gt;&lt;div class=&quot;pc-tt-row&quot;&gt;&lt;span class=&quot;pc-tt-label&quot;&gt;Verkaufspreis&lt;/span&gt;&lt;span class=&quot;pc-tt-value&quot;&gt;0,62 €&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;">0,62 €</span></div><span class="pc-price-sub deposit">+ 0,50 € Pfand</span><span class="tax hide">0,07 €</span>');
         $this->assertResponseCode(200);
     }
 
@@ -131,7 +131,7 @@ class ProductsFrontendControllerTest extends AppCakeTestCase
         $manufacturerId = 5;
         $this->changeManufacturerNoDeliveryDays($manufacturerId, (new DeliveryRhythmService())->getDeliveryDateByCurrentDayForDb());
         $this->get($this->Slug->getProductDetail(ProductsFixture::ID_ARTICHOKE, 'Artischocke'));
-        $this->assertResponseContains('<i class="fas fa-fw fa-lg fa-times"></i> Lieferpause!');
+        $this->assertResponseContains('<i class="fas fa-fw fa-lg fa-times"></i> <span class="pc-cart-label">Lieferpause!</span>');
     }
 
     public function testProductDetailProductNoPurchasePricePerPiece(): void
@@ -221,7 +221,7 @@ class ProductsFrontendControllerTest extends AppCakeTestCase
         $this->loginAsCustomer();
         $this->get($this->Slug->getProductDetail($productId, 'Milch'));
         $formattedPickupDay = Configure::read('app.timeHelper')->getDateFormattedWithWeekday(strtotime($nextDeliveryDay));
-        $this->assertResponseContains('<div title="<b>1</b>x für Abholtag <b>'.$formattedPickupDay.'</b> bestellt." class="ordered-products-total-amount">1</div>');
+        $this->assertResponseContains('&lt;b&gt;1&lt;/b&gt;x für Abholtag &lt;b&gt;'.$formattedPickupDay.'&lt;/b&gt; bestellt.&lt;/div&gt;&lt;/div&gt;"><i class="fas fa-fw fa-users"></i> <span>1×</span></span>');
     }
 
     public function testProductDetailHtmlProductCatalogInstantOrder(): void
