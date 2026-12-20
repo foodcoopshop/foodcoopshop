@@ -73,6 +73,9 @@ class ChangeWeeklyPickupDayByOneDayCommand extends Command
             }
         }
 
+        // updateAll() does not trigger afterSave
+        $productsTable->clearProductCache();
+
         if (isset($newWeeklyPickupDay)) {
             $io->out('Changed FCS_WEEKLY_PICKUP_DAY to ' . Configure::read('app.timeHelper')->getWeekdayName($newWeeklyPickupDay) . '.');
         }

@@ -96,6 +96,8 @@ trait DeleteTrait
         ], [
             'id_product IN' => $productIds
         ]);
+        // updateAll() does not trigger afterSave
+        $productsTable->clearProductCache();
 
         // 2) delete image
         foreach($productIds as $productId) {
