@@ -56,6 +56,31 @@ class SelfServiceControllerTest extends AppCakeTestCase
         $this->assertResponseNotContains('credit-balance-wrapper');
     }
 
+    public function testPageSelfServiceAmountSelector(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getSelfService());
+        $html = (string) $this->_response->getBody();
+
+        // product with price per unit: the weight is entered, no amount selector
+        $entityWrapper = $this->getEntityWrapperHtml($html, '351');
+        $this->assertStringContainsString('<input name="amount" value="1" type="hidden" />', $entityWrapper);
+        $this->assertStringContainsString('quantity-in-units-input-field-wrapper', $entityWrapper);
+        $this->assertStringNotContainsString('pc-qty', $entityWrapper);
+
+        // product without price per unit: amount selector combined with the cart button
+        $entityWrapper = $this->getEntityWrapperHtml($html, '349');
+        $this->assertMatchesRegularExpression('/<div class="pc-combo"><div class="pc-qty">.*?<input class="pc-amount" name="amount" value="1" type="number".*?<\/div>\s*<a id="btn-cart-349"/s', $entityWrapper);
+    }
+
+    private function getEntityWrapperHtml(string $html, string $productId): string
+    {
+        $start = strpos($html, 'id="ew-' . $productId . '"');
+        $this->assertNotFalse($start);
+        $end = strpos($html, 'class="ew', $start);
+        return substr($html, $start, $end === false ? null : $end - $start);
+    }
+
     public function testBarCodeLoginAsSuperadminValid(): void
     {
         $this->doBarCodeLogin();

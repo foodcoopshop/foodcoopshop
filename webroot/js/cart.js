@@ -78,7 +78,7 @@ foodcoopshop.Cart = {
         var productWrapper = button.closest('.ew');
         var data = {
             productId: button.data('product-id'),
-            amount: parseInt(productWrapper.find('input[name="amount"]').val()),
+            amount: Math.max(1, parseInt(productWrapper.find('input[name="amount"]').val(), 10) || 1),
             orderedQuantityInUnits: -1
         };
         // self service mode: quantity entered by the customer (eg. weighed)
@@ -110,6 +110,9 @@ foodcoopshop.Cart = {
                 button,
                 foodcoopshop.Cart.cartButtonIcon,
                 function (data) {
+                    if (foodcoopshop.ProductCard) {
+                        foodcoopshop.ProductCard.resetAmount(button.closest('.ew'));
+                    }
                     var cartProduct = foodcoopshop.Cart.getCartProduct(data.cartData, data.productId);
                     if (cartProduct && !foodcoopshop.Helper.isMobile()) {
                         foodcoopshop.Cart.showMovedIntoCartSuccessMessage(cartProduct.productName);

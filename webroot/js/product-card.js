@@ -22,7 +22,67 @@ foodcoopshop.ProductCard = {
         });
         foodcoopshop.Helper.initTooltip('.pc .pc-tip');
         this.initVariantDropdowns();
+        this.initAmountFields();
         this.initQuickView();
+    },
+
+    getAmount: function (field) {
+        var amount = parseInt(field.val(), 10);
+        var max = parseInt(field.attr('max'), 10);
+        if (!(amount > 0)) {
+            amount = 1;
+        }
+        if (max > 0 && amount > max) {
+            amount = max;
+        }
+        return amount;
+    },
+
+    // - and + are disabled at 1 / at the maximum (available quantity)
+    updateAmountButtons: function (field) {
+        var amount = parseInt(field.val(), 10);
+        var max = parseInt(field.attr('max'), 10);
+        var qty = field.closest('.pc-qty');
+        qty.find('.pc-qty-minus').prop('disabled', !(amount > 1));
+        qty.find('.pc-qty-plus').prop('disabled', max > 0 && amount >= max);
+    },
+
+    initAmountFields: function () {
+        var self = this;
+        $('.pc input.pc-amount').each(function () {
+            self.updateAmountButtons($(this));
+        });
+        $(document)
+            .off('.productCardAmount')
+            .on('input.productCardAmount', 'input.pc-amount', function () {
+                self.updateAmountButtons($(this));
+            })
+            .on('change.productCardAmount', 'input.pc-amount', function () {
+                $(this).val(self.getAmount($(this))).trigger('input');
+            })
+            .on('click.productCardAmount', '.pc-qty-minus, .pc-qty-plus', function () {
+                var field = $(this).closest('.pc-qty').find('input.pc-amount');
+                var amount = self.getAmount(field) + ($(this).hasClass('pc-qty-plus') ? 1 : -1);
+                field.val(Math.max(1, amount)).trigger('change');
+            })
+            // the value can be overwritten directly
+            .on('focus.productCardAmount', 'input.pc-amount', function () {
+                $(this).trigger('select');
+            })
+            // enter: add to cart (card or quick view)
+            .on('keydown.productCardAmount', 'input.pc-amount', function (e) {
+                if (e.key !== 'Enter') {
+                    return;
+                }
+                e.preventDefault();
+                $(this).trigger('change');
+                $(this).closest('.pc-combo').find('.btn-cart, .pc-quick-view-cart-button').first().trigger('click');
+            });
+    },
+
+    // after adding to the cart the amount is reset (eg. self service terminal: next product / next customer)
+    resetAmount: function (entityWrapper) {
+        entityWrapper.find('input.pc-amount').val('1').trigger('input');
     },
 
     initVariantDropdowns: function () {
@@ -237,7 +297,14 @@ foodcoopshop.ProductCard = {
                 quickViewCartButton.addClass('disabled').attr('disabled', 'disabled');
                 quickViewCartButton.toggleClass('is-delivery-break', cartButton.hasClass('is-delivery-break'));
             }
-            buyRow.append(quickViewCartButton);
+            // amount and cart button are combined as in the card (and kept together if the buy row wraps)
+            var order = $('<div class="pc-quick-view-order pc-combo"></div>');
+            var amount = activeEntityWrapper.find('.pc-qty');
+            if (amount.length > 0 && !cartButton.hasClass('disabled')) {
+                // value is set in initQuickViewText (the modal is built from html)
+                order.append(amount.clone());
+            }
+            buyRow.append(order.append(quickViewCartButton));
         }
         if (buyRow.children().length > 0) {
             text.append(buyRow);
@@ -298,6 +365,14 @@ foodcoopshop.ProductCard = {
 
         var self = this;
         var modalSelector = this.quickViewSelector;
+
+        // the amount in the quick view is the amount of the card (selected variant)
+        $(modalSelector + ' .pc-quick-view-buy input.pc-amount')
+            .val(card.find('.ew.active input.pc-amount').val())
+            .trigger('input')
+            .on('input change', function () {
+                card.find('.ew.active input.pc-amount').val($(this).val()).trigger('input');
+            });
 
         // the cart button in the quick view triggers the cart button of the card (selected variant)
         $(modalSelector + ' .pc-quick-view-cart-button:not(.disabled)').on('click', function () {

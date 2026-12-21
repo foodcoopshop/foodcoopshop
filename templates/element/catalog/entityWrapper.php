@@ -122,9 +122,34 @@ echo '<div class="ew' . ($isActive ? ' active' : '') . '" id="ew-' . $productId 
         echo '<div class="pc-unit">' . join(' · ', $unityStrings) . '</div>';
     }
 
+    // amount: combined with the cart button (-/+ and number field left of the button, see .pc-combo)
+    // not shown if there is no usable cart button or if the weight is entered (self service)
+    $showAmountField = !$isStockProductOrderPossible && !($pricePerUnitEnabled && $isSelfServiceMode) && !($product->delivery_break_enabled ?? false);
+    $maxAmount = null;
+    if ($showAmountField) {
+        $isAmountValidationEnabled = !$isSelfServiceMode || Configure::read('app.selfServiceIsAmountValidationEnabled');
+        $isAmountBasedOnQuantityInUnits = (new ProductQuantityService())->isAmountBasedOnQuantityInUnits($product, $unitObject);
+        if ($isAmountValidationEnabled && !$isAmountBasedOnQuantityInUnits && (!$stockAvailable->always_available || $isStockProduct)) {
+            // same calculation as in catalog/cartButton
+            $maxAmount = (int) floor((float) ($isStockProduct ? $availableQuantity : $stockAvailable->quantity));
+            $showAmountField = $maxAmount > 1;
+        }
+    }
+
+    $cartButtonHtml = $this->element('catalog/cartButton', [
+        'deliveryBreakManufacturerEnabled' => $product->delivery_break_enabled ?? false,
+        'productId' => $productId,
+        'product' => $product,
+        'stockAvailableQuantity' => $stockAvailable->quantity,
+        'stockAvailableQuantityLimit' => $stockAvailable->quantity_limit,
+        'stockAvailableAlwaysAvailable' => $stockAvailable->always_available,
+        'hideButton' => $isStockProductOrderPossible,
+        'cartButtonLabel' => $isSelfServiceMode ? __('Move_in_shopping_bag') : __('Move_in_cart'),
+        'cartButtonIcon' => $isSelfServiceMode ? 'fa-shopping-bag' : 'fa-cart-plus',
+    ]);
+
     echo '<div class="pc-buy">';
         echo $this->element('catalog/hiddenProductIdField', ['productId' => $productId]);
-        echo '<input name="amount" value="1" type="hidden" />';
         echo $this->element('catalog/includeStockProductsInOrdersWithDeliveryRhythmInfoText', [
             'showInfoText' => $isStockProductOrderPossible,
             'keyword' => $isSelfServiceMode ? $product->ProductIdentifier : null,
@@ -133,17 +158,20 @@ echo '<div class="ew' . ($isActive ? ' active' : '') . '" id="ew-' . $productId 
             'pricePerUnitEnabled' => $pricePerUnitEnabled,
             'unitName' => $unitObject->name ?? '',
         ]);
-        echo $this->element('catalog/cartButton', [
-            'deliveryBreakManufacturerEnabled' => $product->delivery_break_enabled ?? false,
-            'productId' => $productId,
-            'product' => $product,
-            'stockAvailableQuantity' => $stockAvailable->quantity,
-            'stockAvailableQuantityLimit' => $stockAvailable->quantity_limit,
-            'stockAvailableAlwaysAvailable' => $stockAvailable->always_available,
-            'hideButton' => $isStockProductOrderPossible,
-            'cartButtonLabel' => $isSelfServiceMode ? __('Move_in_shopping_bag') : __('Move_in_cart'),
-            'cartButtonIcon' => $isSelfServiceMode ? 'fa-shopping-bag' : 'fa-cart-plus',
-        ]);
+        if ($showAmountField) {
+            // product-card.js disables - at 1 and + at the maximum (available quantity)
+            echo '<div class="pc-combo">';
+                echo '<div class="pc-qty">';
+                    echo '<button type="button" class="pc-qty-minus" title="' . h(__('Decrease_amount')) . '" aria-label="' . h(__('Decrease_amount')) . '" disabled><i class="fas fa-minus"></i></button>';
+                    echo '<input class="pc-amount" name="amount" value="1" type="number" min="1"' . (!is_null($maxAmount) ? ' max="' . $maxAmount . '"' : '') . ' step="1" inputmode="numeric" title="' . h(__('Amount')) . '" aria-label="' . h(__('Amount')) . '" />';
+                    echo '<button type="button" class="pc-qty-plus" title="' . h(__('Increase amount')) . '" aria-label="' . h(__('Increase amount')) . '"><i class="fas fa-plus"></i></button>';
+                echo '</div>';
+                echo $cartButtonHtml;
+            echo '</div>';
+        } else {
+            echo '<input name="amount" value="1" type="hidden" />';
+            echo $cartButtonHtml;
+        }
     echo '</div>';
 
 echo '</div>';

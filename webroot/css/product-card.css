@@ -146,11 +146,21 @@ body.dark .pc {
 /* dropdown / unit always the same width: button lies on top of the same area (right), dropdown leaves space for it */
 .pc:not(.is-detail) .pc-variants,
 .pc:not(.is-detail) .pc-unit {
-    margin-right: 60px;
+    --pc-variants-gap: 60px;
+    margin-right: var(--pc-variants-gap);
 }
 .pc:not(.is-detail) .pc-buy {
     grid-area: variants;
     justify-self: end;
+}
+/* amount and button keep their height if the unit text on the left wraps */
+.pc:not(.is-detail) .pc-buy:has(.pc-combo) {
+    align-self: start;
+}
+/* amount (88px) + cart button (52px) + gap */
+.pc:not(.is-detail):has(.ew.active .pc-combo) .pc-variants,
+.pc:not(.is-detail):has(.ew.active .pc-combo) .pc-unit {
+    --pc-variants-gap: 148px;
 }
 .pc:not(.is-detail) .pc-cart-label {
     display: none;
@@ -194,6 +204,11 @@ body.dark .pc {
 .pc:not(.is-detail):has(.pc-buy .quantity-in-units-input-field-wrapper) .pc-unit,
 .pc:not(.is-detail):has(.pc-buy .pc-notice) .pc-unit {
     display: none;
+}
+/* weight input / hint in its own row: no space for the cart button needed right of the variant dropdown */
+.pc:not(.is-detail):has(.ew.active .pc-buy .quantity-in-units-input-field-wrapper) .pc-variants,
+.pc:not(.is-detail):has(.ew.active .pc-buy .pc-notice) .pc-variants {
+    --pc-variants-gap: 0px;
 }
 /* unit of a product without variants: plain text left of the cart button */
 .pc-unit {
@@ -570,12 +585,23 @@ body.dark :is(.pc, .pc-quick-view) .pc-round {
     top: calc(100% + 4px);
     z-index: 20;
     max-height: 260px;
+    overflow-x: hidden;
     overflow-y: auto;
     padding: 4px;
     border: 1px solid var(--pc-border);
     border-radius: 8px;
     background-color: var(--pc-bg);
     box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+/*
+ * list card: the open list is as wide as its longest variant: at least as wide as the dropdown,
+ * at most up to the right edge of the card (also over the cart button)
+ */
+.pc:not(.is-detail) .pc-variants-list {
+    right: auto;
+    width: max-content;
+    min-width: 100%;
+    max-width: calc(100% + var(--pc-variants-gap, 0px));
 }
 .pc-variants.is-up .pc-variants-list {
     top: auto;
@@ -603,6 +629,8 @@ body.dark :is(.pc, .pc-quick-view) .pc-round {
     padding: 7px 10px;
     border-radius: 6px;
     font-size: var(--pc-fs);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
     color: var(--pc-text);
     cursor: pointer;
     outline: none;
@@ -716,6 +744,77 @@ body.dark :is(.pc, .pc-quick-view) .pc-round {
 }
 .pc .pc-cart-button.is-delivery-break i {
     color: var(--pc-danger) ! important;
+}
+
+/*
+ * amount and cart button in one element (.pc-combo): -/+ and number field left, cart button right
+ * the amount part uses the same tone as .pc-next-pickup-day (accent color 12%) => less prominent than the button
+ */
+.pc-combo {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    min-height: 40px;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.pc-qty {
+    display: inline-flex;
+    align-items: stretch;
+    background-color: color-mix(in srgb, var(--theme-color) 12%, transparent);
+}
+.pc-qty button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--theme-color);
+    font-size: 11px;
+    cursor: pointer;
+}
+.pc-qty button:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--theme-color) 10%, transparent);
+}
+.pc-qty button:disabled {
+    color: color-mix(in srgb, var(--theme-color) 30%, transparent);
+    cursor: default;
+}
+.pc-qty input.pc-amount {
+    width: 28px;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--pc-strong);
+    font-size: var(--pc-fs);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+/* no spinner buttons */
+.pc-qty input.pc-amount::-webkit-inner-spin-button,
+.pc-qty input.pc-amount::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+.pc-qty input.pc-amount:focus {
+    outline: none;
+}
+.pc-qty:focus-within {
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--theme-color) 45%, transparent);
+}
+.pc .pc-combo .pc-cart-button,
+#modal-product-quick-view .pc-combo .pc-quick-view-cart-button {
+    margin-left: 0;
+    border-radius: 0;
 }
 
 /* hint instead of a button (eg. stock product only orderable via self service) */
@@ -901,6 +1000,32 @@ body.dark :is(.pc, .pc-quick-view) .pc-round {
 .pc.is-detail .pc-buy .pc-cart-button {
     flex: 1 1 auto;
 }
+.pc.is-detail .pc-combo,
+.pc-quick-view-buy .pc-combo {
+    min-height: 44px;
+}
+.pc.is-detail .pc-qty button,
+.pc-quick-view-buy .pc-qty button {
+    width: 36px;
+}
+.pc.is-detail .pc-qty input.pc-amount,
+.pc-quick-view-buy .pc-qty input.pc-amount {
+    width: 32px;
+}
+/* not enough space for variant dropdown, amount and cart button in one row: amount and button in the row below (right) */
+.pc.is-detail .pc-body {
+    container-type: inline-size;
+}
+@container (max-width: 560px) {
+    .pc.is-detail .ew.active:has(.pc-combo) ~ .pc-variants {
+        grid-column: 1 / -1;
+    }
+    .pc.is-detail:has(.pc-variants) .pc-buy:has(.pc-combo) {
+        grid-area: extra;
+        justify-self: end;
+        margin-left: 0;
+    }
+}
 .pc.is-detail .pc-description {
     grid-area: desc;
     display: block;
@@ -1016,6 +1141,21 @@ body.dark :is(.pc, .pc-quick-view) .pc-round {
 .pc-quick-view-buy .pc-variants-button {
     height: 100%;
     min-height: 44px;
+}
+.pc-quick-view-buy {
+    flex-wrap: wrap;
+}
+/* narrow modal: variant / unit in its own row, amount and cart button below (right) */
+.pc-quick-view-buy .pc-variants,
+.pc-quick-view-buy .pc-unit {
+    flex-basis: 160px;
+}
+.pc-quick-view-order {
+    margin-left: auto;
+}
+#modal-product-quick-view .pc-quick-view-cart-button,
+.pc.is-detail .pc-cart-button {
+    white-space: nowrap;
 }
 #modal-product-quick-view .pc-quick-view-cart-button {
     display: flex;
@@ -1201,10 +1341,31 @@ body.dark :is(.pc, .pc-quick-view) .pc-round {
     }
     .pc:not(.is-detail) .pc-variants,
     .pc:not(.is-detail) .pc-unit {
-        margin-right: 50px;
+        --pc-variants-gap: 50px;
     }
     .pc:not(.is-detail) .pc-cart-button {
         width: 44px;
+    }
+    /* amount + cart button: own row with full width (bigger touch targets) */
+    .pc:not(.is-detail):has(.ew.active .pc-combo) .pc-variants,
+    .pc:not(.is-detail):has(.ew.active .pc-combo) .pc-unit {
+        --pc-variants-gap: 0px;
+        margin-bottom: 0;
+    }
+    .pc:not(.is-detail) .pc-buy:has(.pc-combo) {
+        grid-area: extra;
+        justify-self: stretch;
+        margin-top: 6px;
+    }
+    .pc:not(.is-detail) .pc-combo {
+        display: flex;
+    }
+    .pc:not(.is-detail) .pc-qty {
+        flex: 1 1 auto;
+        justify-content: space-between;
+    }
+    .pc:not(.is-detail) .pc-qty button {
+        width: 36px;
     }
     .pc:not(.is-detail) .pc-notice {
         padding-left: 8px;

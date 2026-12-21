@@ -6163,3 +6163,6 @@ msgstr "Unterhalb der Produkte"
 
 msgid "Do not show"
 msgstr "Nicht anzeigen"
+
+msgid "Increase amount"
+msgstr "Menge erhöhen"

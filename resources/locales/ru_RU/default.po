@@ -5471,3 +5471,6 @@ msgstr "Под продуктами"
 
 msgid "Do not show"
 msgstr "Не показывать"
+
+msgid "Increase amount"
+msgstr "Увеличить количество"
