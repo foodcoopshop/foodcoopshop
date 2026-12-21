@@ -48,7 +48,6 @@ h2.info b::selection,
 .vertical.menu li.header,
 h2.info,
 #flashMessage.success,
-.modal-header,
 .drop a.upload-button,
 #footer .bottom {
     background-color: var(--theme-color);

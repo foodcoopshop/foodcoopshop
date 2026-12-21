@@ -398,3 +398,15 @@ body.dark #modal-shopping-list-edit .shopping-list-rows {
 body.dark file-pond {
     color-scheme: dark;
 }
+body.dark .modal-header {
+    --modal-header-base-color: var(--dark-mode-main-bg-color);
+}
+body.dark .modal-title i {
+    color: var(--theme-color);
+}
+body.dark .modal-header .btn-close:hover {
+    background-color: rgba(255,255,255,.08);
+}
+body.dark .modal-header .btn-close:hover i {
+    color: #fff;
+}

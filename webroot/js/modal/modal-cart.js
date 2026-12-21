@@ -53,7 +53,7 @@ foodcoopshop.ModalCart = {
 
         $(modalSelector + ' .modal-body').append(contentHtml);
 
-        const headingHtml = __('Your cart');
+        const headingHtml = '<i class="fas fa-shopping-cart"></i> ' + __('Your cart');
         foodcoopshop.ModalLoadLastOrderDetails.init();
 
         foodcoopshop.Modal.bindSuccessButton(modalSelector, function() {
