@@ -51,7 +51,17 @@ if (!empty($cartErrors)) {
 }
 ?>
 
-<div id="cart" class="<?php echo $additionalClassForCart ?? ''; ?> cart">
+<?php
+// overlay: same product rows as on the cart detail page (image, manufacturer, amount buttons), not in self service
+$cartClasses = array_filter([$additionalClassForCart ?? '', 'cart']);
+if (!$selfServiceModeEnabled) {
+    $cartClasses[] = 'cart-editable';
+    if (Configure::read('app.showManufacturerListAndDetailPage')) {
+        $cartClasses[] = 'showManufacturerListAndDetailPage';
+    }
+}
+?>
+<div id="cart" class="<?php echo join(' ', $cartClasses); ?>">
 
     <?php if (OrderCustomerService::isSelfServiceMode()) { ?>
         <h3>

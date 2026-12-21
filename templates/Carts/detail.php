@@ -55,7 +55,7 @@ if (!$identity->termsOfUseAccepted()) {
 </div>
 
 <?php
-$classes = ['cart'];
+$classes = ['cart', 'cart-editable'];
 if (Configure::read('app.showManufacturerListAndDetailPage')) {
     $classes[] = 'showManufacturerListAndDetailPage';
 }

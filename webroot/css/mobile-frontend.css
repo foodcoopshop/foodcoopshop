@@ -476,4 +476,70 @@
     .testimonial-quote .quote-container {
         padding-left: 20px;
     }
+
+    /* cart rows: name up to the delete button, manufacturer below, then amount buttons (left) and price (right) */
+    .cart-product,
+    .showManufacturerListAndDetailPage .cart-product,
+    body.carts .cart-editable:not(#cart) .cart-product,
+    body.carts .cart-editable.showManufacturerListAndDetailPage:not(#cart) .cart-product {
+        --cp-img: 52px;
+        grid-template-columns: var(--cp-img) minmax(0, 1fr) auto 22px;
+        grid-template-rows: auto auto 1fr;
+        column-gap: 10px;
+        row-gap: 2px;
+        font-size: 15px;
+        line-height: 20px;
+    }
+    body.carts .cart-editable:not(#cart) .cart-product {
+        --cp-img: 64px;
+    }
+    .cart-product .cp-image {
+        grid-row: 1 / span 3;
+    }
+    .cart-product .cp-name-wrapper {
+        grid-column: 2 / 4;
+    }
+    .cart-editable,
+    body.carts .cart-editable:not(#cart) {
+        --cp-meta-font-size: 15px;
+    }
+    .cart-product .cp-manufacturer {
+        grid-column: 2 / 4;
+        grid-row: 2;
+        line-height: 18px;
+    }
+    .cart-product .cp-qty {
+        grid-row: 3;
+        margin-top: 4px;
+    }
+    .cart-product .cp-price {
+        grid-column: 3;
+        grid-row: 3;
+        margin-top: 4px;
+        line-height: 30px;
+    }
+    .cart-product .cp-deposit {
+        margin-top: -6px;
+    }
+    .cart-product .cp-delete {
+        grid-column: 4;
+        grid-row: 1;
+    }
+    .cart-product.error,
+    body.carts .cart-editable:not(#cart) .cart-product.error {
+        margin: 4px 0;
+        padding-left: 8px;
+    }
+    .cart-product ul.error-message,
+    #inner-content .cart-product ul.error-message {
+        grid-column: 1 / -1;
+        grid-row: 4;
+        margin-top: 6px;
+    }
+    #cart.cart-editable p.product-sum-wrapper span.sum,
+    #cart.cart-editable p.deposit-sum-wrapper span.sum,
+    #cart.cart-editable p.total-sum-wrapper > span.sum,
+    #cart.cart-editable b.payment {
+        margin-right: 32px;
+    }
 }

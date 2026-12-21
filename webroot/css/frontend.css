@@ -1003,16 +1003,6 @@ body.carts .load-last-order-details,
 .cart span.amount .btn:hover {
     color: #d6d4d4 ! important;
 }
-body.carts .cart:not(#cart) span.product-name-wrapper {
-    width: 210px;
-}
-body.carts .cart:not(#cart) span.amount {
-    margin-right: 15px;
-    margin-top: -5px;
-}
-body.carts .cart:not(#cart) span.product-name-wrapper span.product-name {
-    float: left;
-}
 body.carts .cart:not(#cart) a.btn {
     font-size: 17px;
     border: none;
@@ -1135,14 +1125,6 @@ body.categories div.description-wrapper {
 .pagination-wrapper span {
     margin-top: 5px;
 }
-body.carts .cart:not(#cart) span.right .delete {
-    margin-top: 0px;
-    margin-left: 5px;
-}
-body.carts .cart:not(#cart) span.product-name-wrapper span.unity {
-    float: left;
-    margin-top: 1px;
-}
 body.carts .cart:not(#cart) p.deposit-sum-wrapper,
 body.carts .cart:not(#cart) p.tax-sum-wrapper  {
     display: block;
@@ -1171,41 +1153,6 @@ body.carts .cart:not(#cart) .sums-wrapper {
     float: left;
     width: 100%;
 }
-body.carts .cart .manufacturer-link {
-    display: none;
-}
-body.carts .cart.showManufacturerListAndDetailPage .manufacturer-link {
-    display: inline;
-    width: 150px;
-}
-body.carts .cart:not(#cart) span.deposit {
-    display: inline;
-    clear: both;
-    margin-right: 22px;
-}
-body.carts .cart:not(#cart) .image {
-    display: inline;
-    text-align: center;
-    float: left;
-    margin-right: 10px;
-    width: 110px;
-    margin-top: -30px;
-}
-body.carts .cart:not(#cart) .image img {
-    width: 100px;
-}
-body.carts .cart:not(#cart) span.right {
-    position: absolute;
-    right: 10px;
-    top: 40px;
-}
-body.carts .cart:not(#cart) .product {
-    max-height: none;
-    padding: 10px;
-    border-bottom: 1px solid #d6d4d4;
-    position: relative;
-    padding-top: 40px;
-}
 body.carts .cart:not(#cart) .products {
     max-height: none;
     overflow-x: hidden; /* error wrapper tricky to style */
@@ -1218,27 +1165,270 @@ body.carts .cart:not(#cart) .products {
 body.carts .cart:not(#cart) p.sum-deposit-wrapper span.sum {
     font-weight: normal;
 }
-body.carts .cart:not(#cart) .product.error,
-body.carts .cart:not(#cart) .error-message {
+body.carts .cart:not(#cart) .error-message:not(.cart-product .error-message) {
     background: #f3515c;
-    color: #fff;
-}
-body.carts .cart:not(#cart) .product.error span ,
-body.carts .cart:not(#cart) .product.error a {
     color: #fff;
 }
 body.carts .cart:not(#cart) ul.error-message.global {
     padding: 10px;
     margin: 0;
 }
-body.carts .cart:not(#cart) ul.error-message:not(.global) {
+body.carts .cart:not(#cart) ul.error-message:not(.global):not(.cart-product .error-message) {
     width: 102%;
     float: left;
     padding: 15px 10px 10px 40px;
     margin-left: -7px;
     margin-top: -7px;
 }
-body.carts .cart:not(#cart) ul.error-message:not(.global) li {
+
+/* pickup day and manufacturer: same font size as product name and price */
+.cart-editable {
+    --cp-meta-font-size: 16px;
+}
+/**
+ * product rows in the overlay (#cart.cart-editable) and on the cart detail page
+ * grid: [image] [name + unity, amount buttons below] [manufacturer] [price + deposit] [delete]
+ * self service (#cart without .cart-editable) keeps the compact span.product rows
+ */
+.cart-editable .pickup-day-header,
+#cart.cart-editable .pickup-day-header,
+body.carts .cart-editable .pickup-day-header {
+    float: left;
+    width: 100%;
+    margin-top: 12px;
+    padding-top: 0;
+    border-top: none;
+}
+.cart-editable .pickup-day-header:first-of-type,
+#cart.cart-editable .pickup-day-header:first-of-type {
+    margin-top: 5px;
+}
+.cart-editable .pickup-day-header .label,
+#cart.cart-editable .pickup-day-header .label {
+    display: block;
+    margin: 0;
+    padding: 6px 0 4px;
+    font-size: var(--cp-meta-font-size);
+    color: color-mix(in srgb, currentColor 75%, transparent);
+    border-bottom: 1px solid #d6d4d4;
+}
+.cart-product {
+    --cp-img: 56px;
+    --cp-manufacturer: 0px;
+    --cp-price: 96px;
+    display: grid;
+    grid-template-columns: var(--cp-img) minmax(0, 1fr) var(--cp-price) 22px;
+    /* image higher than name + amount buttons: the remaining space goes below the amount buttons */
+    grid-template-rows: auto 1fr;
+    column-gap: 12px;
+    row-gap: 6px;
+    align-items: start;
+    padding: 10px 0;
+    border-bottom: 1px solid color-mix(in srgb, #d6d4d4 55%, transparent);
+    text-align: left;
+    line-height: 20px;
+}
+.cart-product:last-child {
+    border-bottom: none;
+}
+.showManufacturerListAndDetailPage .cart-product {
+    --cp-manufacturer: 220px;
+    grid-template-columns: var(--cp-img) minmax(0, 1fr) var(--cp-manufacturer) var(--cp-price) 22px;
+}
+.cart-product .cp-image {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    display: block;
+    width: var(--cp-img);
+    height: var(--cp-img);
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: color-mix(in srgb, #d6d4d4 35%, transparent);
+}
+.cart-product a.cp-image {
+    cursor: zoom-in;
+}
+.cart-product a.cp-image:hover img {
+    opacity: .85;
+}
+.cart-product .cp-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+}
+.cart-product .cp-name-wrapper {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+.cart-product .cp-unity {
+    margin-left: 4px;
+    color: #515151;
+    font-size: 13px;
+    white-space: nowrap;
+}
+.cart-product .cp-manufacturer {
+    display: none;
+    grid-column: 3;
+    grid-row: 1;
+    min-width: 0;
+    font-size: var(--cp-meta-font-size);
+    overflow-wrap: break-word;
+}
+.showManufacturerListAndDetailPage .cart-product .cp-manufacturer {
+    display: block;
+}
+.cart-product .cp-qty {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    display: inline-flex;
+    align-items: stretch;
+    height: 30px;
+    overflow: hidden;
+    border-radius: 8px;
+    background-color: color-mix(in srgb, var(--theme-color) 12%, transparent);
+}
+.cart-product .cp-qty button {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--theme-color);
+    font-size: 11px;
+    cursor: pointer;
+}
+.cart-product .cp-qty button:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--theme-color) 10%, transparent);
+}
+.cart-product .cp-qty button:disabled {
+    color: color-mix(in srgb, var(--theme-color) 30%, transparent);
+    cursor: default;
+}
+.cart-product .cp-qty button i.fa-spin {
+    color: var(--theme-color);
+}
+.cart-product .cp-qty .value {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.cart-product .cp-price {
+    /* over both rows: the deposit line does not push the amount buttons down */
+    grid-column: -3;
+    grid-row: 1 / span 2;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.cart-product .cp-deposit {
+    display: block;
+    font-size: 12px;
+    line-height: 16px;
+    color: color-mix(in srgb, currentColor 75%, transparent);
+}
+.cart-product .cp-delete {
+    grid-column: -2;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 20px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f3515c;
+    font-size: 17px;
+    cursor: pointer;
+}
+.cart-product .cp-delete:hover {
+    color: #d6d4d4;
+}
+/* error message of the product (eg. stock) inside the row, below name and amount buttons */
+.cart-product.error {
+    /* negative margins = border + padding: the columns stay aligned with the other rows */
+    margin: 4px -9px 4px -10px;
+    padding: 10px 8px 10px 6px;
+    background-color: var(--cart-extra-info-bg-color);
+    border: 1px solid var(--cart-extra-info-border-color);
+    border-left: 4px solid #f3515c;
+    border-radius: 6px;
+}
+.cart-product ul.error-message,
+#inner-content .cart-product ul.error-message {
+    grid-column: 2 / -1;
+    grid-row: 3;
+    margin: 0;
+    padding: 0 ! important; /* #inner-content ul */
+    list-style: none;
+    background: none;
+    color: var(--cart-extra-info-font-color);
+    font-size: 14px;
+    line-height: 19px;
+}
+.cart-product ul.error-message li,
+#inner-content .cart-product ul.error-message li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+/* sums aligned with the price column */
+#cart.cart-editable p.product-sum-wrapper span.sum,
+#cart.cart-editable p.deposit-sum-wrapper span.sum,
+#cart.cart-editable p.total-sum-wrapper > span.sum,
+#cart.cart-editable b.payment {
+    margin-right: 34px;
+}
+/* cart detail page: larger */
+body.carts .cart-editable:not(#cart) .cart-product {
+    --cp-img: 80px;
+    --cp-price: 110px;
+    column-gap: 16px;
+    padding: 12px 0;
+    font-size: 16px;
+    line-height: 22px;
+}
+body.carts .cart-editable.showManufacturerListAndDetailPage:not(#cart) .cart-product {
+    --cp-manufacturer: 260px;
+}
+body.carts .cart-editable:not(#cart) .cart-product .cp-qty {
+    height: 34px;
+}
+body.carts .cart-editable:not(#cart) .cart-product .cp-qty button {
+    width: 34px;
+}
+body.carts .cart-editable:not(#cart) .cart-product .cp-qty .value {
+    min-width: 30px;
+}
+body.carts .cart-editable:not(#cart) .cart-product .cp-delete {
+    height: 22px;
+}
+body.carts .cart-editable:not(#cart) .cart-product.error {
+    padding: 12px 8px 12px 6px;
+}
+/* sums aligned with the price column */
+body.carts .cart-editable:not(#cart) .sums-wrapper {
+    margin-right: 0;
+}
+body.carts .cart-editable:not(#cart) p.product-sum-wrapper span.sum,
+body.carts .cart-editable:not(#cart) p.deposit-sum-wrapper span.sum,
+body.carts .cart-editable:not(#cart) p.total-sum-wrapper > span.sum {
+    margin-right: 38px;
+}
+/* rows with errors reach a bit beyond the content width */
+body.carts .cart-editable:not(#cart) .products {
+    overflow-x: visible;
+}
+body.carts .cart:not(#cart) ul.error-message:not(.global):not(.cart-product .error-message) li {
     padding-left: 20px;
 }
 body.carts .cart:not(#cart) .btn-success.btn-order {

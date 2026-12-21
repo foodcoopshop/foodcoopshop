@@ -58,9 +58,10 @@ foodcoopshop.Cart = {
                 container.addClass('error');
                 container.prepend(errorMessageString);
             } else {
-                container = $('.carts .cart:not(#cart) .product.' + key);
+                // inside the row: the grid places the message below name and amount
+                container = $('.carts .cart:not(#cart) .cart-product.' + key);
                 container.addClass('error');
-                container.after(errorMessageString);
+                container.append(errorMessageString);
             }
         }
     },
@@ -124,27 +125,30 @@ foodcoopshop.Cart = {
     },
 
     initChangeAmountLinks: function () {
-        $(document).off('click.cartAmount').on('click.cartAmount', '.cart .products span.amount a.btn', function () {
+        $(document).off('click.cartAmount').on('click.cartAmount', '.cart .products .cp-qty button', function () {
             var button = $(this);
+            var isMinus = button.hasClass('minus');
+            // while the request is running: no further click on the other button of the same product (enabled again in postCartChange)
+            foodcoopshop.Helper.disableButton(button.siblings('button:not(:disabled)').addClass('cp-temp-disabled'));
             foodcoopshop.Cart.postCartChange(
                 'ajaxAdd',
                 {
-                    productId: button.closest('.product').data('product-id'),
-                    amount: button.hasClass('minus') ? -1 : 1
+                    productId: button.closest('.cart-product').data('product-id'),
+                    amount: isMinus ? -1 : 1
                 },
                 button,
-                button.hasClass('minus') ? 'fa-minus-circle' : 'fa-plus-circle'
+                isMinus ? 'fa-minus' : 'fa-plus'
             );
         });
     },
 
     initRemoveFromCartLinks: function () {
-        $(document).off('click.cartRemove').on('click.cartRemove', '.cart .products span.delete a', function () {
+        $(document).off('click.cartRemove').on('click.cartRemove', '.cart .products .cp-delete, .cart .products span.delete a', function () {
             var button = $(this);
             foodcoopshop.Cart.postCartChange(
                 'ajaxRemove',
                 {
-                    productId: button.closest('.product').data('product-id')
+                    productId: button.closest('[data-product-id]').data('product-id')
                 },
                 button,
                 'fa-times-circle'
@@ -160,6 +164,7 @@ foodcoopshop.Cart = {
 
         var onEnd = function (response) {
             foodcoopshop.Helper.enableButton(button);
+            foodcoopshop.Helper.enableButton(button.siblings('.cp-temp-disabled').removeClass('cp-temp-disabled'));
             foodcoopshop.Helper.removeSpinnerFromButton(button, buttonIcon);
             foodcoopshop.Helper.enableButton($(foodcoopshop.Cart.orderButtons));
             if (response.cartData) {
@@ -205,9 +210,10 @@ foodcoopshop.Cart = {
         var formatCurrency = foodcoopshop.Helper.formatFloatAsCurrency.bind(foodcoopshop.Helper);
         var hasProducts = cart.products.length > 0;
 
-        // amount buttons only on the cart detail page (not in #cart: overlay and self service)
-        $('#cart .products').html(this.getProductsHtml(cart.products, false)).toggle(hasProducts);
-        $('.cart:not(#cart) .products').html(this.getProductsHtml(cart.products, true)).toggle(hasProducts);
+        // overlay and cart detail page: image, manufacturer and amount buttons (.cart-editable)
+        // self service: compact list without amount buttons
+        $('.cart.cart-editable .products').html(this.getProductsHtml(cart.products, true)).toggle(hasProducts);
+        $('.cart:not(.cart-editable) .products').html(this.getProductsHtml(cart.products, false)).toggle(hasProducts);
         $('.cart p.no-products').toggle(!hasProducts);
 
         var sums = $('.cart .sums-wrapper');
@@ -222,16 +228,17 @@ foodcoopshop.Cart = {
         var totalSumHtml = formatCurrency(cart.totalSum);
         $(this.userNaviLink).attr('title', totalSumHtml).find('.menu-item-label').html(totalSumHtml);
 
-        foodcoopshop.ModalImage.init('.cart .products a.image');
+        foodcoopshop.ModalImage.init('.cart .products a.image, .cart .products a.cp-image');
     },
 
-    getProductsHtml: function (products, showAmountButtons) {
+    getProductsHtml: function (products, editable) {
 
         // the backend delivers the newest product first
         var pickupDays = {};
         products.slice().reverse().forEach(function (cartProduct) {
             var pickupDay = cartProduct.nextDeliveryDay;
-            pickupDays[pickupDay] = (pickupDays[pickupDay] || '') + foodcoopshop.Cart.getCartProductHtml(cartProduct, showAmountButtons);
+            var productHtml = editable ? foodcoopshop.Cart.getEditableCartProductHtml(cartProduct) : foodcoopshop.Cart.getCartProductHtml(cartProduct);
+            pickupDays[pickupDay] = (pickupDays[pickupDay] || '') + productHtml;
         });
 
         var productsHtml = '';
@@ -242,35 +249,60 @@ foodcoopshop.Cart = {
         return productsHtml;
     },
 
-    getCartProductHtml: function (cp, showAmountButtons) {
+    getImageHtml: function (cp, cssClass) {
+        var imageSrc = $(cp.image).attr('src');
+        if (imageSrc.match(/de-default-home/)) {
+            return '<span class="' + cssClass + '">' + cp.image + '</span>';
+        }
+        return '<a href="javascript:void(0);" data-modal-title="' + cp.productName + '" data-modal-image="' + imageSrc.replace(/-home_/, '-thickbox_') + '" class="' + cssClass + '">' + cp.image + '</a>';
+    },
+
+    getUnity: function (cp) {
+        if (cp.orderedQuantityInUnits) {
+            return parseFloat(cp.orderedQuantityInUnits).toLocaleString() + ' ' + cp.unitName;
+        }
+        return cp.unity_with_unit;
+    },
+
+    /**
+     * overlay and cart detail page: grid row with image, name, manufacturer, amount buttons, price and delete button
+     */
+    getEditableCartProductHtml: function (cp) {
 
         var formatCurrency = foodcoopshop.Helper.formatFloatAsCurrency.bind(foodcoopshop.Helper);
 
-        var imageSrc = $(cp.image).attr('src');
-        var imgHtml = '<span class="image">' + cp.image + '</span>';
-        if (!imageSrc.match(/de-default-home/)) {
-            imgHtml = '<a href="javascript:void(0);" data-modal-title="' + cp.productName + '" data-modal-image="' + imageSrc.replace(/-home_/, '-thickbox_') + '" class="image">' + cp.image + '</a>';
-        }
+        return '<div data-product-id="' + cp.productId + '" class="cart-product ' + cp.productId + '">' +
+            this.getImageHtml(cp, 'cp-image') +
+            '<span class="cp-name-wrapper">' +
+                '<span class="cp-name">' + cp.productName + '</span>' +
+                '<span class="cp-unity">' + this.getUnity(cp) + '</span>' +
+            '</span>' +
+            '<span class="cp-manufacturer">' + cp.manufacturerLink + '</span>' +
+            '<span class="cp-qty">' +
+                '<button type="button" class="minus" title="' + __('Decrease_amount') + '"' + (cp.amount < 2 ? ' disabled="disabled"' : '') + '><i class="fas fa-minus"></i></button>' +
+                '<span class="value">' + cp.amount + '</span>' +
+                '<button type="button" class="plus" title="' + __('Increase amount') + '"><i class="fas fa-plus"></i></button>' +
+            '</span>' +
+            '<span class="cp-price">' + formatCurrency(cp.price) +
+                (cp.deposit != 0 ? '<span class="cp-deposit">' + __('deposit') + ' + ' + formatCurrency(cp.deposit) + '</span>' : '') +
+            '</span>' +
+            '<button type="button" class="cp-delete" title="' + __('Remove_from_cart?') + '"><i class="fa-fw fas fa-times-circle"></i></button>' +
+        '</div>';
+    },
 
-        var unity = cp.unity_with_unit;
-        if (cp.orderedQuantityInUnits) {
-            unity = parseFloat(cp.orderedQuantityInUnits).toLocaleString() + ' ' + cp.unitName;
-        }
+    /**
+     * self service: compact row without image and amount buttons
+     */
+    getCartProductHtml: function (cp) {
 
-        var amountHtml = '<span class="value">' + cp.amount + '</span>x';
-        if (showAmountButtons) {
-            amountHtml =
-                '<a href="javascript:void(0);" class="btn minus' + (cp.amount < 2 ? ' disabled" disabled="disabled' : '') + '"><i class="fas fa-minus-circle"></i></a>' +
-                amountHtml +
-                '<a href="javascript:void(0);" class="btn plus"><i class="fas fa-plus-circle"></i></a>';
-        }
+        var formatCurrency = foodcoopshop.Helper.formatFloatAsCurrency.bind(foodcoopshop.Helper);
 
         return '<span data-product-id="' + cp.productId + '" class="product ' + cp.productId + '">' +
-            imgHtml +
-            '<span class="amount">' + amountHtml + '</span>' +
+            this.getImageHtml(cp, 'image') +
+            '<span class="amount"><span class="value">' + cp.amount + '</span>x</span>' +
             '<span class="product-name-wrapper">' +
                 '<span class="product-name">' + cp.productName + '</span>' +
-                '<span class="unity">' + unity + '</span>' +
+                '<span class="unity">' + this.getUnity(cp) + '</span>' +
             '</span>' +
             '<span class="manufacturer-link">' + cp.manufacturerLink + '</span>' +
             '<span class="right">' +
