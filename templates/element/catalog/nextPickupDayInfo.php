@@ -18,6 +18,7 @@ declare(strict_types=1);
 use App\Services\DeliveryRhythmService;
 use App\Services\OrderCustomerService;
 use Cake\Core\Configure;
+use Cake\ORM\TableRegistry;
 
 /**
  * the regular pickup day is shown once above the product list,
@@ -31,7 +32,22 @@ if (Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')
     return;
 }
 
-$nextPickupDay = $this->Time->getDateFormattedWithWeekday((new DeliveryRhythmService())->getDeliveryDayByCurrentDay());
+$nextPickupDayTimestamp = (new DeliveryRhythmService())->getDeliveryDayByCurrentDay();
+$nextPickupDay = $this->Time->getDateFormattedWithWeekday($nextPickupDayTimestamp);
+
+$productsTable = TableRegistry::getTableLocator()->get('Products');
+if ($productsTable->deliveryBreakGlobalEnabled(Configure::read('appDb.FCS_NO_DELIVERY_DAYS_GLOBAL'), date('Y-m-d', $nextPickupDayTimestamp))) {
+    echo '<p class="pc-next-pickup-day is-error">';
+        echo '<i class="fas fa-fw fa-calendar-xmark"></i> ';
+        echo __('{0}_takes_a_break_on_{1}.', [
+            Configure::read('appDb.FCS_APP_NAME'),
+            '<b>' . $this->Time->formatToDateShort(date('Y-m-d', $nextPickupDayTimestamp)) . '</b>',
+        ]);
+        echo '<span> · ' . __('products without their own date cannot be ordered') . '</span>';
+    echo '</p>';
+    return;
+}
+
 echo '<p class="pc-next-pickup-day">';
     echo '<i class="fas fa-fw fa-calendar-day"></i> ';
     echo __('Next pickup day: {0}', ['<b>' . $nextPickupDay . '</b>']);

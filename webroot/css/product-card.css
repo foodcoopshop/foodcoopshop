@@ -93,6 +93,18 @@ div.products-wrapper {
 body.dark .pc-next-pickup-day span {
     color: #9a9a9a;
 }
+/* global delivery break on the next pickup day */
+.pc-next-pickup-day.is-error {
+    color: var(--msg-error-color, #c62f39);
+    background-color: color-mix(in srgb, #f3515c 12%, transparent);
+}
+.pc-next-pickup-day.is-error i,
+.pc-next-pickup-day.is-error span {
+    color: inherit;
+}
+.pc-next-pickup-day.is-error span {
+    opacity: .8;
+}
 
 /* ---------- card ---------- */
 

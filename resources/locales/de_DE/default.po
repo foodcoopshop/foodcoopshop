@@ -7,6 +7,9 @@ msgstr "Nächster Abholtag: {0}"
 msgid "applies to all products without their own date"
 msgstr "gilt für alle Produkte ohne eigenes Datum"
 
+msgid "products without their own date cannot be ordered"
+msgstr "Produkte ohne eigenes Datum sind nicht bestellbar"
+
 msgid "(Link_only_works_for_superadmins)."
 msgstr "(Link nur für Superadmins)."
 
