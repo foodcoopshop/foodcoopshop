@@ -29,7 +29,9 @@ if ($identity === null || $identity->isManufacturer()) {
 }
 
 $movedPickupDayInfos = [];
-foreach((new PickupDayExceptionService())->getExceptions() as $exception) {
+// pickup day info is not needed in self-service mode (products are taken immediately)
+$pickupDayExceptions = OrderCustomerService::isSelfServiceMode() ? [] : (new PickupDayExceptionService())->getExceptions();
+foreach($pickupDayExceptions as $exception) {
     $movedPickupDayInfos[$this->Time->getDateFormattedWithWeekday(strtotime($exception['pickup_day']))] = (new PickupDayExceptionService())->getMovedPickupDayInfo($exception['pickup_day']);
 }
 $this->element('addScript', ['script' => Configure::read('app.jsNamespace') . ".Cart.movedPickupDayInfos = " . json_encode($movedPickupDayInfos, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) . ";"]);

@@ -292,6 +292,10 @@ body.customers.login .footer .right-wrapper .btn-add-deposit {
 .self-service #cart .pickup-day-header:first-of-type {
     margin-top: 5px;
 }
+/* pickup day info is not needed in self-service mode */
+.self-service .pickup-day-header span.label {
+    display: none;
+}
 .self-service .cart span.product-name-wrapper {
     width: calc(100% - 125px); /* room for amount, price and delete button */
 }
