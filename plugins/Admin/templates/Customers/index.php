@@ -239,7 +239,12 @@ foreach ($customers as $customer) {
 
     echo '<td class="center">';
 
-    if ($customer->active == 1) {
+    $changeStatusAllowed = $identity->getGroupId() >= $customer->id_default_group;
+    if (!$changeStatusAllowed) {
+        echo '<i class="fas ' . ($customer->active ? 'fa-check-circle ok' : 'fa-minus-circle not-ok') . '"></i>';
+    }
+
+    if ($changeStatusAllowed && $customer->active == 1) {
         echo $this->Html->link(
             '<i class="fas fa-check-circle ok"></i>',
             'javascript:void(0);',
@@ -252,7 +257,7 @@ foreach ($customers as $customer) {
         );
     }
 
-    if ($customer->active == 0 && is_null($customer->activate_email_code)) {
+    if ($changeStatusAllowed && $customer->active == 0 && is_null($customer->activate_email_code)) {
         echo $this->Html->link(
             '<i class="fas fa-minus-circle not-ok"></i>',
             'javascript:void(0);',

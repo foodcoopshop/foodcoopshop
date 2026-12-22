@@ -382,6 +382,62 @@ class CustomersControllerTest extends AppCakeTestCase
         $this->assertEquals(Customer::GROUP_MEMBER, $customer->id_default_group);
     }
 
+    public function testEditAndChangeStatusOfSuperadminAsAdminIsForbidden(): void
+    {
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $superadminId = (int) Configure::read('test.superadminId');
+        $oldSuperadmin = $customersTable->get($superadminId, contain: ['AddressCustomers']);
+        $this->loginAsAdmin();
+
+        $this->get($this->Slug->getCustomerEdit($superadminId));
+        $this->assertAccessDeniedFlashMessage();
+        $this->post($this->Slug->getCustomerEdit($superadminId), $this->getProfileData('New City', 'new-superadmin@mailinator.com', []));
+        $this->assertAccessDeniedFlashMessage();
+        foreach (['/0/0', '/1/1'] as $params) {
+            $this->post('/admin/customers/changeStatus/' . $superadminId . $params);
+            $this->assertAccessDeniedFlashMessage();
+        }
+
+        $superadmin = $customersTable->get($superadminId, contain: ['AddressCustomers']);
+        $this->assertEquals($oldSuperadmin->toArray(), $superadmin->toArray());
+        $this->assertEquals($oldSuperadmin->passwd, $superadmin->passwd);
+
+        $this->get('/admin/customers');
+        $this->assertResponseOk();
+        $this->assertResponseNotContains('change-active-state-' . $superadminId);
+        $this->assertResponseContains('change-active-state-' . Configure::read('test.customerId'));
+    }
+
+    public function testEditAndChangeStatusAsAdminIsAllowedForSameAndLowerGroups(): void
+    {
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customerId = (int) Configure::read('test.customerId');
+        $this->loginAsAdmin();
+
+        foreach ([Customer::GROUP_MEMBER, Customer::GROUP_ADMIN] as $groupId) {
+            $customersTable->updateAll(['id_default_group' => $groupId], ['id_customer' => $customerId]);
+            $city = 'New City ' . $groupId;
+            $this->post($this->Slug->getCustomerEdit($customerId), $this->getProfileData($city, Configure::read('test.loginEmailCustomer'), []));
+            $customer = $customersTable->get($customerId, contain: ['AddressCustomers']);
+            $this->assertEquals($city, $customer->address_customer->city);
+
+            foreach ([0, 1] as $status) {
+                $this->post('/admin/customers/changeStatus/' . $customerId . '/' . $status . '/0');
+                $this->assertEquals($status, (int) $customersTable->get($customerId)->active);
+            }
+        }
+    }
+
+    public function testChangeStatusOfSuperadminAsSuperadmin(): void
+    {
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customerId = (int) Configure::read('test.customerId');
+        $customersTable->updateAll(['id_default_group' => Customer::GROUP_SUPERADMIN], ['id_customer' => $customerId]);
+        $this->loginAsSuperadmin();
+        $this->post('/admin/customers/changeStatus/' . $customerId . '/0/0');
+        $this->assertEquals(0, (int) $customersTable->get($customerId)->active);
+    }
+
     public function testCustomerEdit(): void
     {
         $customersTable = $this->getTableLocator()->get('Customers');

@@ -8,6 +8,7 @@ use Authorization\Policy\RequestPolicyInterface;
 use Cake\Core\Configure;
 use Authorization\Policy\ResultInterface;
 use Authorization\IdentityInterface;
+use Cake\ORM\TableRegistry;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -39,9 +40,19 @@ class CustomersPolicy implements RequestPolicyInterface
             'profile' => $identity->isSuperadmin() || $identity->isAdmin() || $identity->isCustomer(),
             'changePassword', 'changeShowOnlyProductsForNextWeek' => true,
             'getCustomersForDropdown' => !$identity->isManufacturer(),
+            'edit', 'changeStatus' => ($identity->isSuperadmin() || $identity->isAdmin()) && $this->customerHasNoHigherGroup($identity, $request),
             default => $identity->isSuperadmin() || $identity->isAdmin(),
         };
     
+    }
+
+    private function customerHasNoHigherGroup(IdentityInterface $identity, ServerRequest $request): bool
+    {
+        $customersTable = TableRegistry::getTableLocator()->get('Customers');
+        return !$customersTable->exists([
+            'Customers.id_customer' => (int) ($request->getParam('pass')[0] ?? 0),
+            'Customers.id_default_group >' => $identity->getGroupId(),
+        ]);
     }
 
 }
