@@ -40,7 +40,8 @@ trait EditProductPriceTrait
         $productPrice = trim($this->getRequest()->getData('productPrice'));
         $productPrice = Configure::read('app.numberHelper')->parseFloatRespectingLocale($productPrice);
 
-        if ($productPrice === false) {
+        // negative prices are only intended for manufacturers and admins
+        if ($productPrice === false || ($productPrice < 0 && $this->identity->isCustomer())) {
             $message = __('The_price_is_not_valid.');
             $this->set([
                 'status' => 0,

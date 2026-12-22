@@ -204,10 +204,7 @@ if (isset($orderDetails)) {
     foreach ($orderDetails as $orderDetail) {
 
         $editRecordAllowed = $groupBy == '' && (
-            in_array($orderDetail->order_state, [
-                OrderDetail::STATE_OPEN,
-                OrderDetail::STATE_ORDER_LIST_SENT_TO_MANUFACTURER,
-            ]))
+            in_array($orderDetail->order_state, OrderDetail::ORDER_STATES_NOT_BILLED))
             && (!$identity->isCustomer() || Configure::read('app.isCustomerAllowedToModifyOwnOrders'));
 
         $rowClasses = [];

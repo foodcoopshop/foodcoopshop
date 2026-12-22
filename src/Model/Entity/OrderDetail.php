@@ -24,6 +24,11 @@ class OrderDetail extends AppEntity
     const STATE_BILLED_CASHLESS = 11;
     const STATE_BILLED_CASH = 12;
 
+    const ORDER_STATES_NOT_BILLED = [
+        self::STATE_OPEN,
+        self::STATE_ORDER_LIST_SENT_TO_MANUFACTURER,
+    ];
+
     const ORDER_STATES_CASHLESS = [
         self::STATE_OPEN,
         self::STATE_ORDER_LIST_SENT_TO_MANUFACTURER,

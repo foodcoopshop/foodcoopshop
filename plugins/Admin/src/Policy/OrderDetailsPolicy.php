@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Admin\Policy;
 
+use App\Model\Entity\OrderDetail;
 use Cake\Http\ServerRequest;
 use Authorization\Policy\RequestPolicyInterface;
 use Cake\Core\Configure;
@@ -148,7 +149,7 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                     'Products'
                 ]
             )->first();
-            if (!empty($orderDetail)) {
+            if (!empty($orderDetail) && in_array($orderDetail->order_state, OrderDetail::ORDER_STATES_NOT_BILLED)) {
                 if ($identity->isManufacturer() && $orderDetail->product->id_manufacturer == $identity->getManufacturerId()) {
                     return true;
                 }

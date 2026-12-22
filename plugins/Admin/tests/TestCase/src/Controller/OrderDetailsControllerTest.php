@@ -14,6 +14,7 @@ declare(strict_types=1);
  * @copyright     Copyright (c) Mario Rothauer, https://www.rothauer-it.com
  * @link          https://www.foodcoopshop.com
  */
+use App\Model\Entity\OrderDetail;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\LoginTrait;
@@ -77,6 +78,71 @@ class OrderDetailsControllerTest extends AppCakeTestCase
                 }
             }
         }
+    }
+
+    public function testEditOwnOrderDetailWithNegativePriceAsCustomerIsForbidden(): void
+    {
+        $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
+        $orderDetailsTable->updateAll(['id_customer' => Configure::read('test.customerId')], ['id_order_detail' => 1]);
+        $oldPrice = $orderDetailsTable->get(1)->total_price_tax_incl;
+
+        $this->loginAsCustomer();
+        foreach (['-50', '-0,01'] as $price) {
+            $this->ajaxPost('/admin/order-details/editProductPrice', [
+                'orderDetailId' => 1,
+                'productPrice' => $price,
+                'editPriceReason' => '',
+                'sendEmailToCustomer' => 0,
+            ]);
+            $this->assertEquals('Der Preis ist nicht gültig.', $this->getJsonDecodedResponse()->msg);
+            $this->assertEquals($oldPrice, $orderDetailsTable->get(1)->total_price_tax_incl);
+        }
+    }
+
+    public function testEditBilledOrderDetailAsCustomerAndManufacturerIsForbidden(): void
+    {
+        $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
+        $actions = [
+            'editProductPrice' => ['orderDetailId' => 1, 'productPrice' => '5', 'editPriceReason' => '', 'sendEmailToCustomer' => 0],
+            'editProductAmount' => ['orderDetailId' => 1, 'productAmount' => 1, 'editAmountReason' => ''],
+            'editProductQuantity' => ['orderDetailId' => 1, 'productQuantity' => 5, 'doNotChangePrice' => 0],
+            'editPickupDay' => ['orderDetailIds' => [1], 'pickupDay' => '2018-09-07', 'editPickupDayReason' => '', 'sendEmail' => 0, 'resetOrderState' => 1],
+            'delete' => ['orderDetailIds' => [1], 'cancellationReason' => 'reason'],
+        ];
+        foreach ([OrderDetail::STATE_BILLED_CASHLESS, OrderDetail::STATE_BILLED_CASH] as $orderState) {
+            $orderDetailsTable->updateAll(
+                ['id_customer' => Configure::read('test.customerId'), 'order_state' => $orderState],
+                ['id_order_detail' => 1],
+            );
+            $oldOrderDetail = $orderDetailsTable->get(1);
+            foreach (['loginAsCustomer', 'loginAsVegetableManufacturer'] as $login) {
+                $this->$login();
+                foreach ($actions as $action => $data) {
+                    $this->ajaxPost('/admin/order-details/' . $action, $data);
+                    $this->assertAccessDeniedFlashMessage();
+                    $this->assertEquals($oldOrderDetail->toArray(), $orderDetailsTable->get(1)->toArray());
+                }
+            }
+        }
+    }
+
+    public function testEditPickupDayOfSentOrderDetailAsCustomerIsAllowed(): void
+    {
+        $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
+        $orderDetailsTable->updateAll(
+            ['id_customer' => Configure::read('test.customerId'), 'order_state' => OrderDetail::STATE_ORDER_LIST_SENT_TO_MANUFACTURER],
+            ['id_order_detail' => 1],
+        );
+        $this->loginAsCustomer();
+        $this->ajaxPost('/admin/order-details/editPickupDay', [
+            'orderDetailIds' => [1],
+            'pickupDay' => '2018-09-07',
+            'editPickupDayReason' => '',
+            'sendEmail' => 0,
+            'resetOrderState' => 1,
+        ]);
+        $this->assertJsonOk();
+        $this->assertEquals(OrderDetail::STATE_OPEN, $orderDetailsTable->get(1)->order_state);
     }
 
     public function testEditOwnOrderDetailAsCustomerIsAllowed(): void
