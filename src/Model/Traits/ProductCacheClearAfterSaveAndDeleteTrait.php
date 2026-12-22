@@ -60,7 +60,7 @@ trait ProductCacheClearAfterSaveAndDeleteTrait
         }
         
         if ($clearCache) {
-            Cache::clearAll();
+            Cache::clear();
         }
 
     }

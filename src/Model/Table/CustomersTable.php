@@ -529,8 +529,10 @@ class CustomersTable extends AppTable
         $orderDetailsTable = TableRegistry::getTableLocator()->get('OrderDetails');
 
 
-        $productPaymentMap = $paymentsTable->getSumByCustomerIdsAndType($customerIds, Payment::TYPE_PRODUCT);
-        $paybackPaymentMap = $paymentsTable->getSumByCustomerIdsAndType($customerIds, Payment::TYPE_PAYBACK);
+        [
+            Payment::TYPE_PRODUCT => $productPaymentMap,
+            Payment::TYPE_PAYBACK => $paybackPaymentMap,
+        ] = $paymentsTable->getSumByCustomerIdsAndTypes($customerIds, [Payment::TYPE_PRODUCT, Payment::TYPE_PAYBACK]);
         $productOrderMap = $orderDetailsTable->getSumProductByCustomerIds($customerIds);
 
         $productBalanceSum = 0.0;
@@ -667,9 +669,11 @@ class CustomersTable extends AppTable
         /** @var PaymentsTable $paymentsTable */
         $paymentsTable = TableRegistry::getTableLocator()->get('Payments');
 
-        $paymentProductMap = $paymentsTable->getSumByCustomerIdsAndType($customerIds, Payment::TYPE_PRODUCT);
-        $paymentPaybackMap = $paymentsTable->getSumByCustomerIdsAndType($customerIds, Payment::TYPE_PAYBACK);
-        $paymentDepositMap = $paymentsTable->getSumByCustomerIdsAndType($customerIds, Payment::TYPE_DEPOSIT);
+        [
+            Payment::TYPE_PRODUCT => $paymentProductMap,
+            Payment::TYPE_PAYBACK => $paymentPaybackMap,
+            Payment::TYPE_DEPOSIT => $paymentDepositMap,
+        ] = $paymentsTable->getSumByCustomerIdsAndTypes($customerIds, [Payment::TYPE_PRODUCT, Payment::TYPE_PAYBACK, Payment::TYPE_DEPOSIT]);
 
         $productOrderMap = $orderDetailsTable->getSumProductByCustomerIds($customerIds);
         $depositOrderMap = $orderDetailsTable->getSumDepositByCustomerIds($customerIds);

@@ -304,25 +304,39 @@ class PaymentsTable extends AppTable
      */
     public function getSumByCustomerIdsAndType(array $customerIds, int $type): array
     {
+        return $this->getSumByCustomerIdsAndTypes($customerIds, [$type])[$type];
+    }
+
+    /**
+     * @param list<int> $customerIds
+     * @param list<int> $types
+     * @return array<int, array<int, float>> type => customer id => sum
+     */
+    public function getSumByCustomerIdsAndTypes(array $customerIds, array $types): array
+    {
+        $sumMap = array_fill_keys($types, []);
         if (empty($customerIds)) {
-            return [];
+            return $sumMap;
         }
 
         $query = $this->find('all', conditions: [
             $this->aliasField('id_customer IN') => $customerIds,
             $this->aliasField('id_manufacturer') => 0,
             $this->aliasField('status') => APP_ON,
-            $this->aliasField('type') => $type,
+            $this->aliasField('type IN') => $types,
         ]);
         $query->select([
             $this->aliasField('id_customer'),
+            $this->aliasField('type'),
             'SumAmount' => $query->func()->sum($this->aliasField('amount')),
         ]);
-        $query->groupBy($this->aliasField('id_customer'));
+        $query->groupBy([
+            $this->aliasField('id_customer'),
+            $this->aliasField('type'),
+        ]);
 
-        $sumMap = [];
         foreach ($query->toArray() as $sum) {
-            $sumMap[(int) $sum->id_customer] = (float) $sum->SumAmount;
+            $sumMap[(int) $sum->type][(int) $sum->id_customer] = (float) $sum->SumAmount;
         }
 
         return $sumMap;

@@ -1324,6 +1324,20 @@ class CartsControllerTest extends AppCakeTestCase
         $lastOrders = $orderDetailsTable->getLastOrderDetailsForDropdown(Configure::read('test.superadminId'));
         $this->assertEquals(1, count($lastOrders));
 
+        // only the last three order periods with orders are returned, periods without orders are skipped
+        $expectedLastOrders = $lastOrders;
+        foreach ([28, 28, 56, 84] as $daysAgo) {
+            $olderOrderDetail = $orderDetailsTable->newEntity($orderDetailsTable->get($orderDetailId)->toArray(), ['accessibleFields' => ['id_order_detail' => false]]);
+            $olderOrderDetail->created = $orderDetail->created->addDays(14)->subDays($daysAgo);
+            $orderDetailsTable->saveOrFail($olderOrderDetail);
+        }
+        $lastOrders = $orderDetailsTable->getLastOrderDetailsForDropdown(Configure::read('test.superadminId'));
+        $this->assertCount(3, $lastOrders);
+        $this->assertSame(reset($expectedLastOrders), reset($lastOrders));
+        $this->assertStringContainsString('1 Produkt', array_values($lastOrders)[0]);
+        $this->assertStringContainsString('2 Produkte', array_values($lastOrders)[1]);
+        $this->assertStringContainsString('1 Produkt', array_values($lastOrders)[2]);
+
         $this->post('/warenkorb/addOrderToCart?deliveryDate=' . $orderDetail->created->i18nFormat(Configure::read('app.timeHelper')->getI18Format('DateLong2')));
         $this->assertFlashMessage('Dein Warenkorb wurde geleert und deine vergangene Bestellung in den Warenkorb geladen.<br />Du kannst jetzt weitere Produkte hinzufügen.');
 

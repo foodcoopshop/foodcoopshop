@@ -184,31 +184,36 @@ class OrderDetailsTable extends AppTable
         return $query;
     }
 
-    public function getTotalOrderDetails(string $pickupDay, int $productId, int $attributeId): ?float
+    /**
+     * @param list<int> $productIds
+     * @return array<int, array<int, float>> product id => product attribute id (0 if the product has no attributes) => ordered amount
+     */
+    public function getTotalAmountsByProductIds(string $pickupDay, array $productIds): array
     {
 
-        if ($pickupDay == 'delivery-rhythm-triggered-delivery-break') {
-            return null;
+        if ($pickupDay == 'delivery-rhythm-triggered-delivery-break' || empty($productIds)) {
+            return [];
         }
 
         $query = $this->find('all', conditions: [
             'OrderDetails.pickup_day' => $pickupDay,
-            'OrderDetails.product_id' => $productId,
-            'OrderDetails.product_attribute_id' => $attributeId,
+            'OrderDetails.product_id IN' => $productIds,
         ]);
         $query->select([
+            'OrderDetails.product_id',
+            'OrderDetails.product_attribute_id',
             'SumAmount' => $query->func()->sum('OrderDetails.product_amount'),
         ]);
         $query->groupBy([
-            'OrderDetails.pickup_day',
             'OrderDetails.product_id',
             'OrderDetails.product_attribute_id',
         ]);
-        $query = $query->toArray();
-        if (count($query) > 0) {
-            return $query[0]->SumAmount;
+
+        $result = [];
+        foreach ($query->toArray() as $orderDetail) {
+            $result[$orderDetail->product_id][$orderDetail->product_attribute_id] = (float) $orderDetail->SumAmount;
         }
-        return null;
+        return $result;
     }
 
     /**
@@ -367,11 +372,19 @@ class OrderDetailsTable extends AppTable
         $foundOrders = 0;
         $result = [];
 
-        $i = 1;
-        while($foundOrders < $ordersToLoad) {
+        $deliveryRhythmService = new DeliveryRhythmService();
+        $currentDay = Configure::read('app.timeHelper')->getCurrentDay();
+        $orderPeriodFirstDay = strtotime($deliveryRhythmService->getOrderPeriodFirstDay($currentDay));
+        $orderPeriodLastDay = strtotime($deliveryRhythmService->getOrderPeriodLastDay($currentDay));
 
-            $dateFrom = strtotime('- '.$i * 7 . 'day', strtotime((new DeliveryRhythmService())->getOrderPeriodFirstDay(Configure::read('app.timeHelper')->getCurrentDay())));
-            $dateTo = strtotime('- '.$i * 7 . 'day', strtotime((new DeliveryRhythmService())->getOrderPeriodLastDay(Configure::read('app.timeHelper')->getCurrentDay())));
+        // one query for all order periods instead of one query per week
+        $orderDetailsCounts = $this->getOrderDetailsCountsByCreatedDay((int) date('Y') - 1 . '-01-01', $customerId);
+
+        $i = 1;
+        while(!empty($orderDetailsCounts) && $foundOrders < $ordersToLoad) {
+
+            $dateFrom = strtotime('- '.$i * 7 . 'day', $orderPeriodFirstDay);
+            $dateTo = strtotime('- '.$i * 7 . 'day', $orderPeriodLastDay);
 
             // stop trying to search for valid orders if year is two years ago
             // one year is not enough for usage in first weeks of january
@@ -379,11 +392,15 @@ class OrderDetailsTable extends AppTable
                 break;
             }
 
-            $orderDetails = $this->getOrderDetailQueryForPeriodAndCustomerId($dateFrom, $dateTo, $customerId);
+            $orderDetailsCount = array_sum(array_filter(
+                $orderDetailsCounts,
+                fn(string $day): bool => $day >= date('Y-m-d', $dateFrom) && $day <= date('Y-m-d', $dateTo),
+                ARRAY_FILTER_USE_KEY,
+            ));
 
-            if (count($orderDetails) > 0) {
-                $deliveryDay = Configure::read('app.timeHelper')->formatToDateShort(date('Y-m-d', (new DeliveryRhythmService())->getDeliveryDay($dateTo)));
-                $result[$deliveryDay] = __('Pickup_day') . ' ' . $deliveryDay . ' - ' . __('{0,plural,=1{1_product} other{#_products}}', [count($orderDetails)]);
+            if ($orderDetailsCount > 0) {
+                $deliveryDay = Configure::read('app.timeHelper')->formatToDateShort(date('Y-m-d', $deliveryRhythmService->getDeliveryDay($dateTo)));
+                $result[$deliveryDay] = __('Pickup_day') . ' ' . $deliveryDay . ' - ' . __('{0,plural,=1{1_product} other{#_products}}', [$orderDetailsCount]);
                 $foundOrders++;
             }
 
@@ -501,9 +518,36 @@ class OrderDetailsTable extends AppTable
     }
 
     /**
-     * @return list<\App\Model\Entity\OrderDetail>
+     * @return array<string, int> created day (Y-m-d) => number of order details of finished weekly rhythm carts
      */
-    public function getOrderDetailQueryForPeriodAndCustomerId(int $dateFrom, int $dateTo, int $customerId): array
+    private function getOrderDetailsCountsByCreatedDay(string $dateFrom, int $customerId): array
+    {
+        $this->joinOnlyFinishedWeeklyRhythmCarts();
+
+        $query = $this->find('all',
+        conditions: [
+            'OrderDetails.id_customer' => $customerId,
+            'OrderDetails.created >=' => $dateFrom . ' 00:00:00',
+        ],
+        contain: [
+            'CartProducts.Carts',
+            'Products',
+        ]);
+        $createdDay = 'DATE_FORMAT(OrderDetails.created, \'%Y-%m-%d\')';
+        $query->select([
+            'created_day' => $createdDay,
+            'order_details_count' => $query->func()->count('OrderDetails.id_order_detail'),
+        ]);
+        $query->groupBy($createdDay);
+
+        $result = [];
+        foreach ($query->disableHydration()->toArray() as $row) {
+            $result[$row['created_day']] = (int) $row['order_details_count'];
+        }
+        return $result;
+    }
+
+    private function joinOnlyFinishedWeeklyRhythmCarts(): void
     {
         $cartsAssociation = $this->getAssociation('CartProducts')->getAssociation('Carts');
         $cartsAssociation->setJoinType('INNER');
@@ -511,6 +555,14 @@ class OrderDetailsTable extends AppTable
             'Carts.cart_type' => Cart::TYPE_WEEKLY_RHYTHM,
             'Carts.status' => APP_OFF,
         ]);
+    }
+
+    /**
+     * @return list<\App\Model\Entity\OrderDetail>
+     */
+    public function getOrderDetailQueryForPeriodAndCustomerId(int $dateFrom, int $dateTo, int $customerId): array
+    {
+        $this->joinOnlyFinishedWeeklyRhythmCarts();
 
         $orderDetails = $this->find('all',
         conditions: [

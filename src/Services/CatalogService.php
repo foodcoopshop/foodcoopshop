@@ -76,43 +76,44 @@ class CatalogService
         ): array|int
     {
 
-        $cacheKey = join('_', [
-            'Catalog_getProducts',
+        // the count does not depend on page and order
+        $getCacheKey = fn(bool $countMode): string => join('_', [
+            $countMode ? 'Catalog_getProductsCount' : 'Catalog_getProducts',
             'categoryId-' . $categoryId,
             'isLoggedIn-' . ((int) ($this->identity !== null)),
             'fdc-' . (OrderCustomerService::isOrderForDifferentCustomerMode() || OrderCustomerService::isSelfServiceModeByUrl()),
             'fbnp-' . $filterByNewProducts,
-            'randomize-' . $randomize,
+            'randomize-' . ($countMode ? false : $randomize),
             'sopffdd-' . ($this->identity !== null ? $this->identity->show_only_products_for_next_week : 0),
             'keywords-' . substr(md5($keyword), 0, 10),
             'pId-' . $productId,
             'mId-' . $manufacturerId,
             'pIds-' . substr(md5(join(',', $productIds)), 0, 10),
             'gosp-' . $this->getOnlyStockProductsRespectingConfiguration($getOnlyStockProducts),
-            'page-' . $page,
-            'cm-' . $countMode,
+            'page-' . ($countMode ? 1 : $page),
             'date-' . date('Y-m-d'),
         ]);
-        $products = Cache::read($cacheKey);
+        $result = Cache::read($getCacheKey($countMode));
 
-        if ($products === null) {
+        if ($result === null) {
             $query = $this->getQuery($categoryId, $filterByNewProducts, $keyword, $productId, $getOnlyStockProducts, $manufacturerId, $randomize, $productIds);
             $products = $query->toArray();
             $products = $this->hideProductsWithActivatedDeliveryRhythmOrDeliveryBreak($products);
             $products = $this->removeProductIfAllAttributesRemovedDueToNoPurchasePrice($products);
             $products = $this->removeProductIfShowOnlyProductsForNextWeekEnabled($products);
-            $products = $this->addOrderedProductsTotalAmount($products);
+
+            // the count is also cached if the products are requested: avoids loading all products again for the pagination
+            $result = count($products);
+            Cache::write($getCacheKey(true), $result);
+
             if (!$countMode) {
                 $offset = $page * self::MAX_PRODUCTS_PER_PAGE - self::MAX_PRODUCTS_PER_PAGE;
-                $products = array_slice($products, $offset, self::MAX_PRODUCTS_PER_PAGE);
+                $result = array_slice($products, $offset, self::MAX_PRODUCTS_PER_PAGE);
+                $result = $this->addOrderedProductsTotalAmount($result);
+                Cache::write($getCacheKey(false), $result);
             }
-            Cache::write($cacheKey, $products);
         }
 
-        $result = $products;
-        if ($countMode) {
-            $result = count($products);
-        }
         return $result;
 
     }
@@ -621,16 +622,22 @@ class CatalogService
 
         $orderDetailsTable = TableRegistry::getTableLocator()->get('OrderDetails');
 
-        $deliveryRhytmService = new DeliveryRhythmService();
-        $i = -1;
+        $deliveryRhythmService = new DeliveryRhythmService();
+        $productIdsByPickupDay = [];
         foreach($products as $product) {
-            $i++;
-            $pickupDay = $deliveryRhytmService->getNextDeliveryDayForProduct($product);
+            $productIdsByPickupDay[$deliveryRhythmService->getNextDeliveryDayForProduct($product)][] = $product->id_product;
+        }
+        $totalAmounts = [];
+        foreach($productIdsByPickupDay as $pickupDay => $productIds) {
+            $totalAmounts += $orderDetailsTable->getTotalAmountsByProductIds((string) $pickupDay, $productIds);
+        }
+
+        foreach($products as $product) {
             if (empty($product->product_attributes)) {
-                $product->ordered_total_amount = $orderDetailsTable->getTotalOrderDetails($pickupDay, $product->id_product, 0);
+                $product->ordered_total_amount = $totalAmounts[$product->id_product][0] ?? null;
             } else {
-                foreach($product->product_attributes as &$attribute) {
-                    $attribute->ordered_total_amount = $orderDetailsTable->getTotalOrderDetails($pickupDay, $product->id_product, $attribute->id_product_attribute);
+                foreach($product->product_attributes as $attribute) {
+                    $attribute->ordered_total_amount = $totalAmounts[$product->id_product][$attribute->id_product_attribute] ?? null;
                 }
             }
         }
