@@ -48,6 +48,55 @@ class OrderDetailsControllerTest extends AppCakeTestCase
         $this->assertEquals(1, $result->result->products_picked_up);
     }
 
+    public function testEditForeignOrderDetailWithAdditionalOwnOrderDetailIdIsForbidden(): void
+    {
+        $ownOrderDetailId = 1;
+        $foreignOrderDetailId = 2;
+        $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
+        $ownOrderDetail = $orderDetailsTable->get($ownOrderDetailId);
+        $ownOrderDetail->id_customer = Configure::read('test.customerId');
+        $orderDetailsTable->saveOrFail($ownOrderDetail);
+        $oldForeignOrderDetail = $orderDetailsTable->get($foreignOrderDetailId);
+
+        $actions = [
+            'editProductPrice' => ['productPrice' => '66', 'editPriceReason' => '', 'sendEmailToCustomer' => 0],
+            'editProductAmount' => ['productAmount' => 1, 'editAmountReason' => ''],
+            'editProductQuantity' => ['productQuantity' => 66, 'doNotChangePrice' => 0],
+        ];
+        // order detail 1 belongs to customer and to a product of vegetable manufacturer, order detail 2 to neither of them
+        foreach (['loginAsCustomer', 'loginAsVegetableManufacturer'] as $login) {
+            $this->$login();
+            foreach ($actions as $action => $data) {
+                foreach ([$ownOrderDetailId, [$ownOrderDetailId]] as $orderDetailIds) {
+                    $this->ajaxPost('/admin/order-details/' . $action, $data + [
+                        'orderDetailId' => $foreignOrderDetailId,
+                        'orderDetailIds' => $orderDetailIds,
+                    ]);
+                    $this->assertAccessDeniedFlashMessage();
+                    $this->assertEquals($oldForeignOrderDetail->toArray(), $orderDetailsTable->get($foreignOrderDetailId)->toArray());
+                }
+            }
+        }
+    }
+
+    public function testEditOwnOrderDetailAsCustomerIsAllowed(): void
+    {
+        $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
+        $orderDetail = $orderDetailsTable->get(1);
+        $orderDetail->id_customer = Configure::read('test.customerId');
+        $orderDetailsTable->saveOrFail($orderDetail);
+
+        $this->loginAsCustomer();
+        $this->ajaxPost('/admin/order-details/editProductPrice', [
+            'orderDetailId' => 1,
+            'productPrice' => '2,50',
+            'editPriceReason' => '',
+            'sendEmailToCustomer' => 0,
+        ]);
+        $this->assertJsonOk();
+        $this->assertEquals(2.5, $orderDetailsTable->get(1)->total_price_tax_incl);
+    }
+
     /**
      * @param array<int|string> $customerIds
      */

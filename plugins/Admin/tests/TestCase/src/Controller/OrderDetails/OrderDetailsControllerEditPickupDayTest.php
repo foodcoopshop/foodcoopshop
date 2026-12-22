@@ -121,6 +121,30 @@ class OrderDetailsControllerEditPickupDayTest extends OrderDetailsControllerTest
         $this->assertDoesNotMatchRegularExpressionWithUnquotedString('Warum wurde der Abholtag geändert?', $email->getBodyHtml());
     }
 
+    public function testEditPickupDayReasonIsSanitized(): void
+    {
+        $this->loginAsSuperadmin();
+        $orderDetailIds = [$this->orderDetailIdA, $this->orderDetailIdB];
+        $reasons = [
+            '<b onclick="alert(1)">bold</b> <img src=x onerror=alert(1)><script>alert(1)</script>text' => '<b>bold</b> text',
+            '&lt;img src=x onerror=alert(1)&gt; text' => '&lt;img src=x onerror=alert(1)&gt; text',
+        ];
+        $i = 0;
+        foreach ($reasons as $reason => $expectedReason) {
+            $this->editPickupDayOfOrderDetails($orderDetailIds, '2018-09-07', $reason, true, false);
+            $this->assertJsonOk();
+            $this->runAndAssertQueue();
+            $this->assertMailContainsHtmlAt($i, '<b>"' . $expectedReason . '"</b>');
+            $actionLogs = $this->getTableLocator()->get('ActionLogs')->find()
+                ->where(['type' => 'order_detail_pickup_day_changed'])
+                ->orderByAsc('id')
+                ->all()
+                ->toList();
+            $this->assertStringContainsString('<b>"' . $expectedReason . '"</b>', $actionLogs[$i]->text);
+            $i++;
+        }
+    }
+
     /**
      * @param array<int|string> $orderDetailIds
      */

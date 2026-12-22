@@ -1147,6 +1147,31 @@ class ProductsControllerTest extends AppCakeTestCase
 
     }
 
+    public function testEditQuantityChangeReasonIsSanitized(): void
+    {
+        $this->loginAsVegetableManufacturer();
+        $reasons = [
+            '<b onclick="alert(1)">bold</b> <img src=x onerror=alert(1)><script>alert(1)</script>text' => '<b>bold</b> text',
+            '&lt;img src=x onerror=alert(1)&gt; text' => '&lt;img src=x onerror=alert(1)&gt; text',
+        ];
+        $quantity = 10;
+        foreach ($reasons as $reason => $expectedReason) {
+            $this->ajaxPost('/admin/products/editQuantity', [
+                'productId' => ProductsFixture::ID_ARTICHOKE,
+                'alwaysAvailable' => 0,
+                'quantity' => ++$quantity,
+                'defaultQuantityAfterSendingOrderLists' => 5,
+                'changeReason' => $reason,
+            ]);
+            $this->assertJsonOk();
+            $actionLog = $this->getTableLocator()->get('ActionLogs')->find()
+                ->where(['type' => 'product_quantity_changed'])
+                ->orderByDesc('id')
+                ->firstOrFail();
+            $this->assertStringContainsString('Änderungsgrund: <b>' . $expectedReason . '</b>.', $actionLog->text);
+        }
+    }
+
     public function testEditNameAsCustomerIsForbidden(): void
     {
         $this->loginAsCustomer();

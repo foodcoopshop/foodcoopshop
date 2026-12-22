@@ -5,6 +5,7 @@ namespace Admin\Traits\Products;
 
 use Cake\Core\Configure;
 use App\Services\ProductQuantityService;
+use App\Services\SanitizeService;
 use Cake\Http\Response;
 
 
@@ -145,7 +146,7 @@ trait EditQuantityTrait
 
             if (!empty($dirtyFieldsWithNewValues)) {
 
-                $changeReason = $this->getRequest()->getData('changeReason', '');
+                $changeReason = (new SanitizeService())->purifyBasicFormatting((string) $this->getRequest()->getData('changeReason'));
                 if ($changeReason != '') {
                     $dirtyFieldsWithNewValues[] = __('Reason_for_change') . ': <b>' . $changeReason . '</b>';
                 }

@@ -110,19 +110,21 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                 /*
                  * START customer/manufacturer OWNER check
                  * param orderDetailId / orderDetailIds is passed via ajaxCall
+                 * all passed ids need to be checked, an action may use any of them
                  */
-                if (!empty($request->getData('orderDetailIds'))) {
-                    foreach ((array) $request->getData('orderDetailIds') as $orderDetailId) {
-                        if (!$this->checkOrderDetailIdAccess((int) $orderDetailId, $identity)) {
-                            return false;
-                        }
-                    }
-                    return true;
-                }
+                $orderDetailIds = (array) $request->getData('orderDetailIds');
                 if (!empty($request->getData('orderDetailId'))) {
-                    return $this->checkOrderDetailIdAccess((int) $request->getData('orderDetailId'), $identity);
+                    $orderDetailIds[] = $request->getData('orderDetailId');
                 }
-                return false;
+                if (empty($orderDetailIds)) {
+                    return false;
+                }
+                foreach ($orderDetailIds as $orderDetailId) {
+                    if (!is_scalar($orderDetailId) || !$this->checkOrderDetailIdAccess((int) $orderDetailId, $identity)) {
+                        return false;
+                    }
+                }
+                return true;
             case 'index':
                 if ($identity->isCustomer() && !Configure::read('app.isCustomerAllowedToViewOwnOrders')) {
                     return false;

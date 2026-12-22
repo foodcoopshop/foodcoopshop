@@ -6,6 +6,7 @@ namespace Admin\Traits\OrderDetails;
 use Cake\Core\Configure;
 use App\Mailer\AppMailer;
 use App\Model\Entity\OrderDetail;
+use App\Services\SanitizeService;
 use Cake\Http\Response;
 
 /**
@@ -32,7 +33,7 @@ trait EditPickupDayTrait
         $orderDetailIds = $this->getRequest()->getData('orderDetailIds');
         $pickupDay = $this->getRequest()->getData('pickupDay');
         $pickupDay = Configure::read('app.timeHelper')->formatToDbFormatDate($pickupDay);
-        $editPickupDayReason = htmlspecialchars_decode(strip_tags(trim($this->getRequest()->getData('editPickupDayReason')), '<strong><b>'));
+        $editPickupDayReason = (new SanitizeService())->purifyBasicFormatting((string) $this->getRequest()->getData('editPickupDayReason'));
         $sendEmail = (bool) $this->getRequest()->getData('sendEmail');
         $resetOrderState = (bool) $this->getRequest()->getData('resetOrderState');
 
