@@ -142,6 +142,7 @@ class FeedbacksController extends AdminAppController
                 $this->getRequest()->getData(),
                 [
                     'validate' => 'edit',
+                    'associated' => [],
                 ],
             );
         } else {
@@ -150,6 +151,7 @@ class FeedbacksController extends AdminAppController
                 $this->getRequest()->getData(),
                 [
                     'validate' => 'edit',
+                    'associated' => [],
                 ],
             );
         }

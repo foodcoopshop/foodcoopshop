@@ -41,7 +41,9 @@ trait ChangePasswordTrait
             $customer,
             $this->getRequest()->getData(),
             [
-                'validate' => 'changePassword'
+                'validate' => 'changePassword',
+                'fields' => [],
+                'associated' => [],
             ]
         );
 

@@ -18,4 +18,15 @@ namespace App\Model\Entity;
  */
 class Address extends AppEntity
 {
+
+    /**
+     * @var array<string, bool>
+     */
+    protected array $_accessible = [
+        '*' => true,
+        'id_address' => false,
+        'id_customer' => false,
+        'id_manufacturer' => false,
+    ];
+
 }

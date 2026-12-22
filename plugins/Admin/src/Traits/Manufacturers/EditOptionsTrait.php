@@ -103,7 +103,11 @@ trait EditOptionsTrait
         }
 
         // fields like "active" or "variable_member_fee" are not accessible for manufacturers (see Manufacturer::$_accessible)
-        $accessibleFields = Manufacturer::getAccessibleFieldsForAdmins(!$this->identity->isManufacturer());
+        $accessibleFields = Manufacturer::getAccessibleFieldsForAdmins(!$this->identity->isManufacturer()) + [
+            'customer' => false,
+            'address_manufacturer' => false,
+            'invoices' => false,
+        ];
 
         $sanitizeService = new SanitizeService();
         $this->setRequest($this->getRequest()->withParsedBody($sanitizeService->trimRecursive($this->getRequest()->getData())));
@@ -114,6 +118,7 @@ trait EditOptionsTrait
             $this->getRequest()->getData(),
             [
                 'validate' => 'editOptions',
+                'associated' => [],
                 'accessibleFields' => $accessibleFields,
             ]
         );
@@ -170,6 +175,7 @@ trait EditOptionsTrait
                 $manufacturer,
                 $this->getRequest()->getData(),
                 [
+                    'associated' => [],
                     'accessibleFields' => $accessibleFields,
                 ]
             );

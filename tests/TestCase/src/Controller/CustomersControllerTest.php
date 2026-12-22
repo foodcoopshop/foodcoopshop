@@ -19,7 +19,9 @@ use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\LoginTrait;
 use Cake\Core\Configure;
+use App\Model\Entity\Address;
 use App\Model\Entity\Customer;
+use App\Model\Entity\Payment;
 
 class CustomersControllerTest extends AppCakeTestCase
 {
@@ -471,6 +473,145 @@ class CustomersControllerTest extends AppCakeTestCase
 
         $this->assertNotEquals($oldCustomer->passwd, $newCustomer->passwd);
 
+    }
+
+    public function testChangePasswordIgnoresAdditionalFieldsAndAssociations(): void
+    {
+        $customerId = (int) Configure::read('test.customerId');
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $paymentsTable = $this->getTableLocator()->get('Payments');
+        $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
+        $oldCustomer = $customersTable->get($customerId);
+        $oldPaymentsCount = $paymentsTable->find()->count();
+        $oldOrderDetail = $orderDetailsTable->find()->firstOrFail();
+        $this->assertNotEquals($customerId, $oldOrderDetail->id_customer);
+
+        $this->loginAsCustomer();
+        $this->postWithoutFormProtection($this->Slug->getChangePassword(), [
+            'Customers' => [
+                'passwd_old' => 'foodcoopshop',
+                'passwd_1' => '12345678',
+                'passwd_2' => '12345678',
+                'firstname' => '<script>alert(1)</script>',
+                'email' => Configure::read('test.loginEmailVegetableManufacturer'),
+                'payments' => [
+                    ['type' => Payment::TYPE_PRODUCT, 'amount' => 9999, 'status' => APP_ON, 'approval' => APP_ON],
+                ],
+                'active_order_details' => [
+                    ['id_order_detail' => $oldOrderDetail->id_order_detail, 'total_price_tax_incl' => 777],
+                ],
+            ],
+            'id_customer' => $customerId,
+        ]);
+        $this->assertFlashMessage('Dein neues Passwort wurde erfolgreich gespeichert.');
+
+        $newCustomer = $customersTable->get($customerId);
+        $this->assertNotEquals($oldCustomer->passwd, $newCustomer->passwd);
+        $this->assertEquals($oldCustomer->firstname, $newCustomer->firstname);
+        $this->assertEquals($oldCustomer->email, $newCustomer->email);
+        $this->assertEquals($oldPaymentsCount, $paymentsTable->find()->count());
+        $newOrderDetail = $orderDetailsTable->get($oldOrderDetail->id_order_detail);
+        $this->assertEquals($oldOrderDetail->id_customer, $newOrderDetail->id_customer);
+        $this->assertEquals($oldOrderDetail->total_price_tax_incl, $newOrderDetail->total_price_tax_incl);
+    }
+
+    public function testProfileIgnoresAddressKeys(): void
+    {
+        $customerId = (int) Configure::read('test.customerId');
+        $foreignAddress = $this->getAddressByEmail(Configure::read('test.loginEmailSuperadmin'));
+        $ownAddress = $this->getAddressByEmail(Configure::read('test.loginEmailCustomer'));
+        $keys = [
+            'id_address' => $foreignAddress->id_address,
+            'id_customer' => $foreignAddress->id_customer,
+            'id_manufacturer' => 4,
+        ];
+
+        $this->loginAsCustomer();
+        // the marshaller merges data nested in the table alias
+        foreach ([$keys, ['AddressCustomers' => $keys]] as $i => $additionalData) {
+            $city = 'New City ' . $i;
+            $this->postWithoutFormProtection($this->Slug->getCustomerProfile(), $this->getProfileData($city, $ownAddress->email, $additionalData));
+            $this->assertFlashMessage('Dein Profil wurde geändert.');
+
+            $newOwnAddress = $this->getAddressByEmail($ownAddress->email);
+            $this->assertEquals($city, $newOwnAddress->city);
+            $this->assertEquals($ownAddress->id_address, $newOwnAddress->id_address);
+            $this->assertEquals($customerId, $newOwnAddress->id_customer);
+            $this->assertEquals(0, $newOwnAddress->id_manufacturer);
+            $this->assertEquals($foreignAddress->toArray(), $this->getAddressByEmail($foreignAddress->email)->toArray());
+        }
+        $this->assertFalse($this->getTableLocator()->get('Customers')->get($customerId)->isManufacturer());
+    }
+
+    public function testProfileEmailOfManufacturerIsRejectedWithPassedAddressId(): void
+    {
+        $customerId = (int) Configure::read('test.customerId');
+        $manufacturerEmail = Configure::read('test.loginEmailVegetableManufacturer');
+        $manufacturerAddress = $this->getAddressByEmail($manufacturerEmail);
+
+        $this->loginAsCustomer();
+        $this->postWithoutFormProtection($this->Slug->getCustomerProfile(), $this->getProfileData('New City', $manufacturerEmail, [
+            'id_address' => $manufacturerAddress->id_address,
+        ]));
+
+        $customer = $this->getTableLocator()->get('Customers')->get($customerId);
+        $this->assertEquals(Configure::read('test.loginEmailCustomer'), $customer->email);
+        $this->assertFalse($customer->isManufacturer());
+    }
+
+    /**
+     * @param array<string, mixed> $additionalAddressData
+     * @return array<string, mixed>
+     */
+    private function getProfileData(string $city, string $email, array $additionalAddressData): array
+    {
+        return [
+            'Customers' => [
+                'firstname' => 'Demo',
+                'lastname' => 'Mitglied',
+                'address_customer' => [
+                    'email' => $email,
+                    'address1' => 'Demostrasse 4',
+                    'postcode' => '4644',
+                    'city' => $city,
+                    'phone_mobile' => '0664000000000',
+                ] + $additionalAddressData,
+            ],
+            'referer' => '/',
+        ];
+    }
+
+    private function getAddressByEmail(string $email): Address
+    {
+        $addressesTable = $this->getTableLocator()->get('Addresses');
+        /** @var Address $address */
+        $address = $addressesTable->find('all',
+            conditions: [
+                $addressesTable->aliasField('email') => $email,
+            ],
+        )->firstOrFail();
+        return $address;
+    }
+
+    public function testProfileEmailOutsideOfValidatedAddressIsIgnored(): void
+    {
+        $customerId = (int) Configure::read('test.customerId');
+        $customerEmail = Configure::read('test.loginEmailCustomer');
+        $manufacturerEmail = Configure::read('test.loginEmailVegetableManufacturer');
+
+        $this->loginAsCustomer();
+        $ownAddress = $this->getProfileData('New City', $customerEmail, [])['Customers']['address_customer'];
+        $requests = [
+            ['email' => $manufacturerEmail] + $this->getProfileData('New City', $customerEmail, []),
+            ['address_customer' => $ownAddress] + $this->getProfileData('New City', $manufacturerEmail, []),
+            $this->getProfileData('New City', $manufacturerEmail, ['AddressCustomers' => $ownAddress]),
+        ];
+        foreach ($requests as $data) {
+            $this->postWithoutFormProtection($this->Slug->getCustomerProfile(), $data);
+            $customer = $this->getTableLocator()->get('Customers')->get($customerId);
+            $this->assertEquals($customerEmail, $customer->email);
+            $this->assertFalse($customer->isManufacturer());
+        }
     }
 
 }

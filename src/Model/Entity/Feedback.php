@@ -18,4 +18,15 @@ namespace App\Model\Entity;
  */
 class Feedback extends AppEntity
 {
+
+    /**
+     * @var array<string, bool>
+     */
+    protected array $_accessible = [
+        '*' => true,
+        'id' => false,
+        'customer_id' => false,
+        'customer' => false,
+    ];
+
 }

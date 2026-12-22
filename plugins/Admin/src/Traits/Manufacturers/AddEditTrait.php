@@ -139,9 +139,9 @@ trait AddEditTrait
 
             $customersTable = $this->getTableLocator()->get('Customers');
             $customerData = [
-                'email' => $this->getRequest()->getData('Manufacturers.address_manufacturer.email'),
-                'firstname' => $this->getRequest()->getData('Manufacturers.address_manufacturer.firstname'),
-                'lastname' => $this->getRequest()->getData('Manufacturers.address_manufacturer.lastname'),
+                'email' => $manufacturer->address_manufacturer->email,
+                'firstname' => $manufacturer->address_manufacturer->firstname,
+                'lastname' => $manufacturer->address_manufacturer->lastname,
                 'active' => APP_ON
             ];
             $customerOptions = ['accessibleFields' => ['active' => true]];

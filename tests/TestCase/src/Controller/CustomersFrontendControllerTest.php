@@ -465,6 +465,66 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $this->assertEquals(Customer::SELLING_PRICE, $customer->shopping_price);
     }
 
+    public function testRegistrationIgnoresAddressKeys(): void
+    {
+        $addressesTable = $this->getTableLocator()->get('Addresses');
+        $getForeignAddress = fn() => $addressesTable->find('all',
+            conditions: [
+                $addressesTable->aliasField('id_customer') => Configure::read('test.superadminId'),
+            ],
+        )->firstOrFail();
+        $foreignAddress = $getForeignAddress();
+
+        $data = $this->registrationDataEmpty;
+        $data['antiSpam'] = 4;
+        $data['Customers']['address_customer']['id_address'] = $foreignAddress->id_address;
+        $data['Customers']['address_customer']['id_customer'] = $foreignAddress->id_customer;
+        $data['Customers']['address_customer']['id_manufacturer'] = 4;
+
+        // json requests skip the form protection component, so added fields reach the controller
+        $this->_securityToken = false;
+        $this->configRequest([
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+        ]);
+        $customer = $this->saveAndCheckValidCustomer($data, 'new-foodcoopshop-member-4@mailinator.com');
+
+        $this->assertFalse($customer->isManufacturer());
+        $this->assertNotEquals($foreignAddress->id_address, $customer->address_customer->id_address);
+        $this->assertEquals($customer->id_customer, $customer->address_customer->id_customer);
+        $this->assertEquals(0, $customer->address_customer->id_manufacturer);
+        $this->assertEquals($foreignAddress->toArray(), $getForeignAddress()->toArray());
+    }
+
+    public function testRegistrationEmailOutsideOfValidatedAddressIsIgnored(): void
+    {
+        $manufacturerEmail = Configure::read('test.loginEmailVegetableManufacturer');
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customersCount = $customersTable->find()->where(['email' => $manufacturerEmail])->count();
+
+        $email = 'new-foodcoopshop-member-5@mailinator.com';
+        $this->postWithoutFormProtection($this->Slug->getRegistration(), [
+            'email' => $manufacturerEmail,
+            'antiSpam' => 4,
+            'Customers' => [
+                'firstname' => 'John',
+                'lastname' => 'Doe',
+                'terms_of_use_accepted_date_checkbox' => 1,
+                'address_customer' => [
+                    'email' => $email,
+                    'address1' => 'Mainstreet 1',
+                    'postcode' => '4644',
+                    'city' => 'Scharnstein',
+                    'phone_mobile' => '+436989898',
+                ],
+            ],
+        ]);
+
+        $this->assertEquals(1, $customersTable->find()->where(['email' => $email])->count());
+        $this->assertEquals($customersCount, $customersTable->find()->where(['email' => $manufacturerEmail])->count());
+    }
+
     public function testLoginPageEscapesRedirectWhenSignedIn(): void
     {
         $this->loginAsCustomer();

@@ -16,6 +16,6 @@ namespace App\Model\Entity;
  * @copyright     Copyright (c) Mario Rothauer, https://www.rothauer-it.com
  * @link          https://www.foodcoopshop.com
  */
-class AddressCustomer extends AppEntity
+class AddressCustomer extends Address
 {
 }

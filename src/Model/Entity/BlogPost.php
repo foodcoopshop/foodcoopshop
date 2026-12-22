@@ -18,4 +18,16 @@ namespace App\Model\Entity;
  */
 class BlogPost extends AppEntity
 {
+
+    /**
+     * @var array<string, bool>
+     */
+    protected array $_accessible = [
+        '*' => true,
+        'id_blog_post' => false,
+        'id_customer' => false,
+        'customer' => false,
+        'manufacturer' => false,
+    ];
+
 }

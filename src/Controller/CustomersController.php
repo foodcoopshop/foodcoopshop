@@ -420,6 +420,7 @@ class CustomersController extends FrontendController
                 if ($customer->hasErrors()) {
                     $this->Flash->error(__('Errors_while_saving!'));
                 } else {
+                    $customer->email = $customer->address_customer->email;
                     $newCustomer = $customersTable->save(
                         $customer,
                         [

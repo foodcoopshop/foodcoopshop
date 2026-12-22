@@ -35,5 +35,19 @@ trait AppIntegrationTestTrait
         $this->post($url, $data);
     }
 
+    /**
+     * @param array<mixed> $data
+     */
+    public function postWithoutFormProtection(string $url, array $data): void
+    {
+        $this->_securityToken = false;
+        $this->configRequest([
+            'headers' => [
+                'Accept' => 'application/json',
+            ],
+        ]);
+        $this->post($url, $data);
+    }
+
 }
 ?>

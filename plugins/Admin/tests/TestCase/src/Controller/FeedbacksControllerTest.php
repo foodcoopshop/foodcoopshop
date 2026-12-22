@@ -139,4 +139,41 @@ class FeedbacksControllerTest extends AppCakeTestCase
         );
     }
 
+    public function testMyFeedbackIgnoresKeysAndAssociations(): void
+    {
+        $customerId = (int) Configure::read('test.customerId');
+        $feedbacksTable = $this->getTableLocator()->get('Feedbacks');
+        $customersTable = $this->getTableLocator()->get('Customers');
+
+        $this->loginAsMeatManufacturer();
+        $this->doPostMyFeedbackForm('This is foreign feedback', 10, false);
+        $foreignFeedback = $feedbacksTable->find()->where(['customer_id' => Configure::read('test.meatManufacturerId')])->firstOrFail();
+
+        $this->loginAsCustomer();
+        $customersCount = $customersTable->find()->count();
+        // first request adds, second request edits the feedback
+        foreach (['This is my feedback', 'This is my changed feedback'] as $text) {
+            $this->postWithoutFormProtection($this->Slug->getMyFeedbackForm(), [
+                'Feedbacks' => [
+                    'text' => $text,
+                    'privacy_type' => 10,
+                    'id' => $foreignFeedback->id,
+                    'customer_id' => $foreignFeedback->customer_id,
+                    'customer' => [
+                        'email' => Configure::read('test.loginEmailVegetableManufacturer'),
+                    ],
+                ],
+                'referer' => '/',
+            ]);
+            $ownFeedbacks = $feedbacksTable->find()->where(['customer_id' => $customerId])->all()->toList();
+            $this->assertCount(1, $ownFeedbacks);
+            $this->assertEquals($text, $ownFeedbacks[0]->text);
+            $this->assertEquals('This is foreign feedback', $feedbacksTable->get($foreignFeedback->id)->text);
+            $this->assertEquals($customersCount, $customersTable->find()->count());
+            $customer = $customersTable->get($customerId);
+            $this->assertEquals(Configure::read('test.loginEmailCustomer'), $customer->email);
+            $this->assertFalse($customer->isManufacturer());
+        }
+    }
+
 }

@@ -96,6 +96,7 @@ trait EditTrait
             $this->set('customer', $customer);
             return $this->render('edit');
         } else {
+            $customer->email = $customer->address_customer->email;
             $customersTable->save(
                 $customer,
                 [

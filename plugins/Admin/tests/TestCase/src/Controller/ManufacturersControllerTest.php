@@ -248,6 +248,60 @@ class ManufacturersControllerTest extends AppCakeTestCase
         $this->assertEquals(APP_OFF, $manufacturer->anonymize_customers);
     }
 
+    public function testMyOptionsIgnoresAssociations(): void
+    {
+        $manufacturerId = 5;
+        $invoicesTable = $this->getTableLocator()->get('Invoices');
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $manufacturersTable = $this->getTableLocator()->get('Manufacturers');
+        $invoicesCount = $invoicesTable->find()->count();
+        $customersCount = $customersTable->find()->count();
+        $getManufacturer = fn() => $manufacturersTable->get($manufacturerId, contain: ['AddressManufacturers']);
+        $oldManufacturer = $getManufacturer();
+
+        $this->loginAsVegetableManufacturer();
+        $this->postWithoutFormProtection($this->Slug->getManufacturerMyOptions(), [
+            'Manufacturers' => [
+                'send_ordered_product_deleted_notification' => 1,
+                'min_order_value' => 7,
+                'invoices' => [
+                    ['invoice_number' => 'FAKE-1', 'filename' => '/x.pdf'],
+                ],
+                'customer' => ['firstname' => 'New', 'email' => 'new@mailinator.com'],
+                'address_manufacturer' => ['firstname' => 'New', 'lastname' => 'Name', 'email' => 'new@mailinator.com'],
+            ],
+            'referer' => '/',
+        ]);
+
+        $newManufacturer = $getManufacturer();
+        $this->assertEquals(7, $newManufacturer->min_order_value);
+        $this->assertEquals($oldManufacturer->id_customer, $newManufacturer->id_customer);
+        $this->assertEquals($oldManufacturer->address_manufacturer->toArray(), $newManufacturer->address_manufacturer->toArray());
+        $this->assertEquals($invoicesCount, $invoicesTable->find()->count());
+        $this->assertEquals($customersCount, $customersTable->find()->count());
+    }
+
+    public function testProfileEmailOutsideOfValidatedAddressIsIgnored(): void
+    {
+        $customerId = Configure::read('test.vegetableManufacturerId');
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $ownEmail = $customersTable->get($customerId)->email;
+        $address = ['firstname' => 'Demo', 'lastname' => 'Hersteller', 'email' => $ownEmail];
+
+        $this->loginAsVegetableManufacturer();
+        $this->postWithoutFormProtection($this->Slug->getManufacturerProfile(), [
+            'address_manufacturer' => $address,
+            'Manufacturers' => [
+                'name' => 'Demo Gemüse-Hersteller',
+                'homepage' => '',
+                'address_manufacturer' => ['email' => Configure::read('test.loginEmailMeatManufacturer')] + $address,
+            ],
+            'referer' => '/',
+        ]);
+        $this->assertResponseCode(302);
+        $this->assertEquals($ownEmail, $customersTable->get($customerId)->email);
+    }
+
     public function testEditOptionsNoDeliveryDays(): void
     {
         $this->loginAsSuperadmin();

@@ -99,12 +99,6 @@ class BlogPostsController extends AdminAppController
         $this->setRequest($this->getRequest()->withParsedBody($sanitizeService->trimRecursive($this->getRequest()->getData())));
         $this->setRequest($this->getRequest()->withParsedBody($sanitizeService->stripTagsAndPurifyRecursive($this->getRequest()->getData(), ['content'])));
 
-        $this->setRequest($this->getRequest()->withData('BlogPosts.id_customer', $this->identity->getId()));
-
-        if ($this->identity->isManufacturer()) {
-            $this->setRequest($this->getRequest()->withData('BlogPosts.id_manufacturer', $this->identity->getManufacturerId()));
-        }
-
         if (!$this->getRequest()->getData('BlogPosts.update_modified_field') && !$this->identity->isManufacturer() && $isEditMode) {
             $blogPostsTable->removeBehavior('Timestamp');
         }
@@ -113,7 +107,17 @@ class BlogPostsController extends AdminAppController
             $this->getRequest()->withData('BlogPosts.show_on_start_page_until',
             Date::createFromFormat(Configure::read('app.timeHelper')->getI18Format('DatabaseAlt'), Configure::read('app.timeHelper')->formatToDbFormatDate($this->getRequest()->getData('BlogPosts.show_on_start_page_until')))
         ));
-        $blogPost = $blogPostsTable->patchEntity($blogPost, $this->getRequest()->getData());
+        $blogPost = $blogPostsTable->patchEntity(
+            $blogPost,
+            $this->getRequest()->getData(),
+            [
+                'associated' => [],
+            ]
+        );
+        $blogPost->id_customer = $this->identity->getId();
+        if ($this->identity->isManufacturer()) {
+            $blogPost->id_manufacturer = $this->identity->getManufacturerId();
+        }
 
         if ($blogPost->hasErrors()) {
             $this->Flash->error(__('Errors_while_saving!_admin'));

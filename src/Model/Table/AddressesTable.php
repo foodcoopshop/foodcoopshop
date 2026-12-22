@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace App\Model\Table;
 
+use ArrayObject;
+use Cake\Event\EventInterface;
+
 /**
  * FoodCoopShop - The open source software for your foodcoop
  *
@@ -27,6 +30,16 @@ class AddressesTable extends AppTable
         $this->setTable('address');
         parent::initialize($config);
         $this->setPrimaryKey('id_address');
+    }
+
+    /**
+     * @param EventInterface<\App\Model\Table\AddressesTable> $event
+     * @param ArrayObject<string, mixed> $data
+     * @param ArrayObject<string, mixed> $options
+     */
+    public function beforeMarshal(EventInterface $event, ArrayObject $data, ArrayObject $options): void
+    {
+        unset($data['id_address']);
     }
 
 }
