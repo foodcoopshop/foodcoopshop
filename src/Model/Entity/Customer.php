@@ -144,7 +144,7 @@ class Customer extends AppEntity implements IdentityInterface
         }
 
         if ($this->is_company) {
-            $name = $this->firstname;
+            $name = (string) $this->firstname;
         }
 
         return $name;

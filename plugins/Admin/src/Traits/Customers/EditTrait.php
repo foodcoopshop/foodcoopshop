@@ -75,6 +75,13 @@ trait EditTrait
         $this->setRequest($this->getRequest()->withParsedBody($sanitizeService->trimRecursive($this->getRequest()->getData())));
         $this->setRequest($this->getRequest()->withParsedBody($sanitizeService->stripTagsAndPurifyRecursive($this->getRequest()->getData())));
 
+        // validation of the company name needs both fields, even if they were not submitted
+        foreach (['firstname', 'is_company'] as $field) {
+            if ($this->getRequest()->getData('Customers.' . $field) === null) {
+                $this->setRequest($this->getRequest()->withData('Customers.' . $field, $customer->get($field)));
+            }
+        }
+
         $this->setRequest($this->getRequest()->withData('Customers.email', $this->getRequest()->getData('Customers.address_customer.email')));
         $this->setRequest($this->getRequest()->withData('Customers.address_customer.firstname', $this->getRequest()->getData('Customers.firstname')));
         $this->setRequest($this->getRequest()->withData('Customers.address_customer.lastname', $this->getRequest()->getData('Customers.lastname')));

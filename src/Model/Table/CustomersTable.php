@@ -100,6 +100,11 @@ class CustomersTable extends AppTable
     public function validationEdit(Validator $validator): Validator
     {
         $validator->notEmptyString('firstname', __('Please_enter_your_first_name.'));
+        $validator->add('firstname', 'companyNameLength', [
+            'rule' => ['minLength', 5],
+            'on' => fn(array $context): bool => !empty($context['data']['is_company']),
+            'message' => __('Please_enter_at_least_{0}_characters.', [5]),
+        ]);
         $validator
         ->add('lastname', 'custom', [
             'rule'=>  function ($value, $context) {

@@ -614,4 +614,36 @@ class CustomersControllerTest extends AppCakeTestCase
         }
     }
 
+    public function testProfileCompanyNameNeedsAtLeastFiveCharacters(): void
+    {
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customerId = (int) Configure::read('test.customerId');
+        $this->loginAsCustomer();
+        $data = $this->getProfileData('New City', Configure::read('test.loginEmailCustomer'), []);
+
+        $data['Customers']['is_company'] = 1;
+        $data['Customers']['firstname'] = 'Firm';
+        $this->postWithoutFormProtection($this->Slug->getCustomerProfile(), $data);
+        $this->assertNotEquals('Firm', $customersTable->get($customerId)->firstname);
+
+        // is_company was not submitted
+        $customersTable->updateAll(['is_company' => 1], ['id_customer' => $customerId]);
+        unset($data['Customers']['is_company']);
+        $this->postWithoutFormProtection($this->Slug->getCustomerProfile(), $data);
+        $this->assertNotEquals('Firm', $customersTable->get($customerId)->firstname);
+
+        // firstname was not submitted
+        $customersTable->updateAll(['is_company' => 0, 'firstname' => 'e'], ['id_customer' => $customerId]);
+        unset($data['Customers']['firstname']);
+        $data['Customers']['is_company'] = 1;
+        $this->postWithoutFormProtection($this->Slug->getCustomerProfile(), $data);
+        $this->assertFalse((bool) $customersTable->get($customerId)->is_company);
+
+        $data['Customers']['firstname'] = 'Firma';
+        $this->postWithoutFormProtection($this->Slug->getCustomerProfile(), $data);
+        $customer = $customersTable->get($customerId);
+        $this->assertEquals('Firma', $customer->firstname);
+        $this->assertTrue((bool) $customer->is_company);
+    }
+
 }

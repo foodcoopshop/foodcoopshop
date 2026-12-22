@@ -365,6 +365,26 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $this->assertResponseContains('Bitte akzeptiere die Nutzungsbedingungen.');
     }
 
+    public function testRegistrationWithTooShortCompanyName(): void
+    {
+        $this->registrationDataEmpty['antiSpam'] = 4;
+        $this->addValidRegistrationData();
+        $customers = $this->registrationDataEmpty['Customers'] ?? null;
+        $this->assertIsArray($customers);
+        $customers['is_company'] = true;
+        $customers['firstname'] = 'Firm';
+        $this->registrationDataEmpty['Customers'] = $customers;
+        $this->addCustomer($this->registrationDataEmpty);
+        $this->assertResponseContains('Bitte gib mindestens 5 Zeichen ein.');
+        // invalid firstname is not set in entity, DebugKit reads all virtual fields
+        $this->assertSame('', $this->viewVariable('customer')->name);
+
+        $customers['is_company'] = false;
+        $this->registrationDataEmpty['Customers'] = $customers;
+        $this->addCustomer($this->registrationDataEmpty);
+        $this->assertResponseNotContains('Bitte gib mindestens 5 Zeichen ein.');
+    }
+
     public function testRegistrationWithCompanyUserActive(): void
     {
         $this->registrationDataEmpty['antiSpam'] = 4;
@@ -374,7 +394,7 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $customers['is_company'] = true;
         $this->registrationDataEmpty['Customers'] = $customers;
         $email = 'new-foodcoopshop-member-1@mailinator.com';
-        $this->saveAndCheckValidCustomer($this->registrationDataEmpty, $email);
+        $this->saveAndCheckValidCustomer($this->registrationDataEmpty, $email, 'Firma');
         $customersTable = $this->getTableLocator()->get('Customers');
         $customer = $customersTable->find('all',
             conditions: [
@@ -574,10 +594,9 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
     /**
      * @param array<string, mixed> $data
      */
-    private function saveAndCheckValidCustomer(array $data, string $email): Customer
+    private function saveAndCheckValidCustomer(array $data, string $email, string $customerFirstname = 'John'): Customer
     {
 
-        $customerFirstname = '  John  ';
         $customerLastname = '<b>Doe</b>';
         $customerCity = 'Scharnstein';
         $customerAddressEmail = $email;
@@ -592,7 +611,7 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $addressCustomer = $customers['address_customer'] ?? null;
         $this->assertIsArray($addressCustomer);
 
-        $customers['firstname'] = $customerFirstname;
+        $customers['firstname'] = '  ' . $customerFirstname . '  ';
         $customers['lastname'] = $customerLastname;
         $customers['terms_of_use_accepted_date_checkbox'] = 1;
         $addressCustomer['email'] = $customerAddressEmail;
@@ -623,13 +642,13 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $this->assertEquals(false, (bool) $customer->active);
         $this->assertEquals(Customer::GROUP_MEMBER, $customer->id_default_group);
         $this->assertEquals($customerAddressEmail, $customer->email);
-        $this->assertEquals('John', $customer->firstname);
+        $this->assertEquals($customerFirstname, $customer->firstname);
         $this->assertEquals('Doe', $customer->lastname);
         $this->assertEquals(1, $customer->email_order_reminder_enabled);
         $this->assertEquals(date('Y-m-d'), $customer->terms_of_use_accepted_date->i18nFormat(Configure::read('DateFormat.Database')));
 
         // check address record
-        $this->assertEquals('John', $customer->address_customer->firstname);
+        $this->assertEquals($customerFirstname, $customer->address_customer->firstname);
         $this->assertEquals('Doe', $customer->address_customer->lastname);
         $this->assertEquals($customerAddressEmail, $customer->address_customer->email);
         $this->assertEquals($customerAddress1, $customer->address_customer->address1);
