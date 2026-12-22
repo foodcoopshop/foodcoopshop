@@ -5,6 +5,7 @@ services:
   php-nginx:
     build: .
     container_name: fcs.php
+    mem_limit: 6g
     restart: unless-stopped
     user: ${CURRENT_UID}
     environment:
