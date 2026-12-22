@@ -37,7 +37,7 @@ class ProductsPolicy implements RequestPolicyInterface
             return false;
         }
 
-        if (!$this->productAttributeBelongsToProduct($request)) {
+        if (!$this->productAttributeBelongsToProduct($request) || !$this->compositeProductIdsAreValid($request)) {
             return false;
         }
 
@@ -130,6 +130,19 @@ class ProductsPolicy implements RequestPolicyInterface
             'ProductAttributes.id_product' => (int) $productId,
             'ProductAttributes.id_product_attribute' => (int) $productAttributeId,
         ]);
+    }
+
+    protected function compositeProductIdsAreValid(ServerRequest $request): bool
+    {
+        $productsTable = TableRegistry::getTableLocator()->get('Products');
+        foreach (['productId', 'productIds', 'objectId'] as $field) {
+            foreach ((array) $request->getData($field) as $compositeProductId) {
+                if (!is_scalar($compositeProductId) || !$productsTable->isAttributeOfProduct((string) $compositeProductId)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     protected function productExists(ServerRequest $request): bool

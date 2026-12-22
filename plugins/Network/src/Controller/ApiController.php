@@ -111,6 +111,9 @@ class ApiController extends Controller
             if (!$manufacturerIsOwner) {
                 throw new \Exception('the product' . $productIds['productId'] . ' is not associated with manufacturer ' . $this->identity->getManufacturerName());
             }
+            if (!$productsTable->isAttributeOfProduct($product['remoteProductId'])) {
+                throw new \Exception('the attribute ' . $productIds['attributeId'] . ' is not associated with product ' . $productIds['productId']);
+            }
 
             if ($productIds['attributeId'] == 0) {
                 $products[] = $product;

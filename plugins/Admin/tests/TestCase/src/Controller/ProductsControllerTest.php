@@ -349,6 +349,38 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->assertAccessDeniedFlashMessage();
     }
 
+    public function testEditForeignAttributeWithOwnProductIdIsForbidden(): void
+    {
+        $productAttributesTable = $this->getTableLocator()->get('ProductAttributes');
+        $depositsTable = $this->getTableLocator()->get('DepositProducts');
+        $unitsTable = $this->getTableLocator()->get('Units');
+        $getState = fn() => [
+            $productAttributesTable->find()->where(['id_product_attribute' => 10])->disableHydration()->toArray(),
+            $depositsTable->find()->where(['id_product_attribute' => 10])->disableHydration()->toArray(),
+            $unitsTable->find()->where(['id_product_attribute' => 10])->disableHydration()->toArray(),
+        ];
+        $oldState = $getState();
+        $productId = ProductsFixture::ID_ARTICHOKE . '-10';
+
+        foreach (['loginAsVegetableManufacturer', 'loginAsSuperadmin'] as $login) {
+            $this->$login();
+            $this->changeProductPrice($productId, '66', true, 66, 'kg', 1, 1);
+            $this->assertAccessDeniedFlashMessage();
+            $this->ajaxPost('/admin/products/editDeposit', ['productId' => $productId, 'deposit' => '66']);
+            $this->assertAccessDeniedFlashMessage();
+            $this->assertEquals($oldState, $getState());
+        }
+    }
+
+    public function testEditOwnAttributeAsManufacturerIsAllowed(): void
+    {
+        $this->loginAsMilkManufacturer();
+        $this->ajaxPost('/admin/products/editDeposit', ['productId' => ProductsFixture::ID_MILK_0_5L, 'deposit' => '0,7']);
+        $this->assertJsonOk();
+        $deposit = $this->getTableLocator()->get('DepositProducts')->find()->where(['id_product_attribute' => 10])->first();
+        $this->assertEquals(0.7, $deposit->deposit);
+    }
+
     public function testEditSellingPriceOfMeatManufactuerWithPurchasePriceEnabled(): void
     {
         $this->changeConfiguration('FCS_PURCHASE_PRICE_ENABLED', 1);

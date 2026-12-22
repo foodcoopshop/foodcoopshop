@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Admin\Traits\Customers;
 
+use App\Services\SanitizeService;
+
 /**
  * FoodCoopShop - The open source software for your foodcoop
  *
@@ -25,7 +27,7 @@ trait EditCommentTrait
         $this->request = $this->request->withParam('_ext', 'json');
 
         $customerId = (int) $this->getRequest()->getData('customerId');
-        $customerComment = htmlspecialchars_decode($this->getRequest()->getData('customerComment'));
+        $customerComment = (new SanitizeService())->purifyBasicFormatting((string) $this->getRequest()->getData('customerComment'));
 
         $customersTable = $this->getTableLocator()->get('Customers');
         $addressCustomersTable = $this->getTableLocator()->get('AddressCustomers');

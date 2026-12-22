@@ -279,6 +279,18 @@ class ProductsTable extends AppTable
         ];
     }
 
+    public function isAttributeOfProduct(string|int $compositeProductId): bool
+    {
+        $ids = $this->getProductIdAndAttributeId($compositeProductId);
+        if ($ids['attributeId'] == 0) {
+            return true;
+        }
+        return TableRegistry::getTableLocator()->get('ProductAttributes')->exists([
+            'ProductAttributes.id_product' => $ids['productId'],
+            'ProductAttributes.id_product_attribute' => $ids['attributeId'],
+        ]);
+    }
+
     public function getCompositeProductIdAndAttributeId(int $productId, int $attributeId = 0): string|int
     {
         $compositeId = $productId;

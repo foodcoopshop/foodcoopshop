@@ -593,6 +593,22 @@ class CustomersControllerTest extends AppCakeTestCase
         return $address;
     }
 
+    public function testEditCommentIsSanitized(): void
+    {
+        $this->loginAsAdmin();
+        $customerId = (int) Configure::read('test.customerId');
+        $this->ajaxPost('/admin/customers/editComment/', [
+            'customerId' => $customerId,
+            'customerComment' => '<b onclick="alert(1)">bold</b><br><img src=x onerror=alert(1)>&lt;script&gt;alert(1)&lt;/script&gt;',
+        ]);
+        $this->assertJsonOk();
+        $expectedComment = '<b>bold</b><br />&lt;script&gt;alert(1)&lt;/script&gt;';
+        $address = $this->getTableLocator()->get('AddressCustomers')->find()->where(['id_customer' => $customerId])->firstOrFail();
+        $this->assertEquals($expectedComment, $address->comment);
+        $actionLog = $this->getTableLocator()->get('ActionLogs')->find()->where(['type' => 'customer_comment_changed'])->firstOrFail();
+        $this->assertStringContainsString('<div class="changed">' . $expectedComment . ' </div>', $actionLog->text);
+    }
+
     public function testProfileEmailOutsideOfValidatedAddressIsIgnored(): void
     {
         $customerId = (int) Configure::read('test.customerId');

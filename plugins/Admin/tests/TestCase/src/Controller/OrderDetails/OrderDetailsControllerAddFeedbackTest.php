@@ -22,6 +22,7 @@ class OrderDetailsControllerAddFeedbackTest extends OrderDetailsControllerTestCa
 {
 
     public string $orderDetailFeedback = 'Product tasted <i>great</i>! <b>Thank you</b>!<img src="/test.jpg"></img>';
+    public string $sanitizedOrderDetailFeedback = 'Product tasted <i>great</i>! <b>Thank you</b>!<img src="/test.jpg" alt="test.jpg" />';
     public int $orderDetailId = 1;
 
     public function setUp(): void
@@ -57,8 +58,23 @@ class OrderDetailsControllerAddFeedbackTest extends OrderDetailsControllerTestCa
         $this->assertMailCount(1);
         $mailIndex = 0;
         $this->assertMailSentToAt($mailIndex, Configure::read('test.loginEmailVegetableManufacturer'));
-        $this->assertMailContainsHtmlAt($mailIndex, $this->orderDetailFeedback);
+        $this->assertMailContainsHtmlAt($mailIndex, $this->sanitizedOrderDetailFeedback);
         $this->assertMailSubjectContainsAt($mailIndex, 'Demo Superadmin hat ein Feedback zum Produkt "Artischocke : Stück" verfasst.');
+    }
+
+    public function testAddFeedbackIsSanitized(): void
+    {
+        $this->loginAsSuperadmin();
+        $feedback = '<b onclick="alert(1)">bold</b><br><img src="/test.jpg" onerror="alert(1)">&lt;script&gt;alert(1)&lt;/script&gt;<script>alert(1)</script>';
+        $expectedFeedback = '<b>bold</b><br /><img src="/test.jpg" alt="test.jpg" />&lt;script&gt;alert(1)&lt;/script&gt;';
+        $this->addFeedbackToOrderDetail($this->orderDetailId, $feedback);
+        $this->assertJsonOk();
+        $this->runAndAssertQueue();
+        $this->assertMailContainsHtmlAt(0, $expectedFeedback);
+        $orderDetailFeedback = $this->getTableLocator()->get('OrderDetailFeedbacks')->find()->firstOrFail();
+        $this->assertEquals($expectedFeedback, $orderDetailFeedback->text);
+        $actionLog = $this->getTableLocator()->get('ActionLogs')->find()->where(['type' => 'order_detail_feedback_added'])->firstOrFail();
+        $this->assertStringContainsString('<div class="changed">' . $expectedFeedback . ' </div>', $actionLog->text);
     }
 
     public function testAddFeedbackAsCustomerForbidden(): void
@@ -95,7 +111,7 @@ class OrderDetailsControllerAddFeedbackTest extends OrderDetailsControllerTestCa
         $this->assertMailCount(1);
         $mailIndex = 0;
         $this->assertMailSentToAt($mailIndex, Configure::read('test.loginEmailVegetableManufacturer'));
-        $this->assertMailContainsHtmlAt($mailIndex, $this->orderDetailFeedback);
+        $this->assertMailContainsHtmlAt($mailIndex, $this->sanitizedOrderDetailFeedback);
         $this->assertMailSubjectContainsAt($mailIndex, 'Demo Mitglied hat ein Feedback zum Produkt "Artischocke : Stück" verfasst.');
     }
 

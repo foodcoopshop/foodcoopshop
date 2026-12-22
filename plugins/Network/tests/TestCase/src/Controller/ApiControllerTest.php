@@ -161,6 +161,31 @@ class ApiControllerTest extends AppCakeTestCase
         $this->assertEquals(5, $product->stock_available->quantity);
     }
 
+    public function testUpdateProductsWithForeignAttributeIsForbidden(): void
+    {
+        $this->configRequest([
+            'environment' => [
+                'PHP_AUTH_USER' => Configure::read('test.loginEmailVegetableManufacturer'),
+                'PHP_AUTH_PW' => Configure::read('test.loginPassword'),
+            ]
+        ]);
+        $this->post('/api/updateProducts.json', [
+            'data' => [
+                'data' => [
+                    [
+                        'remoteProductId' => ProductsFixture::ID_ARTICHOKE . '-10',
+                        'price' => ['gross_price' => '66'],
+                        'deposit' => '66',
+                    ],
+                ],
+            ],
+        ]);
+        $this->assertResponseContains('the attribute 10 is not associated with product ' . ProductsFixture::ID_ARTICHOKE);
+        $this->assertEquals(0.545455, $this->getTableLocator()->get('ProductAttributes')->get(10)->price);
+        $deposit = $this->getTableLocator()->get('DepositProducts')->find()->where(['id_product_attribute' => 10])->first();
+        $this->assertEquals(0.5, $deposit->deposit);
+    }
+
     public function testGetOrdersWrongPickupDayFormat(): void
     {
         $this->configRequest([

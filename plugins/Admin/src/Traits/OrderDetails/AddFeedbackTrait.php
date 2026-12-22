@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Admin\Traits\OrderDetails;
 
+use App\Services\SanitizeService;
 use App\Mailer\AppMailer;
 use Cake\Http\Response;
 
@@ -28,7 +29,7 @@ trait AddFeedbackTrait
         $this->request = $this->request->withParam('_ext', 'json');
 
         $orderDetailId = (int) $this->getRequest()->getData('orderDetailId');
-        $orderDetailFeedback = htmlspecialchars_decode(strip_tags(trim($this->getRequest()->getData('orderDetailFeedback')), '<strong><b><i><img>'));
+        $orderDetailFeedback = (new SanitizeService())->purifyAllowedHtml((string) $this->getRequest()->getData('orderDetailFeedback'), 'b,strong,i,em,br,img[src|alt]');
 
         $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
         $orderDetailFeedbacksTable = $this->getTableLocator()->get('OrderDetailFeedbacks');
