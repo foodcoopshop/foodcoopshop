@@ -533,6 +533,27 @@ body.dark :is(.pc, .pc-quick-view) .pc-round {
     background-color: var(--pc-danger-bg);
     color: var(--pc-danger);
 }
+/* already ordered products: own full-width line below the chips */
+.pc-chips .future-order-details {
+    display: flex;
+    flex: 0 0 100%;
+    gap: 4px;
+    min-width: 0;
+    font-size: var(--pc-fs-s);
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--pc-strong);
+}
+.pc-chips .future-order-details i {
+    flex-shrink: 0;
+    line-height: 1.4;
+    color: var(--theme-color);
+}
+.pc-chips .future-order-details span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 /* delivery break: must be recognizable at first glance */
 :is(.pc, .pc-quick-view).delivery-break-enabled .pc-chip.is-danger {
     background-color: var(--pc-danger);

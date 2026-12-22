@@ -184,11 +184,9 @@ foodcoopshop.Helper = {
             }
             html += lines.join('<br />');
             result.push(html);
-            // product card: chip with tooltip (every entity wrapper has its own chips)
-            var chip = $('<span class="pc-chip pc-tip is-highlighted future-order-details" tabindex="0"><i class="fas fa-fw fa-check"></i></span>').attr('title', '<div class="pc-tt"><div class="pc-tt-note">' + html + '</div></div>');
-            $('#pw-' + productId).find('.pc-chips').append(chip);
+            var info = $('<div class="future-order-details"><i class="fas fa-fw fa-check"></i></div>').append($('<span />').html(html));
+            $('#pw-' + productId).find('.pc-chips').append(info);
         }
-        this.initTooltip('.future-order-details');
 
     },
 
