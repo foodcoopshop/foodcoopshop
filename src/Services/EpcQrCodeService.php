@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use Com\Tecnick\Barcode\Barcode;
-
 /**
  * FoodCoopShop - The open source software for your foodcoop
  *
@@ -35,7 +33,7 @@ class EpcQrCodeService
 
     public function getPng(string $payload): string
     {
-        return (new Barcode())->getBarcodeObj('QRCODE,M', $payload, -4, -4, 'black', [-4, -4, -4, -4])->setBackgroundColor('white')->getPngData();
+        return (new QrCodeService())->getPng($payload);
     }
 
 }

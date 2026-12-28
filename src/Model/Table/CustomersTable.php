@@ -46,6 +46,9 @@ class CustomersTable extends AppTable
         $this->hasOne('AddressCustomers', [
             'foreignKey' => 'id_customer'
         ]);
+        $this->hasOne('TwoFactorAuths', [
+            'foreignKey' => 'id_customer',
+        ]);
         $this->hasOne('Feedbacks', [
             'foreignKey' => 'customer_id',
         ]);
@@ -222,7 +225,8 @@ class CustomersTable extends AppTable
             'Customers.active' => APP_ON
         ]);
         $query->contain([
-            'AddressCustomers'
+            'AddressCustomers',
+            'TwoFactorAuths',
         ]);
         return $query;
     }

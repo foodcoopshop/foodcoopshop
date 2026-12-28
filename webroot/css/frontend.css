@@ -518,23 +518,38 @@ body.customers.new_password_request .input {
     margin-left: 0 ! important;
     clear: both;
 }
-#LoginForm  .remember-me-wrapper {
-    width: 190px;
-    float: left;
-    margin-top: 10px;
-}
-#LoginForm .remember-me-wrapper label {
-    float: right;
-    padding-left: 125px;
-    line-height: 20px ! important;
-    margin-top: -5px;
-    width: 275px;
+/* aligned with the left edge of the input fields */
+#LoginForm .login-options {
+    clear: both;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-left: 158px;
+    padding-top: 7px;
     text-align: left;
 }
-#LoginForm .remember-me-wrapper input[type="checkbox"] {
-    float: left;
-    margin-left: -35px;
-    margin-right: 10px;
+#LoginForm .login-options .input {
+    float: none;
+    padding: 0;
+}
+#LoginForm .login-options .input label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    float: none;
+    width: auto;
+    margin: 0;
+    text-align: left;
+}
+#LoginForm .login-options .input input[type="checkbox"] {
+    position: static;
+    flex-shrink: 0;
+    margin: 0;
+}
+#login-form #LoginForm .login-options button {
+    float: none;
+    margin: 0;
 }
 #RegistrationForm .detail-form {
     display: none;
@@ -544,6 +559,53 @@ body.customers.new_password_request .input {
 #RegistrationForm .input.select .ts-wrapper {
     width: 255px ! important;
     max-width: 100%;
+}
+#login-form.two-factor-auth {
+    max-width: 100%;
+    text-align: left;
+}
+#login-form.two-factor-auth h1,
+#login-form.two-factor-auth p {
+    padding: 10px;
+    margin: 0;
+}
+#login-form.two-factor-auth form {
+    width: 100%;
+}
+#login-form.two-factor-auth .input {
+    float: none;
+    padding: 0;
+    margin-bottom: 15px;
+}
+#login-form.two-factor-auth .input label {
+    float: none;
+    display: block;
+    width: auto;
+    text-align: left;
+    margin-bottom: 5px;
+}
+#login-form.two-factor-auth .input.text input {
+    width: 100%;
+    padding: 8px;
+    font-size: 20px;
+    letter-spacing: 3px;
+    text-align: center;
+}
+#login-form.two-factor-auth .input.checkbox label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+#login-form.two-factor-auth .input.checkbox input {
+    position: static;
+    margin: 0;
+}
+#login-form.two-factor-auth form button {
+    float: none;
+}
+#login-form.two-factor-auth .reset {
+    margin-top: 20px;
+    border-top: 1px solid #dfdfdf;
 }
 #login-form div.input {
     text-align: left;

@@ -31,6 +31,7 @@ $changedOrderedProductsMenuElement = $this->Menu->getChangedOrderedProductsMenuE
 $customerProfileMenuElement = $this->Menu->getCustomerProfileMenuElement();
 $actionLogsMenuElement = $this->Menu->getActionLogsMenuElement();
 $changePasswordMenuElement = $this->Menu->getChangePasswordMenuElement();
+$twoFactorAuthMenuElement = $this->Menu->getTwoFactorAuthMenuElement();
 $myInvoicesMenuElement = $this->Menu->getMyInvoicesMenuElement();
 
 $orderListsMenuElement = [
@@ -156,6 +157,7 @@ if ($identity->isSuperadmin() || $identity->isAdmin()) {
         $customerProfileMenuElement['children'][] = $myInvoicesMenuElement;
     }
     $customerProfileMenuElement['children'][] = $changePasswordMenuElement;
+    $customerProfileMenuElement['children'][] = $twoFactorAuthMenuElement;
     if (!empty($myFeedbackMenuElement)) {
         $customerProfileMenuElement['children'][] = $myFeedbackMenuElement;
     }
@@ -270,6 +272,7 @@ if ($identity->isManufacturer()) {
         }
     }
     $profileMenu['children'][] = $changePasswordMenuElement;
+    $profileMenu['children'][] = $twoFactorAuthMenuElement;
     if (!empty($myFeedbackMenuElement)) {
         $profileMenu['children'][] = $myFeedbackMenuElement;
     }

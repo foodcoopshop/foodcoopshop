@@ -82,6 +82,8 @@ trait AddEditTrait
             throw new NotFoundException;
         }
         $this->set('title_for_layout', __('Edit_manufacturer'));
+        $customerRecord = $manufacturersTable->getCustomerRecord((string) $manufacturer->address_manufacturer?->email);
+        $this->set('customerRecordId', empty($customerRecord) ? null : $customerRecord->id_customer);
         return $this->_processForm($manufacturer, true);
     }
 

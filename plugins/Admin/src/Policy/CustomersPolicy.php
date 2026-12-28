@@ -36,8 +36,9 @@ class CustomersPolicy implements RequestPolicyInterface
         return match($request->getParam('action')) {
             'generateMemberCards' => Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED') && ($identity->isSuperadmin() || $identity->isAdmin()),
             'generateMyMemberCard' => Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED') && ($identity->isSuperadmin() || $identity->isAdmin() || $identity->isCustomer()),
-            'creditBalanceSum', 'ajaxDelete' => $identity->isSuperadmin(),
+            'creditBalanceSum', 'ajaxDelete', 'resetTwoFactorAuth' => $identity->isSuperadmin(),
             'profile' => $identity->isSuperadmin() || $identity->isAdmin() || $identity->isCustomer(),
+            'twoFactorAuth', 'disableTwoFactorAuth', 'requestTwoFactorAuthReset' => !$identity->isSelfServiceLoginCustomer(),
             'changePassword', 'changeShowOnlyProductsForNextWeek' => true,
             'ajaxGetCustomersForDropdown' => !$identity->isManufacturer(),
             'edit', 'changeStatus' => ($identity->isSuperadmin() || $identity->isAdmin()) && $this->customerHasNoHigherGroup($identity, $request),

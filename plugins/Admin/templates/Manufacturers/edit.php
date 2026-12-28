@@ -272,6 +272,10 @@ if ($identity->isManufacturer()) {
         ]);
     }
 
+    if ($isEditMode && $customerRecordId !== null) {
+        echo $this->element('resetTwoFactorAuthButton', ['customerId' => $customerRecordId]);
+    }
+
     echo $this->Form->end();
 
 ?>

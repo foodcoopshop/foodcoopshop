@@ -8,6 +8,7 @@ Das Format basiert auf [keepachangelog.com](http://keepachangelog.com) und verwe
 
 ## unreleased
 
+- Zwei-Faktor-Authentifizierung: Mitglieder und Hersteller können ihr Konto freiwillig mit einer Authenticator-App schützen. Bei Verlust des Smartphones kann sie über einen Link per E-Mail wieder deaktiviert werden. [I#1312](https://github.com/foodcoopshop/foodcoopshop/issues/1312) / [PR#1313](https://github.com/foodcoopshop/foodcoopshop/pull/1313) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 - Modernes Redesign der Produkte, sie nutzen außerdem die gesamte Bildschirmbreite. [I#956](https://github.com/foodcoopshop/foodcoopshop/issues/956) / [PR#1311](https://github.com/foodcoopshop/foodcoopshop/pull/1311) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 - Technisch notwendige Verschlankung des Warenkorb-Quellcodes. [I#986](https://github.com/foodcoopshop/foodcoopshop/issues/986) / [PR#1310](https://github.com/foodcoopshop/foodcoopshop/pull/1310) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>
 - Die Einstellungen sind jetzt übersichtlicher nach Themen gruppiert und haben sprechendere Beschreibungen. [I#587](https://github.com/foodcoopshop/foodcoopshop/issues/587) / [PR#1309](https://github.com/foodcoopshop/foodcoopshop/pull/1309) <a href="https://github.com/mrothauer"><img src="https://github.com/mrothauer.png" width="20"></a>

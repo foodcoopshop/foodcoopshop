@@ -740,6 +740,47 @@ body.customers .delete-customer-button {
     margin-bottom: 15px;
     margin-top: 15px;
 }
+body.customers .reset-two-factor-auth-button,
+body.manufacturers .reset-two-factor-auth-button {
+    float: left;
+    clear: both;
+    margin-bottom: 15px;
+    margin-top: 15px;
+}
+.two-factor-auth-wrapper {
+    padding: 10px;
+    max-width: 700px;
+}
+.two-factor-auth-wrapper h2 {
+    margin-top: 25px;
+}
+.two-factor-auth-wrapper p {
+    margin-bottom: 10px;
+}
+.two-factor-auth-wrapper form.fcs-form {
+    padding: 0;
+}
+.two-factor-auth-wrapper form.fcs-form button {
+    float: left;
+    clear: both;
+    margin-top: 5px;
+}
+.two-factor-auth-wrapper form.fcs-form .input input {
+    max-width: 100%;
+}
+.two-factor-auth-wrapper .qr-code {
+    display: block;
+    width: 220px;
+    height: 220px;
+    image-rendering: pixelated;
+    margin-bottom: 10px;
+}
+.two-factor-auth-wrapper .secret {
+    font-family: monospace;
+    font-size: 16px;
+    user-select: all;
+    word-break: break-word;
+}
 body.customers .generate-my-member-card-button {
     float: left;
     clear: both;

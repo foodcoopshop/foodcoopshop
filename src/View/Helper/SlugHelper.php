@@ -286,6 +286,29 @@ class SlugHelper extends Helper
         return $url;
     }
 
+    public function getTwoFactorAuth(?string $redirect=''): string
+    {
+        $url = '/'.__('route_sign_in').'/2fa';
+        if ($redirect != '') {
+            $url .= '?redirect=' . urlencode($redirect);
+        }
+        return $url;
+    }
+
+    public function getTwoFactorAuthRequestReset(?string $redirect=''): string
+    {
+        $url = '/'.__('route_sign_in').'/2fa/reset';
+        if ($redirect != '') {
+            $url .= '?redirect=' . urlencode($redirect);
+        }
+        return $url;
+    }
+
+    public function getTwoFactorAuthConfirmReset(string $resetCode): string
+    {
+        return '/'.__('route_sign_in').'/2fa/reset/' . $resetCode;
+    }
+
     public function getLogout(?string $redirect=''): string
     {
         $url = '/'.__('route_sign_out');
@@ -318,6 +341,21 @@ class SlugHelper extends Helper
     public function getChangePassword(): string
     {
         return '/admin/customers/changePassword';
+    }
+
+    public function getTwoFactorAuthSettings(): string
+    {
+        return '/admin/customers/twoFactorAuth';
+    }
+
+    public function getTwoFactorAuthSettingsRequestReset(): string
+    {
+        return '/admin/customers/requestTwoFactorAuthReset';
+    }
+
+    public function getTwoFactorAuthDisable(): string
+    {
+        return '/admin/customers/disableTwoFactorAuth';
     }
 
     public function getCustomerProfile(): string

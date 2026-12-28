@@ -37,6 +37,7 @@ use Authorization\AuthorizationService;
 use Authentication\AuthenticationServiceProviderInterface;
 use Authorization\AuthorizationServiceProviderInterface;
 use Cake\Http\ServerRequest;
+use App\Middleware\TwoFactorAuthMiddleware;
 use App\Policy\RequestPolicy;
 use Authorization\Exception\MissingIdentityException;
 use Authorization\Exception\ForbiddenException;
@@ -129,6 +130,7 @@ class Application extends BaseApplication
     protected function getLoginRateLimitMiddleware(): RateLimitMiddleware
     {
         $loginUrl = Configure::read('app.slugHelper')->getLogin();
+        $twoFactorAuthUrl = Configure::read('app.slugHelper')->getTwoFactorAuth();
         $autoLoginUrlPrefix = Configure::read('app.slugHelper')->getAutoLoginAsSelfServiceCustomer(0);
         $autoLoginUrlPrefix = substr($autoLoginUrlPrefix, 0, -1);
         return new RateLimitMiddleware([
@@ -136,9 +138,9 @@ class Application extends BaseApplication
             'window' => Configure::read('app.loginRateLimit.window'),
             'strategy' => RateLimitMiddleware::STRATEGY_FIXED_WINDOW,
             'message' => __('Too many login attempts. Please try again later.'),
-            'skipCheck' => function (ServerRequestInterface $request) use ($loginUrl, $autoLoginUrlPrefix): bool {
+            'skipCheck' => function (ServerRequestInterface $request) use ($loginUrl, $twoFactorAuthUrl, $autoLoginUrlPrefix): bool {
                 $path = $request->getUri()->getPath();
-                $isLoginRequest = $path === $loginUrl || str_starts_with($path, $autoLoginUrlPrefix);
+                $isLoginRequest = $path === $loginUrl || str_starts_with($path, $twoFactorAuthUrl) || str_starts_with($path, $autoLoginUrlPrefix);
                 return $request->getMethod() !== 'POST' || !$isLoginRequest;
             },
         ]);
@@ -209,11 +211,14 @@ class Application extends BaseApplication
             Configure::read('Security.cookieKey')
         ))
 
-        // limit login attempts (email/password, barcode and self service auto login) per ip address
+        // limit login attempts (email/password, two-factor code, barcode and self service auto login) per ip address
         // needs to be added before AuthenticationMiddleware, which processes the login
         ->add($this->getLoginRateLimitMiddleware())
 
         ->add(new AuthenticationMiddleware($this))
+
+        // needs to be added after AuthenticationMiddleware (identity) and before any other access to protected data
+        ->add(new TwoFactorAuthMiddleware())
 
         ->add(new AuthorizationMiddleware($this, $authorizationMiddlewareConfig))
 

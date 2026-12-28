@@ -404,6 +404,9 @@ class ActionLogsTable extends AppTable
             'customer_password_changed' => [
                 'name' => __('Action_Log_Member_password_changed')
             ],
+            'customer_two_factor_auth_changed' => [
+                'name' => __('Member: Two-factor authentication changed')
+            ],
             'customer_order_finished' => [
                 'name' => __('Action_Log_Member_order_placed')
             ],
@@ -427,6 +430,12 @@ class ActionLogsTable extends AppTable
             ],
             'manufacturer_password_changed' => [
                 'name' => __('Action_Log_Manufacturer_password_changed'),
+                'access' => [
+                    'manufacturer'
+                ]
+            ],
+            'manufacturer_two_factor_auth_changed' => [
+                'name' => __('Manufacturer: Two-factor authentication changed'),
                 'access' => [
                     'manufacturer'
                 ]
