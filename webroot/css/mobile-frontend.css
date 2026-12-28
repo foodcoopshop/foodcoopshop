@@ -430,11 +430,11 @@
         float: left;
         margin-left: 73px;
     }
-    #LoginForm .input.checkbox label {
-        width: 155px ! important;
-        padding-left: 0;
-        margin-left: 40px;
-        float: left;
+    #LoginForm .login-options {
+        margin-left: 93px;
+    }
+    #login-form #LoginForm .login-options input[type="checkbox"] {
+        width: 20px ! important;
     }
     #LoginForm button {
         margin-right: 65px;

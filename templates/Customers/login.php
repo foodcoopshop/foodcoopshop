@@ -111,28 +111,37 @@ if ($this->getRequest()->is('get')) {
     echo $this->Form->control('email', ['label' => __('Email')]);
     echo $this->Form->control('passwd', ['label' => __('Password')]);
 
-    if (!$enableBarCodeLogin) {
-        echo '<div class="remember-me-wrapper">';
+    if ($enableBarCodeLogin) {
+        ?>
+        <div class="sc"></div>
+        <a style="float:left;" target="_blank" href="<?php echo $this->Slug->getNewPasswordRequest(); ?>"><?php echo __('Forgot_password?'); ?></a>
+        <div class="sc"></div>
+        <button type="submit" class="btn btn-outline-light"><i class="fas fa-sign-in-alt"></i> <?php echo __('Sign_in'); ?></button>
+        <?php
+    } else {
+        $twoFactorAuthSettingsUrl = $this->Slug->getTwoFactorAuthSettings();
+        ?>
+        <div class="login-options">
+            <?php
             echo $this->Form->control('remember_me', [
                 'type' => 'checkbox',
                 'label' => __('Stay_signed_in'),
                 'escape' => false
             ]);
-        echo '</div>';
+            ?>
+            <button type="submit" class="btn btn-outline-light"><i class="fas fa-sign-in-alt"></i> <?php echo __('Sign_in'); ?></button>
+            <a target="_blank" href="<?php echo $this->Slug->getNewPasswordRequest(); ?>"><?php echo __('Forgot_password?'); ?></a>
+            <?php
+            echo $this->getRequest()->getQuery('redirect') === $twoFactorAuthSettingsUrl
+                ? '<span>' . __('Please sign in to set up two-factor authentication.') . '</span>'
+                : $this->Html->link(__('Additionally protect your account (2FA)'), $this->Slug->getLogin($twoFactorAuthSettingsUrl), ['class' => 'two-factor-auth-hint', 'rel' => 'nofollow']);
+            ?>
+        </div>
+        <?php
     }
 
+    echo $this->Form->end();
     ?>
-
-    <div class="sc"></div>
-    <?php
-        echo '<a style="float:left;" target="_blank" href="' . $this->Slug->getNewPasswordRequest() . '">'.__('Forgot_password?').'</a>';
-    ?>
-
-    <div class="sc"></div>
-    <button type="submit" class="btn btn-outline-light"><i class="fas fa-sign-in-alt"></i> <?php echo __('Sign_in'); ?></button>
-
-    <?php echo $this->Form->end(); ?>
-
 
     <?php if ($identity === null && $enableRegistrationForm) { ?>
         <?php

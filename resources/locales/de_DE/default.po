@@ -6169,3 +6169,141 @@ msgstr "Nicht anzeigen"
 
 msgid "Increase amount"
 msgstr "Menge erhöhen"
+
+msgid "Two-factor authentication"
+msgstr "Zwei-Faktor-Authentifizierung"
+
+msgid "Member: Two-factor authentication changed"
+msgstr "Mitglied: Zwei-Faktor-Authentifizierung geändert"
+
+msgid "Manufacturer: Two-factor authentication changed"
+msgstr "Hersteller: Zwei-Faktor-Authentifizierung geändert"
+
+msgid "The password is wrong."
+msgstr "Das Passwort ist leider falsch."
+
+msgid "{0} has enabled two-factor authentication."
+msgstr "{0} hat die Zwei-Faktor-Authentifizierung aktiviert."
+
+msgid "Two-factor authentication has been enabled."
+msgstr "Die Zwei-Faktor-Authentifizierung wurde aktiviert."
+
+msgid "{0} has disabled two-factor authentication."
+msgstr "{0} hat die Zwei-Faktor-Authentifizierung deaktiviert."
+
+msgid "Two-factor authentication has been disabled."
+msgstr "Die Zwei-Faktor-Authentifizierung wurde deaktiviert."
+
+msgid "The two-factor authentication of {0} has been reset."
+msgstr "Die Zwei-Faktor-Authentifizierung von {0} wurde zurückgesetzt."
+
+msgid "With two-factor authentication you need a code from an app on your smartphone in addition to your password when signing in. This protects your account even if someone knows your password."
+msgstr "Mit der Zwei-Faktor-Authentifizierung brauchst du beim Anmelden zusätzlich zu deinem Passwort einen Code aus einer App auf deinem Smartphone. So ist dein Konto auch dann geschützt, wenn jemand dein Passwort kennt."
+
+msgid "Scan the QR code"
+msgstr "QR-Code scannen"
+
+msgid "Install an authenticator app (e. g. Aegis, 2FAS, Google Authenticator or your password manager) and scan the QR code with it."
+msgstr "Installiere eine Authenticator-App (z. B. Aegis, 2FAS, Google Authenticator oder deinen Passwortmanager) und scanne damit den QR-Code."
+
+msgid "QR code for the authenticator app"
+msgstr "QR-Code für die Authenticator-App"
+
+msgid "If you cannot scan the QR code, enter this key in the app:"
+msgstr "Falls du den QR-Code nicht scannen kannst, gib diesen Schlüssel in der App ein:"
+
+msgid "Confirm"
+msgstr "Bestätigen"
+
+msgid "Your password"
+msgstr "Dein Passwort"
+
+msgid "6-digit code from the app"
+msgstr "6-stelliger Code aus der App"
+
+msgid "Enable"
+msgstr "Aktivieren"
+
+msgid "Two-factor authentication is enabled since {0}."
+msgstr "Die Zwei-Faktor-Authentifizierung ist seit {0} aktiviert."
+
+msgid "Disable two-factor authentication"
+msgstr "Zwei-Faktor-Authentifizierung deaktivieren"
+
+msgid "Your account will only be protected by your password."
+msgstr "Dein Konto ist danach nur noch durch dein Passwort geschützt."
+
+msgid "Do you really want to disable two-factor authentication?"
+msgstr "Möchtest du die Zwei-Faktor-Authentifizierung wirklich deaktivieren?"
+
+msgid "Disable"
+msgstr "Deaktivieren"
+
+msgid "Reset two-factor authentication"
+msgstr "Zwei-Faktor-Authentifizierung zurücksetzen"
+
+msgid "Please make sure that the request really comes from this person. Afterwards the password is sufficient for signing in."
+msgstr "Bitte stelle sicher, dass die Anfrage wirklich von dieser Person kommt. Danach reicht zum Anmelden wieder das Passwort."
+
+msgid "You are signed in with your member card and can only use the self-service. Please sign out and sign in with your password."
+msgstr "Du bist mit deiner Mitgliedskarte angemeldet und kannst nur die Selbstbedienung verwenden. Bitte melde dich ab und mit deinem Passwort neu an."
+
+msgid "Please enter the code of your authenticator app."
+msgstr "Bitte gib den Code aus deiner Authenticator-App ein."
+
+msgid "The code is not valid."
+msgstr "Der Code ist nicht gültig."
+
+msgid "This code has already been used. Please wait until your app shows a new code."
+msgstr "Dieser Code wurde bereits verwendet. Bitte warte, bis deine App einen neuen Code anzeigt."
+
+msgid "Do not ask for a code on this device for {0} days"
+msgstr "Auf diesem Gerät {0} Tage lang nicht nach einem Code fragen"
+
+msgid "Too many wrong codes. Please try again in {0} minutes."
+msgstr "Zu viele falsche Codes. Bitte versuche es in {0} Minuten erneut."
+
+msgid "{0} has disabled two-factor authentication with the link in the email."
+msgstr "{0} hat die Zwei-Faktor-Authentifizierung über den Link in der E-Mail deaktiviert."
+
+msgid "We have sent you an email with a link for disabling two-factor authentication."
+msgstr "Wir haben dir eine E-Mail mit einem Link zum Deaktivieren der Zwei-Faktor-Authentifizierung gesendet."
+
+msgid "The link is not valid any more. Please sign in and request a new one."
+msgstr "Der Link ist nicht mehr gültig. Bitte melde dich an und fordere einen neuen an."
+
+msgid "You can now sign in with your password only."
+msgstr "Du kannst dich jetzt nur mit deinem Passwort anmelden."
+
+msgid "No access to your app?"
+msgstr "Kein Zugriff auf deine App?"
+
+msgid "We will send you an email with a link for disabling two-factor authentication."
+msgstr "Wir senden dir eine E-Mail mit einem Link zum Deaktivieren der Zwei-Faktor-Authentifizierung."
+
+msgid "Send email"
+msgstr "E-Mail senden"
+
+msgid "If you lose your smartphone, you can disable two-factor authentication with a link that is sent to your email address."
+msgstr "Falls du dein Smartphone verlierst, kannst du die Zwei-Faktor-Authentifizierung über einen Link deaktivieren, den wir an deine E-Mail-Adresse senden."
+
+msgid "Please click on this link to disable two-factor authentication:"
+msgstr "Bitte klicke auf folgenden Link, um die Zwei-Faktor-Authentifizierung zu deaktivieren:"
+
+msgid "The link is valid for {0} minutes."
+msgstr "Der Link ist {0} Minuten gültig."
+
+msgid "If you did not request this email, somebody else knows your password. Do not click on the link and change your password immediately."
+msgstr "Falls du diese E-Mail nicht angefordert hast, kennt jemand anderer dein Passwort. Klicke nicht auf den Link und ändere sofort dein Passwort."
+
+msgid "Two-factor authentication of your account has been disabled. You can now sign in with your password only and set it up again at any time."
+msgstr "Die Zwei-Faktor-Authentifizierung deines Kontos wurde deaktiviert. Du kannst dich jetzt nur mit deinem Passwort anmelden und sie jederzeit neu einrichten."
+
+msgid "If this was not you, please change your password immediately and contact us."
+msgstr "Falls du das nicht warst, ändere bitte sofort dein Passwort und melde dich bei uns."
+
+msgid "Please sign in to set up two-factor authentication."
+msgstr "Bitte melde dich an, um die Zwei-Faktor-Authentifizierung einzurichten."
+
+msgid "Additionally protect your account (2FA)"
+msgstr "Konto zusätzlich schützen (2FA)"

@@ -16,6 +16,8 @@ use Cake\Http\Exception\NotFoundException;
 use App\Services\OrderCustomerService;
 use App\Controller\Traits\RenewAuthSessionTrait;
 use App\Services\SanitizeService;
+use App\Services\TwoFactorAuth\TwoFactorAuthService;
+use App\Services\TwoFactorAuth\VerificationResult;
 use App\Model\Entity\Customer;
 use Cake\Http\Response;
 
@@ -58,6 +60,9 @@ class CustomersController extends FrontendController
         $this->Authentication->allowUnauthenticated([
             'login',
             'logout',
+            'twoFactorAuth',
+            'requestTwoFactorAuthReset',
+            'confirmTwoFactorAuthReset',
             'registration',
             'registrationSuccessful',
             'newPasswordRequest',
@@ -481,6 +486,90 @@ class CustomersController extends FrontendController
             }
         }
         $this->set('customer', $customer);
+        return null;
+    }
+
+    /**
+     * second step of the login, see TwoFactorAuthMiddleware
+     */
+    public function twoFactorAuth(): ?Response
+    {
+        $redirect = $this->getRequest()->getQuery('redirect');
+        $target = StringComponent::isLocalRedirectPath($redirect) ? $redirect : Configure::read('app.slugHelper')->getHome();
+
+        /** @var Customer|null $customer */
+        $customer = $this->getRequest()->getAttribute(TwoFactorAuthService::REQUEST_ATTRIBUTE_PENDING_CUSTOMER);
+        if ($customer === null) {
+            // not signed in or code was already entered
+            return $this->redirect($this->identity === null ? Configure::read('app.slugHelper')->getLogin() : $target);
+        }
+
+        if (OrderCustomerService::isSelfServiceModeByUrl()) {
+            $this->viewBuilder()->setLayout('self_service');
+        }
+        $this->set('title_for_layout', __('Two-factor authentication'));
+        $this->set('redirect', $target);
+
+        if (!$this->getRequest()->is('post')) {
+            return null;
+        }
+
+        $code = $this->getRequest()->getData('code');
+        $result = (new TwoFactorAuthService())->verify($customer->id_customer, is_string($code) ? $code : '');
+        if ($result !== VerificationResult::Valid) {
+            $this->Flash->error($result->getErrorMessage());
+            return null;
+        }
+
+        $session = $this->getRequest()->getSession();
+        $session->renew();
+        $session->write(TwoFactorAuthService::SESSION_KEY_VERIFIED_CUSTOMER_ID, $customer->id_customer);
+        if ($this->getRequest()->getData('trust_device')) {
+            $this->response = $this->response->withCookie(
+                (new TwoFactorAuthService())->createTrustedDeviceCookie($customer, $customer->two_factor_auth),
+            );
+        }
+        return $this->redirect($target);
+    }
+
+    /**
+     * eg. if the smartphone was lost, only possible after signing in with the password
+     */
+    public function requestTwoFactorAuthReset(): Response
+    {
+        $this->getRequest()->allowMethod(['post']);
+        /** @var Customer|null $customer */
+        $customer = $this->getRequest()->getAttribute(TwoFactorAuthService::REQUEST_ATTRIBUTE_PENDING_CUSTOMER);
+        if ($customer === null) {
+            return $this->redirect(Configure::read('app.slugHelper')->getLogin());
+        }
+        (new TwoFactorAuthService())->sendResetEmail($customer);
+        $this->Flash->success(__('We have sent you an email with a link for disabling two-factor authentication.'));
+        $redirect = $this->getRequest()->getQuery('redirect');
+        return $this->redirect(Configure::read('app.slugHelper')->getTwoFactorAuth(is_string($redirect) ? $redirect : ''));
+    }
+
+    /**
+     * needs to be confirmed with a button, some email programs open links automatically
+     */
+    public function confirmTwoFactorAuthReset(string $resetCode): ?Response
+    {
+        $twoFactorAuthService = new TwoFactorAuthService();
+        $isPost = $this->getRequest()->is('post');
+        $customer = $isPost ? $twoFactorAuthService->disableByResetCode($resetCode) : $twoFactorAuthService->getCustomerByResetCode($resetCode);
+        if ($customer === null) {
+            $this->Flash->error(__('The link is not valid any more. Please sign in and request a new one.'));
+            return $this->redirect(Configure::read('app.slugHelper')->getHome());
+        }
+        if ($isPost) {
+            $this->Flash->success(__('Two-factor authentication has been disabled.') . ' ' . __('You can now sign in with your password only.'));
+            return $this->redirect(Configure::read('app.slugHelper')->getHome());
+        }
+        $this->set('title_for_layout', __('Disable two-factor authentication'));
+        $this->set('customer', $customer);
+        $this->set('resetCode', $resetCode);
+        // url contains the code
+        $this->response = $this->response->withDisabledCache()->withHeader('Referrer-Policy', 'no-referrer');
         return null;
     }
 

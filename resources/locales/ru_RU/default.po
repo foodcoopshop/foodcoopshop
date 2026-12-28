@@ -5474,3 +5474,141 @@ msgstr "Не показывать"
 
 msgid "Increase amount"
 msgstr "Увеличить количество"
+
+msgid "Two-factor authentication"
+msgstr "Двухфакторная аутентификация"
+
+msgid "Member: Two-factor authentication changed"
+msgstr "Покупатель: Двухфакторная аутентификация изменена"
+
+msgid "Manufacturer: Two-factor authentication changed"
+msgstr "Производитель: Двухфакторная аутентификация изменена"
+
+msgid "The password is wrong."
+msgstr "Неверный пароль."
+
+msgid "{0} has enabled two-factor authentication."
+msgstr "{0}: двухфакторная аутентификация включена."
+
+msgid "Two-factor authentication has been enabled."
+msgstr "Двухфакторная аутентификация включена."
+
+msgid "{0} has disabled two-factor authentication."
+msgstr "{0}: двухфакторная аутентификация отключена."
+
+msgid "Two-factor authentication has been disabled."
+msgstr "Двухфакторная аутентификация отключена."
+
+msgid "The two-factor authentication of {0} has been reset."
+msgstr "Двухфакторная аутентификация для {0} сброшена."
+
+msgid "With two-factor authentication you need a code from an app on your smartphone in addition to your password when signing in. This protects your account even if someone knows your password."
+msgstr "При двухфакторной аутентификации для входа кроме пароля нужен код из приложения на смартфоне. Так аккаунт защищён, даже если кто-то узнает пароль."
+
+msgid "Scan the QR code"
+msgstr "Отсканируйте QR-код"
+
+msgid "Install an authenticator app (e. g. Aegis, 2FAS, Google Authenticator or your password manager) and scan the QR code with it."
+msgstr "Установите приложение-аутентификатор (например, Aegis, 2FAS, Google Authenticator или менеджер паролей) и отсканируйте им QR-код."
+
+msgid "QR code for the authenticator app"
+msgstr "QR-код для приложения-аутентификатора"
+
+msgid "If you cannot scan the QR code, enter this key in the app:"
+msgstr "Если отсканировать QR-код не получается, введите в приложении этот ключ:"
+
+msgid "Confirm"
+msgstr "Подтвердите"
+
+msgid "Your password"
+msgstr "Ваш пароль"
+
+msgid "6-digit code from the app"
+msgstr "6-значный код из приложения"
+
+msgid "Enable"
+msgstr "Включить"
+
+msgid "Two-factor authentication is enabled since {0}."
+msgstr "Двухфакторная аутентификация включена с {0}."
+
+msgid "Disable two-factor authentication"
+msgstr "Отключить двухфакторную аутентификацию"
+
+msgid "Your account will only be protected by your password."
+msgstr "После этого аккаунт будет защищён только паролем."
+
+msgid "Do you really want to disable two-factor authentication?"
+msgstr "Вы действительно хотите отключить двухфакторную аутентификацию?"
+
+msgid "Disable"
+msgstr "Отключить"
+
+msgid "Reset two-factor authentication"
+msgstr "Сбросить двухфакторную аутентификацию"
+
+msgid "Please make sure that the request really comes from this person. Afterwards the password is sufficient for signing in."
+msgstr "Убедитесь, что запрос действительно исходит от этого человека. После этого для входа снова будет достаточно пароля."
+
+msgid "You are signed in with your member card and can only use the self-service. Please sign out and sign in with your password."
+msgstr "Вы вошли по карте покупателя и можете пользоваться только самообслуживанием. Выйдите и войдите снова с паролем."
+
+msgid "Please enter the code of your authenticator app."
+msgstr "Введите код из приложения-аутентификатора."
+
+msgid "The code is not valid."
+msgstr "Код недействителен."
+
+msgid "This code has already been used. Please wait until your app shows a new code."
+msgstr "Этот код уже использован. Подождите, пока приложение покажет новый код."
+
+msgid "Do not ask for a code on this device for {0} days"
+msgstr "Не запрашивать код на этом устройстве {0} дней"
+
+msgid "Too many wrong codes. Please try again in {0} minutes."
+msgstr "Слишком много неверных кодов. Повторите попытку через {0} минут."
+
+msgid "{0} has disabled two-factor authentication with the link in the email."
+msgstr "{0}: двухфакторная аутентификация отключена по ссылке из письма."
+
+msgid "We have sent you an email with a link for disabling two-factor authentication."
+msgstr "Мы отправили вам письмо со ссылкой для отключения двухфакторной аутентификации."
+
+msgid "The link is not valid any more. Please sign in and request a new one."
+msgstr "Ссылка больше не действует. Войдите и запросите новую."
+
+msgid "You can now sign in with your password only."
+msgstr "Теперь для входа достаточно пароля."
+
+msgid "No access to your app?"
+msgstr "Нет доступа к приложению?"
+
+msgid "We will send you an email with a link for disabling two-factor authentication."
+msgstr "Мы отправим вам письмо со ссылкой для отключения двухфакторной аутентификации."
+
+msgid "Send email"
+msgstr "Отправить письмо"
+
+msgid "If you lose your smartphone, you can disable two-factor authentication with a link that is sent to your email address."
+msgstr "Если вы потеряете смартфон, двухфакторную аутентификацию можно отключить по ссылке, отправленной на ваш адрес электронной почты."
+
+msgid "Please click on this link to disable two-factor authentication:"
+msgstr "Чтобы отключить двухфакторную аутентификацию, перейдите по этой ссылке:"
+
+msgid "The link is valid for {0} minutes."
+msgstr "Ссылка действительна {0} минут."
+
+msgid "If you did not request this email, somebody else knows your password. Do not click on the link and change your password immediately."
+msgstr "Если вы не запрашивали это письмо, ваш пароль знает кто-то другой. Не переходите по ссылке и немедленно измените пароль."
+
+msgid "Two-factor authentication of your account has been disabled. You can now sign in with your password only and set it up again at any time."
+msgstr "Двухфакторная аутентификация вашего аккаунта отключена. Теперь для входа достаточно пароля, а настроить её снова можно в любое время."
+
+msgid "If this was not you, please change your password immediately and contact us."
+msgstr "Если это были не вы, немедленно измените пароль и свяжитесь с нами."
+
+msgid "Please sign in to set up two-factor authentication."
+msgstr "Войдите, чтобы настроить двухфакторную аутентификацию."
+
+msgid "Additionally protect your account (2FA)"
+msgstr "Дополнительная защита аккаунта (2FA)"

@@ -38,7 +38,8 @@
         "sabberworm/php-css-parser": "^9.0",
         "tecnickcom/tc-lib-pdf": "^8.81",
         "setasign/fpdi": "^2.6",
-        "setasign/fpdf": "^1.9"
+        "setasign/fpdf": "^1.9",
+        "robthree/twofactorauth": "^3.0"
     },
     "require-dev": {
         "cakephp/debug_kit": "5.*",

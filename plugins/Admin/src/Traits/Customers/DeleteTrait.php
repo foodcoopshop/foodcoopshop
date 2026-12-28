@@ -7,6 +7,7 @@ use Cake\Datasource\Exception\RecordNotFoundException;
 use Cake\Core\Configure;
 use Cake\Http\Exception\ForbiddenException;
 use App\Model\Entity\Payment;
+use App\Services\TwoFactorAuth\TwoFactorAuthService;
 use Cake\Http\Response;
 
 /**
@@ -104,6 +105,7 @@ trait DeleteTrait
         $feedbacksTable = $this->getTableLocator()->get('Feedbacks');
         $addressCustomersTable->deleteAll(['id_customer' => $customerId]);
         $feedbacksTable->deleteAll(['customer_id' => $customerId]);
+        (new TwoFactorAuthService())->disable($customerId);
         $shoppingListsTable = $this->getTableLocator()->get('ShoppingLists');
         $shoppingListsTable->deleteMany($shoppingListsTable->find('ownedBy', customerId: $customerId)->all());
 

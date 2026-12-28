@@ -18,6 +18,11 @@ return function (RouteBuilder $routes) {
         $routes->connect('/', ['controller' => 'Pages', 'action' => 'home']);
 
         $routes->connect('/'.__('route_sign_in'), ['controller' => 'Customers', 'action' => 'login']);
+        $routes->connect('/'.__('route_sign_in').'/2fa', ['controller' => 'Customers', 'action' => 'twoFactorAuth']);
+        $routes->connect('/'.__('route_sign_in').'/2fa/reset', ['controller' => 'Customers', 'action' => 'requestTwoFactorAuthReset']);
+        $routes->connect('/'.__('route_sign_in').'/2fa/reset/{resetCode}', ['controller' => 'Customers', 'action' => 'confirmTwoFactorAuthReset'])
+            ->setPatterns(['resetCode' => '[0-9a-f]{64}'])
+            ->setPass(['resetCode']);
         $routes->connect('/'.__('route_sign_out'), ['controller' => 'Customers', 'action' => 'logout']);
         $routes->connect('/'.__('route_registration'), ['controller' => 'Customers', 'action' => 'login']);
         $routes->connect('/'.__('route_registration_successful'), ['controller' => 'Customers', 'action' => 'registrationSuccessful']);

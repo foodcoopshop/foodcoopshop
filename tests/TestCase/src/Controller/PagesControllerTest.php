@@ -85,6 +85,7 @@ class PagesControllerTest extends AppCakeTestCase
             $this->Slug->getCreditBalance(88),
             $this->Slug->getCreditBalanceSum(),
             $this->Slug->getChangePassword(),
+            $this->Slug->getTwoFactorAuthSettings(),
             $this->Slug->getCustomerListAdmin(),
             $this->Slug->getCustomerProfile(),
             $this->Slug->getCustomerEdit(88),

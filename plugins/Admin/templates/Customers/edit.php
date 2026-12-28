@@ -243,6 +243,7 @@ if ($identity->isSuperadmin()) {
             'escape' => false,
         ]);
     }
+    echo $this->element('resetTwoFactorAuthButton', ['customerId' => $customer->id_customer]);
     echo '<a class="delete-customer-button btn btn-danger" href="javascript:void(0);">'.__('Delete_member_irrevocably?').'</a>';
 }
 

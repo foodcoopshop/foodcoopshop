@@ -145,7 +145,7 @@ class MenuHelper extends Helper
             $applyActiveClass = true;
 
             // START hack: sometimes two menu items are selected, because of same url
-            if ((   $name == __('Members')  && preg_match('/(profile|changePassword|credit_balance_sum)/',$_SERVER['REQUEST_URI']))
+            if ((   $name == __('Members')  && preg_match('/(profile|changePassword|twoFactorAuth|credit_balance_sum)/',$_SERVER['REQUEST_URI']))
                 || ($name == __('News') && preg_match('/'.__('route_manufacturer_list').'/', $_SERVER['REQUEST_URI']))
                 || ($name == __('Activities') && preg_match('/order_detail_cancelled|payment_deposit_customer_added/', $_SERVER['REQUEST_URI']))) {
                      $applyActiveClass = false;
@@ -318,6 +318,20 @@ class MenuHelper extends Helper
     /**
      * @return array{slug:string,name:string,options?:array<string, mixed>}
      */
+    public function getTwoFactorAuthMenuElement(): array
+    {
+        return [
+            'slug' => Configure::read('app.slugHelper')->getTwoFactorAuthSettings(),
+            'name' => __('Two-factor authentication'),
+            'options' => [
+                'fa-icon' => 'fa-fw ok fa-shield-halved',
+            ],
+        ];
+    }
+
+    /**
+     * @return array{slug:string,name:string,options?:array<string, mixed>}
+     */
     public function getMyInvoicesMenuElement(): array
     {
         return [
@@ -361,6 +375,9 @@ class MenuHelper extends Helper
             $menu[] = $myInvoicesMenuElement;
         }
         $menu[] = $changePasswordMenuElement;
+        if ($identity !== null && !$identity->isSelfServiceLoginCustomer()) {
+            $menu[] = $this->getTwoFactorAuthMenuElement();
+        }
         $menu[] = $actionLogsMenuElement;
 
         return $menu;

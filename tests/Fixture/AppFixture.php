@@ -66,6 +66,7 @@ abstract class AppFixture extends ChecksumTestFixture {
         'app.SyncDomains',
         'app.SyncProducts',
         'app.Taxes',
+        'app.TwoFactorAuths',
         'app.Units',
     ];
 

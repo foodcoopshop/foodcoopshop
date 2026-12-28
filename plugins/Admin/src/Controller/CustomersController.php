@@ -21,6 +21,7 @@ use Admin\Traits\UploadTrait;
 use App\Controller\Traits\RenewAuthSessionTrait;
 use Cake\View\JsonView;
 use Admin\Traits\Customers\ChangeShowOnlyProductsForNextWeekTrait;
+use Admin\Traits\Customers\TwoFactorAuthTrait;
 
 /**
  * FoodCoopShop - The open source software for your foodcoop
@@ -54,11 +55,12 @@ class CustomersController extends AdminAppController
     use UploadTrait;
     use RenewAuthSessionTrait;
     use ChangeShowOnlyProductsForNextWeekTrait;
+    use TwoFactorAuthTrait;
     
     public function beforeFilter(EventInterface $event): void
     {
         // post request without form fields from foodcoopshop.Helper.postForm, csrf token is still checked
-        if ($this->getRequest()->getParam('action') == 'changeStatus') {
+        if (in_array($this->getRequest()->getParam('action'), ['changeStatus', 'resetTwoFactorAuth'])) {
             $this->formProtectionEnabled = false;
         }
         parent::beforeFilter($event);
