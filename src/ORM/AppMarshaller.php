@@ -32,7 +32,7 @@ class AppMarshaller extends Marshaller
      */
     protected function _validate(array $data, string|bool $validator, bool $isNew, array $context = []): array
     {
-        $errors = parent::_validate($data, $validator, $isNew);
+        $errors = parent::_validate($data, $validator, $isNew, $context);
         if (!empty($errors) && !(PHP_SAPI == 'cli' && $_SERVER['argv'][0] && preg_match('/phpunit/', $_SERVER['argv'][0]))) {
             Log::write('error', json_encode($errors));
         }

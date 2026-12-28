@@ -22,6 +22,7 @@ use Cake\Core\Configure;
 use App\Model\Entity\Address;
 use App\Model\Entity\Customer;
 use App\Model\Entity\Payment;
+use Authentication\PasswordHasher\DefaultPasswordHasher;
 
 class CustomersControllerTest extends AppCakeTestCase
 {
@@ -496,6 +497,36 @@ class CustomersControllerTest extends AppCakeTestCase
         $this->assertResponseContains('Die Passwörter stimmen nicht überein.');
         $this->assertResponseContains('Das Passwort muss aus mindestens 8 Zeichen bestehen.');
 
+    }
+
+    public function testChangePasswordWithoutValidOldPasswordIsForbidden(): void
+    {
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customerId = (int) Configure::read('test.customerId');
+        $otherCustomerId = (int) Configure::read('test.adminId');
+        // password of the other customer is known
+        $customersTable->updateAll(['passwd' => (new DefaultPasswordHasher())->hash('known-password')], ['id_customer' => $otherCustomerId]);
+        $oldPassword = $customersTable->get($customerId)->passwd;
+
+        $newPasswords = ['passwd_1' => '12345678', 'passwd_2' => '12345678'];
+        $wrongMessage = 'Dein altes Passwort ist leider falsch.';
+        $requests = [
+            [['Customers' => $newPasswords], 'Bitte gib dein altes Passwort ein.'],
+            [['Customers' => ['passwd_old' => ''] + $newPasswords], 'Bitte gib dein altes Passwort ein.'],
+            [['Customers' => ['passwd_old' => 'known-password', 'id_customer' => $otherCustomerId] + $newPasswords], $wrongMessage],
+            [['Customers' => ['passwd_old' => 'known-password'] + $newPasswords, 'id_customer' => $otherCustomerId], $wrongMessage],
+            [['Customers' => ['passwd_old' => 'foodcoopshop']], 'Bitte gib dein neues Passwort ein.'],
+            [['Customers' => 'invalid'], 'Bitte gib dein altes Passwort ein.'],
+            // validated and saved values must not differ
+            [['Customers' => ['passwd_old' => 'foodcoopshop', 'passwd_1' => 'short', 'passwd_2' => 'short']] + $newPasswords, 'Das Passwort muss aus mindestens 8 Zeichen bestehen.'],
+        ];
+        $this->loginAsCustomer();
+        foreach ($requests as [$data, $message]) {
+            $this->postWithoutFormProtection($this->Slug->getChangePassword(), $data);
+            $this->assertResponseOk();
+            $this->assertResponseContains($message);
+            $this->assertEquals($oldPassword, $customersTable->get($customerId)->passwd);
+        }
     }
 
     public function testChangePasswordOk(): void

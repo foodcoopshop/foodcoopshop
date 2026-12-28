@@ -143,20 +143,22 @@ class CustomersTable extends AppTable
     public function validationChangePassword(Validator $validator): Validator
     {
         $validator
+        ->requirePresence('passwd_old', true, __('Please_enter_your_old_password.'))
         ->notEmptyString('passwd_old', __('Please_enter_your_old_password.'))
         ->add('passwd_old', 'custom', [
             'rule'=>  function ($value, $context) {
-                $user = $this->get($context['data']['id_customer']);
-                if ((new DefaultPasswordHasher())->check($value, $user->passwd)) {
-                    return true;
-                }
-                return false;
+                // never use the id from the request data
+                $customer = $context['entity'] ?? null;
+                return is_string($value)
+                    && $customer instanceof Customer
+                    && (new DefaultPasswordHasher())->check($value, $customer->passwd);
             },
             'message' => __('Your_old_password_is_wrong.')
         ])
         ->notEmptyString('passwd_old');
 
         $validator
+        ->requirePresence('passwd_1', true, __('Please_enter_a_new_password.'))
         ->notEmptyString('passwd_1', __('Please_enter_a_new_password.'))
         ->add('passwd_1', [
             'length' => [
@@ -173,6 +175,7 @@ class CustomersTable extends AppTable
         ->notEmptyString('passwd_1');
 
         $validator
+        ->requirePresence('passwd_2', true, __('Please_enter_a_new_password.'))
         ->notEmptyString('passwd_2', __('Please_enter_a_new_password.'))
         ->add('passwd_2', [
             'length' => [

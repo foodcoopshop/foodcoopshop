@@ -37,9 +37,14 @@ trait ChangePasswordTrait
             return null;
         }
 
+        // validate exactly the values that are used below
+        $passwords = array_intersect_key(
+            (array) $this->getRequest()->getData('Customers'),
+            array_flip(['passwd_old', 'passwd_1', 'passwd_2']),
+        );
         $customer = $customersTable->patchEntity(
             $customer,
-            $this->getRequest()->getData(),
+            $passwords,
             [
                 'validate' => 'changePassword',
                 'fields' => [],
@@ -57,7 +62,7 @@ trait ChangePasswordTrait
                 $customersTable->patchEntity(
                     $customer,
                     [
-                        'passwd' => $ph->hash($this->getRequest()->getData('Customers.passwd_1'))
+                        'passwd' => $ph->hash($passwords['passwd_1'])
                     ],
                     [
                         'accessibleFields' => ['passwd' => true],
