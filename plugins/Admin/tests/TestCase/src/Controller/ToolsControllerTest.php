@@ -34,7 +34,7 @@ class ToolsControllerTest extends AppCakeTestCase
         $hashBefore = md5_file($file);
 
         $this->loginAsCustomer();
-        $this->ajaxPost('/admin/tools/rotateImage', [
+        $this->ajaxPost('/admin/tools/ajaxRotateImage', [
             'filename' => $filename,
             'direction' => 'CW',
         ]);
@@ -58,7 +58,7 @@ class ToolsControllerTest extends AppCakeTestCase
             $filename,
             Configure::read('app.tmpUploadImagesDir') . DS . '..' . DS . '..' . $filename,
         ] as $manipulatedFilename) {
-            $this->ajaxPost('/admin/tools/rotateImage', [
+            $this->ajaxPost('/admin/tools/ajaxRotateImage', [
                 'filename' => $manipulatedFilename,
                 'direction' => 'CW',
             ]);

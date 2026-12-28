@@ -22,7 +22,7 @@ use Cake\Core\Configure;
 trait EditGroupTrait
 {
 
-    public function editGroup(): void
+    public function ajaxEditGroup(): void
     {
         $customerId = (int) $this->getRequest()->getData('customerId');
         $groupId = (int) $this->getRequest()->getData('groupId');

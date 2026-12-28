@@ -22,7 +22,7 @@ use Cake\Http\Response;
 trait EditProductNameTrait 
 {
 
-    public function editProductName(): ?Response
+    public function ajaxEditProductName(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

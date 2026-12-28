@@ -30,7 +30,7 @@ if ((! empty($product->product_attributes) || isset($product->product_attributes
     );
     echo $this->element('imageUploadForm', [
         'id' => $product->id_product,
-        'action' => '/admin/tools/doTmpImageUpload/' . $product->id_product,
+        'action' => '/admin/tools/ajaxDoTmpImageUpload/' . $product->id_product,
         'imageExists' => $imageExists,
         'existingImageSrc' => $imageExists ? $this->Html->getProductImageSrc($product->image->id_image, 'thickbox') : ''
     ]);

@@ -283,7 +283,7 @@ if ($identity->isManufacturer()) {
 if (Configure::read('app.showManufacturerListAndDetailPage')) {
     echo $this->element('imageUploadForm', [
         'id' => $idForUpload,
-        'action' => '/admin/tools/doTmpImageUpload/',
+        'action' => '/admin/tools/ajaxDoTmpImageUpload/',
         'imageExists' => $imageExists,
         'existingImageSrc' => $imageSrc,
     ]);
@@ -291,7 +291,7 @@ if (Configure::read('app.showManufacturerListAndDetailPage')) {
 if (!Configure::read('appDb.FCS_SEND_INVOICES_TO_CUSTOMERS')) {
     echo $this->element('fileUploadForm', [
         'id' => $idForUpload,
-        'action' => '/admin/tools/doTmpFileUpload/',
+        'action' => '/admin/tools/ajaxDoTmpFileUpload/',
         'fileName' => __('Filename_General-terms-and-conditions_admin').'.pdf',
         'fileUploadExists' => $fileUploadExists,
         'existingFileUploadSrc' => $fileUploadSrc,

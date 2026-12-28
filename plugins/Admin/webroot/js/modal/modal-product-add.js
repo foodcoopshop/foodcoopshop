@@ -91,7 +91,7 @@ foodcoopshop.ModalProductAdd = {
     getSuccessHandler : function(modalSelector) {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/add/',
+            '/admin/products/ajaxAdd/',
             {
                 manufacturerId: $('#manufacturerid').val(),
                 name: $('#dialogName').val(),
@@ -137,7 +137,7 @@ foodcoopshop.ModalProductAdd = {
 
         foodcoopshop.Editor.initSmall('dialogDescriptionShort');
         foodcoopshop.Helper.ajaxCall(
-            '/admin/manufacturers/setElFinderUploadPath/' + $('#manufacturerid').val(),
+            '/admin/manufacturers/ajaxSetElFinderUploadPath/' + $('#manufacturerid').val(),
             {},
             {
                 onOk: function (data) {

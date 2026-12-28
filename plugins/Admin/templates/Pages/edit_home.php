@@ -203,7 +203,7 @@ echo $this->Form->end();
 <?php
 echo $this->element('imageUploadForm', [
     'id' => $idForImageUpload,
-    'action' => '/admin/tools/doTmpPageImageUpload/',
+    'action' => '/admin/tools/ajaxDoTmpPageImageUpload/',
     'imageExists' => $imageExists,
     'existingImageSrc' => $imageSrc,
 ]);
@@ -221,7 +221,7 @@ echo '<div id="home-block-upload-forms" class="hide">';
 
         echo $this->element('imageUploadForm', [
             'id' => $preparedBlock['rowKey'],
-            'action' => '/admin/tools/doTmpImageUpload/',
+            'action' => '/admin/tools/ajaxDoTmpImageUpload/',
             'imageExists' => $blockImageSrc != '',
             'existingImageSrc' => $blockImageSrc,
         ]);
@@ -229,7 +229,7 @@ echo '<div id="home-block-upload-forms" class="hide">';
 
     echo $this->element('imageUploadForm', [
         'id' => '__INDEX__',
-        'action' => '/admin/tools/doTmpImageUpload/',
+        'action' => '/admin/tools/ajaxDoTmpImageUpload/',
         'imageExists' => false,
         'existingImageSrc' => '',
     ]);

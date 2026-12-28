@@ -260,7 +260,7 @@ class InvoicesController extends AdminAppController
 
     }
 
-    public function cancel(): void
+    public function ajaxCancel(): void
     {
 
         $this->request = $this->request->withParam('_ext', 'json');

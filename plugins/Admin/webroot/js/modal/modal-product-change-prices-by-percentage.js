@@ -61,7 +61,7 @@ foodcoopshop.ModalProductChangePricesByPercentage = {
 
     getSuccessHandler : function(modalSelector, productIds) {
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/change-prices-by-percentage',
+            '/admin/products/ajaxChangePricesByPercentage',
             {
                 productIds: productIds,
                 percentage: $('#dialogProductPercentage').val()

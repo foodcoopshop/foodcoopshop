@@ -51,7 +51,7 @@ foodcoopshop.ModalProductCategoriesEdit = {
         });
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editCategories/',
+            '/admin/products/ajaxEditCategories/',
             {
                 productId: productId,
                 selectedCategories: selectedCategories

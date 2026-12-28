@@ -30,7 +30,7 @@ foodcoopshop.ModalCustomerDelete = {
     getSuccessHandler : function(modalSelector, customerId) {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/customers/delete/' + customerId,
+            '/admin/customers/ajaxDelete/' + customerId,
             {
                 referer: $('input[name="referer"]').val()
             },

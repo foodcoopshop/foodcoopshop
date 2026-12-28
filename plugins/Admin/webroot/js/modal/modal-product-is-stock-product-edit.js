@@ -65,7 +65,7 @@ foodcoopshop.ModalProductIsStockProductEdit = {
         };
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editIsStockProduct/',
+            '/admin/products/ajaxEditIsStockProduct/',
             data,
             {
                 onOk: function (data) {

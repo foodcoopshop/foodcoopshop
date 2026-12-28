@@ -21,6 +21,15 @@ use Cake\Event\EventInterface;
 class ErrorController extends AppController
 {
 
+    public function beforeFilter(EventInterface $event): void
+    {
+        // errors of ajax requests need to be rendered as json, no data is processed here
+        if ($this->getRequest()->is('json')) {
+            $this->formProtectionEnabled = false;
+        }
+        parent::beforeFilter($event);
+    }
+
     public function beforeRender(EventInterface $event): void
     {
         $this->viewBuilder()->setTemplatePath('Error');

@@ -216,7 +216,7 @@ foodcoopshop.ModalProductDeliveryRhythmEdit = {
         };
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editDeliveryRhythm/',
+            '/admin/products/ajaxEditDeliveryRhythm/',
             data,
             {
                 onOk: function (data) {

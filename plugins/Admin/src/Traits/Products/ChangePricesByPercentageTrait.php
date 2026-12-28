@@ -23,7 +23,7 @@ use Cake\Http\Response;
 trait ChangePricesByPercentageTrait
 {
 
-    public function changePricesByPercentage(): ?Response
+    public function ajaxChangePricesByPercentage(): ?Response
     {
 
         $this->request = $this->request->withParam('_ext', 'json');

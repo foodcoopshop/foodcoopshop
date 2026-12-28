@@ -56,7 +56,7 @@ foodcoopshop.ModalCustomerGroupEdit = {
         }
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/customers/editGroup/',
+            '/admin/customers/ajaxEditGroup/',
             {
                 customerId: $('#dialogCustomerGroupEditCustomerId').val(),
                 groupId: $('#dialogCustomerGroupEditGroup').val(),

@@ -106,7 +106,7 @@ foodcoopshop.ModalOrderDetailAllProductsPickedUp = {
         var pickupDay = $('input[name="pickupDay[]"]').val();
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/editProductsPickedUp',
+            '/admin/order-details/ajaxEditProductsPickedUp',
             {
                 state: state,
                 customerIds: customerIds,

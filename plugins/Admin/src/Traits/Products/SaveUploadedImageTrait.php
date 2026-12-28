@@ -25,7 +25,7 @@ use Intervention\Image\Drivers\Imagick\Driver;
 trait SaveUploadedImageTrait 
 {
 
-    public function saveUploadedImageProduct(): void
+    public function ajaxSaveUploadedImageProduct(): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

@@ -24,7 +24,7 @@ use Cake\Http\Response;
 trait AddFeedbackTrait 
 {
 
-    public function addFeedback(): ?Response
+    public function ajaxAddFeedback(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

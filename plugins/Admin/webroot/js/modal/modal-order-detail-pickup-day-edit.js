@@ -80,7 +80,7 @@ foodcoopshop.ModalOrderDetailPickupDayEdit = {
     getSuccessHandler : function(modalSelector, orderDetailIds) {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/editPickupDay',
+            '/admin/order-details/ajaxEditPickupDay',
             {
                 orderDetailIds: orderDetailIds,
                 pickupDay: $('#dialogChangePickupDay').val(),

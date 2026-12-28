@@ -33,7 +33,7 @@ trait DuplicateTrait
         'DepositProducts' => ['deposit_product', DepositProductsTable::ORIGINAL_PRIMARY_KEY],
     ];
 
-    public function duplicate(): ?Response
+    public function ajaxDuplicate(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
         $this->set([

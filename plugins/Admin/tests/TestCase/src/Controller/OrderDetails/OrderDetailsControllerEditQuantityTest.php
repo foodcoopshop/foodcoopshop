@@ -244,7 +244,7 @@ class OrderDetailsControllerEditQuantityTest extends OrderDetailsControllerTestC
     private function editOrderDetailQuantity(int $orderDetailId, float $productQuantity): void
     {
         $this->ajaxPost(
-            '/admin/order-details/editProductQuantity/',
+            '/admin/order-details/ajaxEditProductQuantity/',
             [
                 'orderDetailId' => $orderDetailId,
                 'productQuantity' => $productQuantity,

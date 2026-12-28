@@ -28,7 +28,7 @@ use App\Services\FormatterService;
 trait AddManufacturerPaymentTrait
 {
 
-    public function addManufacturerPayment(int $manufacturerId): ?Response
+    public function ajaxAddManufacturerPayment(int $manufacturerId): ?Response
     {
         $type = (int) $this->getRequest()->getData('type');
         if (!in_array($type, Payment::ALLOWED_MANUFACTURER_TYPES)) {

@@ -38,9 +38,9 @@ class PaymentsPolicy implements RequestPolicyInterface
             'overview', 'epcQrCode' => Configure::read('app.htmlHelper')->paymentIsCashless() && !$identity->isManufacturer(),
             'product' => $identity->isSuperadmin(),
             'edit', 'previewEmail' => $identity->isSuperadmin(),
-            'addCustomerPayment' => $this->canAddCustomerPayment($identity, $request),
-            'addManufacturerPayment' => !$identity->isCustomer() && (!$identity->isManufacturer() || (int) ($request->getParam('pass')[0] ?? 0) == $identity->getManufacturerId()),
-            'changeStatus' => $this->canChangeStatus($identity, $request),
+            'ajaxAddCustomerPayment' => $this->canAddCustomerPayment($identity, $request),
+            'ajaxAddManufacturerPayment' => !$identity->isCustomer() && (!$identity->isManufacturer() || (int) ($request->getParam('pass')[0] ?? 0) == $identity->getManufacturerId()),
+            'ajaxChangeStatus' => $this->canChangeStatus($identity, $request),
              default => !$identity->isManufacturer(),
         };
 

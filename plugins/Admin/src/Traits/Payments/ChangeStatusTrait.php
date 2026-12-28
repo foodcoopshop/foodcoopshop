@@ -24,7 +24,7 @@ use App\Model\Entity\Payment;
 trait ChangeStatusTrait
 {
 
-    public function changeStatus(): void
+    public function ajaxChangeStatus(): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

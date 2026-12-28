@@ -23,7 +23,7 @@ use Cake\Http\Response;
 trait CalculateSellingChargeWithSurchargeTrait 
 {
 
-    public function calculateSellingPriceWithSurcharge(): ?Response
+    public function ajaxCalculateSellingPriceWithSurcharge(): ?Response
     {
 
         $this->request = $this->request->withParam('_ext', 'json');

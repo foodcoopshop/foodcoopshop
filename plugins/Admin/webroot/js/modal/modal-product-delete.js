@@ -68,7 +68,7 @@ foodcoopshop.ModalProductDelete = {
 
     getSuccessHandler : function(modalSelector, productIds) {
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/delete/',
+            '/admin/products/ajaxDelete/',
             {
                 productIds: productIds
             },

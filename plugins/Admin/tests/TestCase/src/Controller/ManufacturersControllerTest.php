@@ -405,7 +405,7 @@ class ManufacturersControllerTest extends AppCakeTestCase
         );
 
         $this->ajaxPost(
-            '/admin/tools/doTmpImageUpload',
+            '/admin/tools/ajaxDoTmpImageUpload',
             [
                 'upload' => $upload,
             ]

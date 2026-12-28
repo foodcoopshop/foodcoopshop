@@ -151,7 +151,7 @@ foodcoopshop.ModalOrderDetailDelete = {
         }
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/delete',
+            '/admin/order-details/ajaxDelete',
             {
                 orderDetailIds: orderDetailIds,
                 cancellationReason: editorData,

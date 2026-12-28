@@ -49,7 +49,7 @@ foodcoopshop.ModalPaymentDelete = {
         var paymentId = dataRow.find('td:nth-child(1)').text();
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/payments/changeStatus/',
+            '/admin/payments/ajaxChangeStatus/',
             {
                 paymentId: paymentId
             },

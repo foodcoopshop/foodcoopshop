@@ -214,7 +214,7 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $imageSrc = '/photos/profile-images/customers/' . $profileImageTargetFilename;
 
         $this->loginAsSuperadmin();
-        $this->ajaxPost('/admin/customers/delete/' . Configure::read('test.customerId'), [
+        $this->ajaxPost('/admin/customers/ajaxDelete/' . Configure::read('test.customerId'), [
             'referer' => '/'
         ]);
 
@@ -501,14 +501,7 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         $data['Customers']['address_customer']['id_customer'] = $foreignAddress->id_customer;
         $data['Customers']['address_customer']['id_manufacturer'] = 4;
 
-        // json requests skip the form protection component, so added fields reach the controller
-        $this->_securityToken = false;
-        $this->configRequest([
-            'headers' => [
-                'Accept' => 'application/json',
-            ],
-        ]);
-        $customer = $this->saveAndCheckValidCustomer($data, 'new-foodcoopshop-member-4@mailinator.com');
+        $customer = $this->withoutFormProtection(fn() => $this->saveAndCheckValidCustomer($data, 'new-foodcoopshop-member-4@mailinator.com'));
 
         $this->assertFalse($customer->isManufacturer());
         $this->assertNotEquals($foreignAddress->id_address, $customer->address_customer->id_address);
@@ -665,7 +658,7 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
     {
 
         $this->loginAsSuperadmin();
-        $this->ajaxPost('/admin/customers/delete/' . Configure::read('test.superadminId'), [
+        $this->ajaxPost('/admin/customers/ajaxDelete/' . Configure::read('test.superadminId'), [
             'referer' => '/'
         ]);
         $response = $this->getJsonDecodedResponse();
@@ -695,7 +688,7 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
         );
 
         $this->loginAsSuperadmin();
-        $this->ajaxPost('/admin/customers/delete/' . Configure::read('test.superadminId'), [
+        $this->ajaxPost('/admin/customers/ajaxDelete/' . Configure::read('test.superadminId'), [
             'referer' => '/'
         ]);
         $response = $this->getJsonDecodedResponse();
@@ -713,7 +706,7 @@ class CustomersFrontendControllerTest extends AppCakeTestCase
     {
         $this->resetCustomerCreditBalance();
         $this->loginAsSuperadmin();
-        $this->ajaxPost('/admin/customers/delete/' . Configure::read('test.customerId'), [
+        $this->ajaxPost('/admin/customers/ajaxDelete/' . Configure::read('test.customerId'), [
             'referer' => '/'
         ]);
         $customersTable = $this->getTableLocator()->get('Customers');

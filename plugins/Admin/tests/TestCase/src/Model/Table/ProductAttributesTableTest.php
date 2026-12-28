@@ -56,7 +56,7 @@ class ProductAttributesTableTest extends AppCakeTestCase
         $barcode = '1234567890123';
 
         $this->loginAsSuperadmin();
-        $this->ajaxPost('/admin/products/editProductAttribute', [
+        $this->ajaxPost('/admin/products/ajaxEditProductAttribute', [
             'productId' => ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES,
             'productAttributeId' => $productAttributeId,
             'barcode' => $barcode,
@@ -82,7 +82,7 @@ class ProductAttributesTableTest extends AppCakeTestCase
     {
         $productAttributeId = 13;
         $this->loginAsSuperadmin();
-        $this->ajaxPost('/admin/products/editProductAttribute', [
+        $this->ajaxPost('/admin/products/ajaxEditProductAttribute', [
             'productId' => ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES,
             'productAttributeId' => $productAttributeId,
             'deleteProductAttribute' => 1,

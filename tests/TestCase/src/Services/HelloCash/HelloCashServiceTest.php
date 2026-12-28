@@ -229,7 +229,7 @@ class HelloCashServiceTest extends AppCakeTestCase
         $this->HelloCashService->getInvoice($invoice->id, false);
 
         $this->ajaxPost(
-            '/admin/invoices/cancel/',
+            '/admin/invoices/ajaxCancel/',
             [
                 'invoiceId' => $invoice->id,
             ]

@@ -102,7 +102,7 @@ foodcoopshop.ModalProductQuantityEdit = {
         }
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editQuantity/',
+            '/admin/products/ajaxEditQuantity/',
             data,
             {
                 onOk: function (data) {

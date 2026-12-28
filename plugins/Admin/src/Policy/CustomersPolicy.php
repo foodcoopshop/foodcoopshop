@@ -36,10 +36,10 @@ class CustomersPolicy implements RequestPolicyInterface
         return match($request->getParam('action')) {
             'generateMemberCards' => Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED') && ($identity->isSuperadmin() || $identity->isAdmin()),
             'generateMyMemberCard' => Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED') && ($identity->isSuperadmin() || $identity->isAdmin() || $identity->isCustomer()),
-            'creditBalanceSum', 'delete' => $identity->isSuperadmin(),
+            'creditBalanceSum', 'ajaxDelete' => $identity->isSuperadmin(),
             'profile' => $identity->isSuperadmin() || $identity->isAdmin() || $identity->isCustomer(),
             'changePassword', 'changeShowOnlyProductsForNextWeek' => true,
-            'getCustomersForDropdown' => !$identity->isManufacturer(),
+            'ajaxGetCustomersForDropdown' => !$identity->isManufacturer(),
             'edit', 'changeStatus' => ($identity->isSuperadmin() || $identity->isAdmin()) && $this->customerHasNoHigherGroup($identity, $request),
             default => $identity->isSuperadmin() || $identity->isAdmin(),
         };

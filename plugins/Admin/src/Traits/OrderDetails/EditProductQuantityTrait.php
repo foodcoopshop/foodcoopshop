@@ -28,7 +28,7 @@ trait EditProductQuantityTrait
 
     use UpdateOrderDetailsTrait;
 
-    public function editProductQuantity(): void
+    public function ajaxEditProductQuantity(): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

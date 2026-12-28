@@ -47,7 +47,7 @@ foodcoopshop.ModalProductTaxEdit = {
         var productId = $(modalSelector + ' .product-id').val();
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editTax/',
+            '/admin/products/ajaxEditTax/',
             {
                 productId: productId,
                 taxId: $(modalSelector + ' #taxes-id-tax-' + productId).val(),

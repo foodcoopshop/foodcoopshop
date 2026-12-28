@@ -175,7 +175,7 @@ class OrderDetailsControllerEditAmountTest extends OrderDetailsControllerTestCas
     private function editOrderDetailAmount(int $orderDetailId, float $productAmount, string $editAmountReason): void
     {
         $this->ajaxPost(
-            '/admin/order-details/editProductAmount/',
+            '/admin/order-details/ajaxEditProductAmount/',
             [
                 'orderDetailId' => $orderDetailId,
                 'productAmount' => $productAmount,

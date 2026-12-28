@@ -85,7 +85,7 @@ foodcoopshop.ModalProductStatusEditBulk = {
         var productIds = foodcoopshop.Admin.getSelectedProductIds();
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editStatusBulk/',
+            '/admin/products/ajaxEditStatusBulk/',
             {
                 productIds: productIds,
                 status: status,

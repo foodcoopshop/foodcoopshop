@@ -25,7 +25,7 @@ use Cake\Http\Response;
 trait EditDeliveryRhythmTrait 
 {
 
-    public function editDeliveryRhythm(): ?Response
+    public function ajaxEditDeliveryRhythm(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

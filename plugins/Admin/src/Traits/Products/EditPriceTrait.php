@@ -71,7 +71,7 @@ trait EditPriceTrait
 
     }
 
-    public function editPrice(): ?Response
+    public function ajaxEditPrice(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

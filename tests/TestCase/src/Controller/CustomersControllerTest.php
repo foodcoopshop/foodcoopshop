@@ -306,7 +306,7 @@ class CustomersControllerTest extends AppCakeTestCase
     public function testGetCustomersForDropdownAsSuperadminWithAllManufacturers(): void
     {
         $this->loginAsSuperadmin();
-        $this->ajaxGet('/admin/customers/getCustomersForDropdown/1');
+        $this->ajaxGet('/admin/customers/ajaxGetCustomersForDropdown/1');
         $response = $this->getJsonDecodedResponse();
         $expectedDropdownData = json_decode(json_encode([
             ['value' => '', 'text' => 'alle Mitglieder'],
@@ -330,7 +330,7 @@ class CustomersControllerTest extends AppCakeTestCase
     public function testGetCustomersForDropdownAsCustomerWithAllManufacturers(): void
     {
         $this->loginAsCustomer();
-        $this->ajaxGet('/admin/customers/getCustomersForDropdown/1');
+        $this->ajaxGet('/admin/customers/ajaxGetCustomersForDropdown/1');
         $response = $this->getJsonDecodedResponse();
         $expectedDropdownData = json_decode(json_encode([
             ['value' => '', 'text' => 'alle Mitglieder'],
@@ -344,7 +344,7 @@ class CustomersControllerTest extends AppCakeTestCase
     public function testGetCustomersForDropdownAsManufacturerIsForbidden(): void
     {
         $this->loginAsVegetableManufacturer();
-        $this->ajaxGet('/admin/customers/getCustomersForDropdown/1');
+        $this->ajaxGet('/admin/customers/ajaxGetCustomersForDropdown/1');
         $this->assertAccessDeniedFlashMessage();
     }
 
@@ -353,7 +353,7 @@ class CustomersControllerTest extends AppCakeTestCase
         $customersTable = $this->getTableLocator()->get('Customers');
         $this->loginAsSuperadmin();
         $customerId = Configure::read('test.customerId');
-        $this->ajaxPost('/admin/customers/editGroup', [
+        $this->ajaxPost('/admin/customers/ajaxEditGroup', [
             'customerId' => $customerId,
             'groupId' => Customer::GROUP_ADMIN,
         ]);
@@ -370,7 +370,7 @@ class CustomersControllerTest extends AppCakeTestCase
         $customersTable = $this->getTableLocator()->get('Customers');
         $this->loginAsAdmin();
         $customerId = Configure::read('test.customerId');
-        $this->ajaxPost('/admin/customers/editGroup', [
+        $this->ajaxPost('/admin/customers/ajaxEditGroup', [
             'customerId' => $customerId,
             'groupId' => Customer::GROUP_SUPERADMIN,
         ]);
@@ -531,6 +531,58 @@ class CustomersControllerTest extends AppCakeTestCase
 
     }
 
+    public function testFormProtectionCannotBeDisabledWithJsonAcceptHeader(): void
+    {
+        $customersTable = $this->getTableLocator()->get('Customers');
+        $customerId = (int) Configure::read('test.customerId');
+        $oldPassword = $customersTable->get($customerId)->passwd;
+
+        $this->loginAsCustomer();
+        $this->ajaxPost($this->Slug->getChangePassword(), [
+            'Customers' => [
+                'passwd_old' => 'foodcoopshop',
+                'passwd_1' => '12345678',
+                'passwd_2' => '12345678',
+            ],
+        ]);
+        $this->assertResponseCode(400);
+        $this->assertEquals($oldPassword, $customersTable->get($customerId)->passwd);
+    }
+
+    public function testAjaxPrefixIsUsedInJavascript(): void
+    {
+        $files = array_merge(
+            glob(ROOT . '/webroot/js/{,modal/}*.js', GLOB_BRACE) ?: [],
+            glob(ROOT . '/plugins/*/webroot/js/{,modal/}*.js', GLOB_BRACE) ?: [],
+        );
+        $urls = ['ajaxCall' => [], 'postForm' => []];
+        foreach ($files as $file) {
+            preg_match_all("~Helper\.(ajaxCall|postForm)\(\s*'(/(?:admin|network)/[a-z-]+/([\w-]+))~", (string) file_get_contents($file), $matches, PREG_SET_ORDER);
+            foreach ($matches as $match) {
+                $urls[$match[1]][$match[2]] = $match[3];
+            }
+        }
+        $this->assertNotEmpty($urls['ajaxCall']);
+        $this->assertNotEmpty($urls['postForm']);
+        foreach ($urls['ajaxCall'] as $url => $action) {
+            $this->assertStringStartsWith('ajax', $action, $url);
+        }
+        foreach ($urls['postForm'] as $url => $action) {
+            $this->assertStringStartsNotWith('ajax', $action, $url);
+        }
+    }
+
+    public function testAjaxActionStillRequiresCsrfToken(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->_csrfToken = false;
+        $this->ajaxPost('/admin/customers/ajaxEditComment/', [
+            'customerId' => Configure::read('test.customerId'),
+            'customerComment' => 'comment',
+        ]);
+        $this->assertResponseCode(403);
+    }
+
     public function testChangePasswordIgnoresAdditionalFieldsAndAssociations(): void
     {
         $customerId = (int) Configure::read('test.customerId');
@@ -653,7 +705,7 @@ class CustomersControllerTest extends AppCakeTestCase
     {
         $this->loginAsAdmin();
         $customerId = (int) Configure::read('test.customerId');
-        $this->ajaxPost('/admin/customers/editComment/', [
+        $this->ajaxPost('/admin/customers/ajaxEditComment/', [
             'customerId' => $customerId,
             'customerComment' => '<b onclick="alert(1)">bold</b><br><img src=x onerror=alert(1)>&lt;script&gt;alert(1)&lt;/script&gt;',
         ]);

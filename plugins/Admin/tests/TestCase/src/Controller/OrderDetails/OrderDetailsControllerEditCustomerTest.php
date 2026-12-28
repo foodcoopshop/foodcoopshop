@@ -184,7 +184,7 @@ class OrderDetailsControllerEditCustomerTest extends OrderDetailsControllerTestC
     private function editOrderDetailCustomer(int $orderDetailId, int $customerId, string $editCustomerReason, float $amount, bool $sendEmailToCustomers): void
     {
         $this->post(
-            '/admin/order-details/editCustomer/',
+            '/admin/order-details/ajaxEditCustomer/',
             [
                 'orderDetailId' => $orderDetailId,
                 'customerId' => $customerId,

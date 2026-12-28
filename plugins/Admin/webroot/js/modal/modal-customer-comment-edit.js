@@ -58,7 +58,7 @@ foodcoopshop.ModalCustomerCommentEdit = {
         }
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/customers/editComment/',
+            '/admin/customers/ajaxEditComment/',
             {
                 customerId: $('#dialogCustomerId').val(),
                 customerComment: $('#dialogCustomerComment').val(),

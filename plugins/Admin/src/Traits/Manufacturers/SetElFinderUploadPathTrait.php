@@ -22,7 +22,7 @@ use Cake\Core\Configure;
 trait SetElFinderUploadPathTrait
 {
 
-    public function setElFinderUploadPath(int $manufacturerId): void
+    public function ajaxSetElFinderUploadPath(int $manufacturerId): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

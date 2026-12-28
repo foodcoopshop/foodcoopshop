@@ -233,7 +233,7 @@ class OrderDetailsControllerCancellationTest extends OrderDetailsControllerTestC
     private function deleteOrderDetail(array $orderDetailIds, string $cancellationReason): void
     {
         $this->ajaxPost(
-            '/admin/order-details/delete/',
+            '/admin/order-details/ajaxDelete/',
             [
                 'orderDetailIds' => $orderDetailIds,
                 'cancellationReason' => $cancellationReason

@@ -20,7 +20,7 @@ namespace Admin\Traits\Customers;
 trait GetCustomersForDropdownTrait
 {
 
-    public function getCustomersForDropdown(bool $includeManufacturers, bool $includeOfflineCustomers = true): void
+    public function ajaxGetCustomersForDropdown(bool $includeManufacturers, bool $includeOfflineCustomers = true): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

@@ -23,7 +23,7 @@ use Cake\Http\Response;
 trait EditDepositTrait 
 {
 
-    public function editDeposit(): ?Response
+    public function ajaxEditDeposit(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

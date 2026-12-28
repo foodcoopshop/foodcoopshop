@@ -151,7 +151,7 @@ class OrderDetailsControllerEditPickupDayTest extends OrderDetailsControllerTest
     private function editPickupDayOfOrderDetails(array $orderDetailIds, string $pickupDay, string $reason, bool $sendEmail, bool $resetOrderState): ?object
     {
         $this->ajaxPost(
-            '/admin/order-details/editPickupDay/',
+            '/admin/order-details/ajaxEditPickupDay/',
             [
                 'orderDetailIds' => $orderDetailIds,
                 'pickupDay' => $pickupDay,

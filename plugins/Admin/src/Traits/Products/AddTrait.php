@@ -23,7 +23,7 @@ use Cake\Http\Response;
 trait AddTrait 
 {
 
-    public function add(): ?Response
+    public function ajaxAdd(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

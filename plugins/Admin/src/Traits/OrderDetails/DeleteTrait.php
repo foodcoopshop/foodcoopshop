@@ -24,7 +24,7 @@ trait DeleteTrait
 
     use UpdateOrderDetailsTrait;
 
-    public function delete(): void
+    public function ajaxDelete(): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

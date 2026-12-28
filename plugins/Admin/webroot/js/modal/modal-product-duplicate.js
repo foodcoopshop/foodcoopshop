@@ -126,7 +126,7 @@ foodcoopshop.ModalProductDuplicate = {
 
     getSuccessHandler: function (modalSelector, productIds, amount) {
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/duplicate/',
+            '/admin/products/ajaxDuplicate/',
             {
                 productIds: productIds,
                 copyAmount: amount,

@@ -24,7 +24,7 @@ use Cake\Http\Response;
 trait DeleteTrait 
 {
 
-    public function delete(): ?Response
+    public function ajaxDelete(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

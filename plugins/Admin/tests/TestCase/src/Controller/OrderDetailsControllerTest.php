@@ -60,9 +60,9 @@ class OrderDetailsControllerTest extends AppCakeTestCase
         $oldForeignOrderDetail = $orderDetailsTable->get($foreignOrderDetailId);
 
         $actions = [
-            'editProductPrice' => ['productPrice' => '66', 'editPriceReason' => '', 'sendEmailToCustomer' => 0],
-            'editProductAmount' => ['productAmount' => 1, 'editAmountReason' => ''],
-            'editProductQuantity' => ['productQuantity' => 66, 'doNotChangePrice' => 0],
+            'ajaxEditProductPrice' => ['productPrice' => '66', 'editPriceReason' => '', 'sendEmailToCustomer' => 0],
+            'ajaxEditProductAmount' => ['productAmount' => 1, 'editAmountReason' => ''],
+            'ajaxEditProductQuantity' => ['productQuantity' => 66, 'doNotChangePrice' => 0],
         ];
         // order detail 1 belongs to customer and to a product of vegetable manufacturer, order detail 2 to neither of them
         foreach (['loginAsCustomer', 'loginAsVegetableManufacturer'] as $login) {
@@ -88,7 +88,7 @@ class OrderDetailsControllerTest extends AppCakeTestCase
 
         $this->loginAsCustomer();
         foreach (['-50', '-0,01'] as $price) {
-            $this->ajaxPost('/admin/order-details/editProductPrice', [
+            $this->ajaxPost('/admin/order-details/ajaxEditProductPrice', [
                 'orderDetailId' => 1,
                 'productPrice' => $price,
                 'editPriceReason' => '',
@@ -103,11 +103,11 @@ class OrderDetailsControllerTest extends AppCakeTestCase
     {
         $orderDetailsTable = $this->getTableLocator()->get('OrderDetails');
         $actions = [
-            'editProductPrice' => ['orderDetailId' => 1, 'productPrice' => '5', 'editPriceReason' => '', 'sendEmailToCustomer' => 0],
-            'editProductAmount' => ['orderDetailId' => 1, 'productAmount' => 1, 'editAmountReason' => ''],
-            'editProductQuantity' => ['orderDetailId' => 1, 'productQuantity' => 5, 'doNotChangePrice' => 0],
-            'editPickupDay' => ['orderDetailIds' => [1], 'pickupDay' => '2018-09-07', 'editPickupDayReason' => '', 'sendEmail' => 0, 'resetOrderState' => 1],
-            'delete' => ['orderDetailIds' => [1], 'cancellationReason' => 'reason'],
+            'ajaxEditProductPrice' => ['orderDetailId' => 1, 'productPrice' => '5', 'editPriceReason' => '', 'sendEmailToCustomer' => 0],
+            'ajaxEditProductAmount' => ['orderDetailId' => 1, 'productAmount' => 1, 'editAmountReason' => ''],
+            'ajaxEditProductQuantity' => ['orderDetailId' => 1, 'productQuantity' => 5, 'doNotChangePrice' => 0],
+            'ajaxEditPickupDay' => ['orderDetailIds' => [1], 'pickupDay' => '2018-09-07', 'editPickupDayReason' => '', 'sendEmail' => 0, 'resetOrderState' => 1],
+            'ajaxDelete' => ['orderDetailIds' => [1], 'cancellationReason' => 'reason'],
         ];
         foreach ([OrderDetail::STATE_BILLED_CASHLESS, OrderDetail::STATE_BILLED_CASH] as $orderState) {
             $orderDetailsTable->updateAll(
@@ -134,7 +134,7 @@ class OrderDetailsControllerTest extends AppCakeTestCase
             ['id_order_detail' => 1],
         );
         $this->loginAsCustomer();
-        $this->ajaxPost('/admin/order-details/editPickupDay', [
+        $this->ajaxPost('/admin/order-details/ajaxEditPickupDay', [
             'orderDetailIds' => [1],
             'pickupDay' => '2018-09-07',
             'editPickupDayReason' => '',
@@ -153,7 +153,7 @@ class OrderDetailsControllerTest extends AppCakeTestCase
         $orderDetailsTable->saveOrFail($orderDetail);
 
         $this->loginAsCustomer();
-        $this->ajaxPost('/admin/order-details/editProductPrice', [
+        $this->ajaxPost('/admin/order-details/ajaxEditProductPrice', [
             'orderDetailId' => 1,
             'productPrice' => '2,50',
             'editPriceReason' => '',
@@ -169,7 +169,7 @@ class OrderDetailsControllerTest extends AppCakeTestCase
     private function editProductsPickedUp(array $customerIds, string $pickupDay, int $state): ?object
     {
         $this->ajaxPost(
-            '/admin/order-details/editProductsPickedUp/',
+            '/admin/order-details/ajaxEditProductsPickedUp/',
             [
                 'customerIds' => $customerIds,
                 'pickupDay' => $pickupDay,

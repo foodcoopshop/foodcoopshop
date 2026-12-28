@@ -54,7 +54,7 @@ foodcoopshop.ModalPickupDayCommentEdit = {
     getSuccessHandler : function() {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/editPickupDayComment/',
+            '/admin/order-details/ajaxEditPickupDayComment/',
             {
                 customerId: $('#dialogCustomerId').val(),
                 pickupDay: $('input[name="pickupDay[]"]').val(), // filter-dropdown!

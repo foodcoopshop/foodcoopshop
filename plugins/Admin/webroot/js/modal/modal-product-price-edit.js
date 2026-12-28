@@ -97,7 +97,7 @@ foodcoopshop.ModalProductPriceEdit = {
         }
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editPrice/',
+            '/admin/products/ajaxEditPrice/',
             {
                 productId: $('#dialogPriceProductId').val(),
                 price: $('#dialogPricePrice').val(),

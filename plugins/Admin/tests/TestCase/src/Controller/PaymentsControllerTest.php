@@ -562,7 +562,7 @@ class PaymentsControllerTest extends AppCakeTestCase
 
     private function deletePayment(int $paymentId): ?object
     {
-        $this->ajaxPost('/admin/payments/changeStatus', [
+        $this->ajaxPost('/admin/payments/ajaxChangeStatus', [
             'paymentId' => $paymentId,
         ]);
         return $this->getJsonDecodedResponse();

@@ -74,7 +74,7 @@ foodcoopshop.ModalOrderDetailProductQuantityEdit = {
         }
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/editProductQuantity/',
+            '/admin/order-details/ajaxEditProductQuantity/',
             {
                 orderDetailId: $('#dialogOrderDetailProductQuantityOrderDetailId').val(),
                 productQuantity: productQuantity

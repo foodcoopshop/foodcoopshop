@@ -179,7 +179,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsSuperadmin();
         $productIds = [ProductsFixture::ID_MILK, ProductsFixture::ID_FRANKFURTERS];
         $status = APP_ON;
-        $this->ajaxPost('/admin/products/editNewStatusBulk', [
+        $this->ajaxPost('/admin/products/ajaxEditNewStatusBulk', [
             'productIds' => $productIds,
             'status' => $status,
         ]);
@@ -254,7 +254,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsSuperadmin();
         $productIds = [ProductsFixture::ID_MILK, ProductsFixture::ID_FRANKFURTERS, ProductsFixture::ID_BRATWURST];
         $status = APP_OFF;
-        $this->ajaxPost('/admin/products/editStatusBulk', [
+        $this->ajaxPost('/admin/products/ajaxEditStatusBulk', [
             'productIds' => $productIds,
             'status' => APP_OFF,
         ]);
@@ -274,7 +274,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsMeatManufacturer();
         $productIds = [ProductsFixture::ID_MILK, ProductsFixture::ID_FRANKFURTERS, ProductsFixture::ID_BRATWURST];
         $status = APP_OFF;
-        $this->ajaxPost('/admin/products/editStatusBulk', [
+        $this->ajaxPost('/admin/products/ajaxEditStatusBulk', [
             'productIds' => $productIds,
             'status' => $status,
         ]);
@@ -286,7 +286,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsMilkManufacturer();
         $productIds = [60];
         $status = APP_OFF;
-        $this->ajaxPost('/admin/products/editStatusBulk', [
+        $this->ajaxPost('/admin/products/ajaxEditStatusBulk', [
             'productIds' => $productIds,
             'status' => $status,
         ]);
@@ -306,7 +306,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $this->loginAsSuperadmin();
         $productId = 60;
         $categories = [16];
-        $this->ajaxPost('/admin/products/editCategories', [
+        $this->ajaxPost('/admin/products/ajaxEditCategories', [
             'productId' => $productId,
             'selectedCategories' => $categories,
         ]);
@@ -366,7 +366,7 @@ class ProductsControllerTest extends AppCakeTestCase
             $this->$login();
             $this->changeProductPrice($productId, '66', true, 66, 'kg', 1, 1);
             $this->assertAccessDeniedFlashMessage();
-            $this->ajaxPost('/admin/products/editDeposit', ['productId' => $productId, 'deposit' => '66']);
+            $this->ajaxPost('/admin/products/ajaxEditDeposit', ['productId' => $productId, 'deposit' => '66']);
             $this->assertAccessDeniedFlashMessage();
             $this->assertEquals($oldState, $getState());
         }
@@ -375,7 +375,7 @@ class ProductsControllerTest extends AppCakeTestCase
     public function testEditOwnAttributeAsManufacturerIsAllowed(): void
     {
         $this->loginAsMilkManufacturer();
-        $this->ajaxPost('/admin/products/editDeposit', ['productId' => ProductsFixture::ID_MILK_0_5L, 'deposit' => '0,7']);
+        $this->ajaxPost('/admin/products/ajaxEditDeposit', ['productId' => ProductsFixture::ID_MILK_0_5L, 'deposit' => '0,7']);
         $this->assertJsonOk();
         $deposit = $this->getTableLocator()->get('DepositProducts')->find()->where(['id_product_attribute' => 10])->first();
         $this->assertEquals(0.7, $deposit->deposit);
@@ -893,7 +893,7 @@ class ProductsControllerTest extends AppCakeTestCase
     public function testDeleteProductAccessLoggedInAsWrongManufacturerWithOwnProductIdInUrl(): void
     {
         $this->loginAsMeatManufacturer();
-        $this->ajaxPost('/admin/products/delete/' . ProductsFixture::ID_FRANKFURTERS, [
+        $this->ajaxPost('/admin/products/ajaxDelete/' . ProductsFixture::ID_FRANKFURTERS, [
             'productIds' => [ProductsFixture::ID_ARTICHOKE],
         ]);
         $this->assertAccessDeniedFlashMessage();
@@ -905,7 +905,7 @@ class ProductsControllerTest extends AppCakeTestCase
     public function testDeleteProductAttributeOfOtherManufacturerWithOwnProductId(): void
     {
         $this->loginAsMeatManufacturer();
-        $this->ajaxPost('/admin/products/editProductAttribute', [
+        $this->ajaxPost('/admin/products/ajaxEditProductAttribute', [
             'productId' => ProductsFixture::ID_FRANKFURTERS,
             'productAttributeId' => 10, // milk 0.5l of milk manufacturer
             'deleteProductAttribute' => 1,
@@ -935,7 +935,7 @@ class ProductsControllerTest extends AppCakeTestCase
             contain: $associations,
         )->first();
 
-        $this->ajaxPost('/admin/products/duplicate',
+        $this->ajaxPost('/admin/products/ajaxDuplicate',
             [
                 'productIds' => [ProductsFixture::ID_STOCK_PRODUCT_A],
                 'copyAmount' => 2,
@@ -997,7 +997,7 @@ class ProductsControllerTest extends AppCakeTestCase
             contain: $associations,
         )->first();
 
-        $this->ajaxPost('/admin/products/duplicate',
+        $this->ajaxPost('/admin/products/ajaxDuplicate',
             [
                 'productIds' => [ProductsFixture::ID_STOCK_PRODUCT_A],
                 'copyAmount' => 2,
@@ -1041,7 +1041,7 @@ class ProductsControllerTest extends AppCakeTestCase
             contain: $associations,
         )->first();
 
-        $this->ajaxPost('/admin/products/duplicate',
+        $this->ajaxPost('/admin/products/ajaxDuplicate',
             [
                 'productIds' => [ProductsFixture::ID_BEEF],
                 'copyAmount' => 2,
@@ -1150,7 +1150,7 @@ class ProductsControllerTest extends AppCakeTestCase
 
         $this->loginAsSuperadmin();
 
-        $this->ajaxPost('/admin/products/editQuantity', [
+        $this->ajaxPost('/admin/products/ajaxEditQuantity', [
             'productId' => ProductsFixture::ID_ARTICHOKE,
             'alwaysAvailable' => 0,
             'quantity' => 10,
@@ -1188,7 +1188,7 @@ class ProductsControllerTest extends AppCakeTestCase
         ];
         $quantity = 10;
         foreach ($reasons as $reason => $expectedReason) {
-            $this->ajaxPost('/admin/products/editQuantity', [
+            $this->ajaxPost('/admin/products/ajaxEditQuantity', [
                 'productId' => ProductsFixture::ID_ARTICHOKE,
                 'alwaysAvailable' => 0,
                 'quantity' => ++$quantity,
@@ -1207,7 +1207,7 @@ class ProductsControllerTest extends AppCakeTestCase
     public function testEditNameAsCustomerIsForbidden(): void
     {
         $this->loginAsCustomer();
-        $this->ajaxPost('/admin/products/editName', [
+        $this->ajaxPost('/admin/products/ajaxEditName', [
             'productId' => ProductsFixture::ID_ARTICHOKE,
             'name' => 'new name',
             'description' => '',
@@ -1225,7 +1225,7 @@ class ProductsControllerTest extends AppCakeTestCase
 
         $this->loginAsSuperadmin();
 
-        $this->ajaxPost('/admin/products/editName', [
+        $this->ajaxPost('/admin/products/ajaxEditName', [
             'productId' => ProductsFixture::ID_ARTICHOKE,
             'name' => 'new name',
             'description' => 'new description',
@@ -1265,7 +1265,7 @@ class ProductsControllerTest extends AppCakeTestCase
 
         $this->loginAsSuperadmin();
 
-        $this->ajaxPost('/admin/products/editName', [
+        $this->ajaxPost('/admin/products/ajaxEditName', [
             'productId' => ProductsFixture::ID_ARTICHOKE,
             'name' => '<b>new</b> name',
             'description' => '<b>bold</b> <i>italic</i><br><img src="/files/images/test.jpg" onerror="alert(1)"><script>alert(2)</script>',
@@ -1309,7 +1309,7 @@ class ProductsControllerTest extends AppCakeTestCase
 
     private function deleteProduct(int $productId): ?Product
     {
-        $this->ajaxPost('/admin/products/delete', [
+        $this->ajaxPost('/admin/products/ajaxDelete', [
             'productIds' => [$productId]
         ]);
         $productsTable = TableRegistry::getTableLocator()->get('Products');
@@ -1498,7 +1498,7 @@ class ProductsControllerTest extends AppCakeTestCase
      */
     private function changePricesByPercentage(array $productIds, string $percentage): void
     {
-        $this->ajaxPost('/admin/products/changePricesByPercentage', [
+        $this->ajaxPost('/admin/products/ajaxChangePricesByPercentage', [
             'productIds' => $productIds,
             'percentage' => $percentage,
         ]);
@@ -1525,7 +1525,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $ids = $productsTable->getProductIdAndAttributeId($productId);
 
-        $this->ajaxPost('/admin/products/editPurchasePrice', [
+        $this->ajaxPost('/admin/products/ajaxEditPurchasePrice', [
             'productId' => $productId,
             'purchasePrice' => $price,
         ]);
@@ -1584,7 +1584,7 @@ class ProductsControllerTest extends AppCakeTestCase
             $data['purchasePriceTaxId'] = $newPurchasePriceTaxId;
         }
 
-        $this->ajaxPost('/admin/products/editTax', $data);
+        $this->ajaxPost('/admin/products/ajaxEditTax', $data);
 
         $productsTable = TableRegistry::getTableLocator()->get('Products');
         $product = $productsTable->find('all',
@@ -1620,7 +1620,7 @@ class ProductsControllerTest extends AppCakeTestCase
         $imagesTable = TableRegistry::getTableLocator()->get('Images');
 
         // START upload image
-        $this->ajaxPost('/admin/products/saveUploadedImageProduct', [
+        $this->ajaxPost('/admin/products/ajaxSaveUploadedImageProduct', [
             'objectId' => ProductsFixture::ID_LUNG_STEW,
             'filename' => $filename,
         ]);
@@ -1668,7 +1668,7 @@ class ProductsControllerTest extends AppCakeTestCase
      */
     private function addProduct(array $data): void
     {
-        $this->ajaxPost('/admin/products/add', $data);
+        $this->ajaxPost('/admin/products/ajaxAdd', $data);
     }
 
 }

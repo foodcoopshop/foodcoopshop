@@ -838,11 +838,11 @@ class CartsControllerTest extends AppCakeTestCase
     {
 
         $this->loginAsSuperadmin();
-        $this->ajaxPost('/admin/products/editIsStockProduct', [
+        $this->ajaxPost('/admin/products/ajaxEditIsStockProduct', [
             'productId' => ProductsFixture::ID_STOCK_PRODUCT_WITH_ATTRIBUTES,
             'isStockProduct' => 0
         ]);
-        $this->ajaxPost('/admin/products/editIsStockProduct', [
+        $this->ajaxPost('/admin/products/ajaxEditIsStockProduct', [
             'productId' => ProductsFixture::ID_STOCK_PRODUCT_A,
             'isStockProduct' => 0
         ]);

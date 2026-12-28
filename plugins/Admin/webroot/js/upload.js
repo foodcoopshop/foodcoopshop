@@ -134,7 +134,7 @@ foodcoopshop.Upload = {
         var filename = foodcoopshop.Helper.cutRandomStringOffImageSrc(image.attr('src'));
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/saveUploadedImageProduct'
+            '/admin/products/ajaxSaveUploadedImageProduct'
             ,
             {
                 objectId : $(modalSelector + ' form').data('objectId'),
@@ -351,7 +351,7 @@ foodcoopshop.Upload = {
         image.css('opacity', 0.3);
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/tools/rotateImage/'
+            '/admin/tools/ajaxRotateImage/'
             ,
             {filename: foodcoopshop.Helper.cutRandomStringOffImageSrc(image.attr('src')),
                 direction: direction}

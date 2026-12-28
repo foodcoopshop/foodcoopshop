@@ -255,7 +255,7 @@ abstract class AppCakeTestCase extends TestCase
         bool $changeOpenOrderDetails = false
         ): ?object
     {
-        $this->ajaxPost('/admin/products/editPrice', [
+        $this->ajaxPost('/admin/products/ajaxEditPrice', [
             'productId' => $productId,
             'price' => $price,
             'pricePerUnitEnabled' => $pricePerUnitEnabled,
@@ -277,7 +277,7 @@ abstract class AppCakeTestCase extends TestCase
         string $deliveryRhythmSendOrderListDay = ''
         ): ?object
     {
-        $this->ajaxPost('/admin/products/editDeliveryRhythm', [
+        $this->ajaxPost('/admin/products/ajaxEditDeliveryRhythm', [
             'productIds' => [$productId],
             'deliveryRhythmType' => $deliveryRhythmType,
             'deliveryRhythmFirstDeliveryDay' => $deliveryRhythmFirstDeliveryDay,
@@ -290,7 +290,7 @@ abstract class AppCakeTestCase extends TestCase
 
     protected function addCustomerPayment(int $customerId, float|string $amount, string|int $type, bool $applyAmountTresholdCheck): ?object
     {
-        $this->ajaxPost('/admin/payments/addCustomerPayment/' . $customerId, [
+        $this->ajaxPost('/admin/payments/ajaxAddCustomerPayment/' . $customerId, [
             'amount' => $amount,
             'type' => $type,
             'applyAmountTresholdCheck' => $applyAmountTresholdCheck ? 1 : 0,
@@ -300,7 +300,7 @@ abstract class AppCakeTestCase extends TestCase
 
     protected function addManufacturerPayment(int $manufacturerId, float|string $amount, string|int $type, ?string $dateAdd, string $text, bool $applyAmountTresholdCheck): ?object
     {
-        $this->ajaxPost('/admin/payments/addManufacturerPayment/' . $manufacturerId, [
+        $this->ajaxPost('/admin/payments/ajaxAddManufacturerPayment/' . $manufacturerId, [
             'amount' => $amount,
             'type' => $type,
             'text' => $text,

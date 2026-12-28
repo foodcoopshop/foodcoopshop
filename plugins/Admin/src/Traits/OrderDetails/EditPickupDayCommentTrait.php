@@ -23,7 +23,7 @@ use App\Services\SanitizeService;
 trait EditPickupDayCommentTrait 
 {
 
-    public function editPickupDayComment(): void
+    public function ajaxEditPickupDayComment(): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

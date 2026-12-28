@@ -26,7 +26,7 @@ use Cake\Http\Response;
 trait EditNewStatusTrait
 {
 
-    public function editNewStatusBulk(): ?Response
+    public function ajaxEditNewStatusBulk(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

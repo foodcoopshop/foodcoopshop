@@ -28,15 +28,13 @@ use Cake\View\JsonView;
 class ToolsController extends AdminAppController
 {
 
-    public bool $formProtectionEnabled = false;
-
     public function initialize(): void
     {
         parent::initialize();
         $this->addViewClasses([JsonView::class]);
     }
 
-    public function doTmpFileUpload(): void
+    public function ajaxDoTmpFileUpload(): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 
@@ -67,12 +65,12 @@ class ToolsController extends AdminAppController
         $this->viewBuilder()->setOption('serialize', ['status', 'text', 'filename']);
     }
 
-    public function doTmpImageUpload(): void
+    public function ajaxDoTmpImageUpload(): void
     {
         $this->processTmpImageUpload();
     }
 
-    public function doTmpPageImageUpload(): void
+    public function ajaxDoTmpPageImageUpload(): void
     {
         $this->processTmpImageUpload(
             minWidth: Page::IMAGE_UPLOAD_MIN_WIDTH,
@@ -158,7 +156,7 @@ class ToolsController extends AdminAppController
         $this->viewBuilder()->setOption('serialize', ['status', 'filename']);
     }
 
-    public function rotateImage(): void
+    public function ajaxRotateImage(): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

@@ -81,7 +81,7 @@ foodcoopshop.ModalProductAttributeEdit = {
 
     getSuccessHandler : function(modalSelector, productId, productAttributeId) {
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editProductAttribute/',
+            '/admin/products/ajaxEditProductAttribute/',
             {
                 productId: productId,
                 productAttributeId: productAttributeId,

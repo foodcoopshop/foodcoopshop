@@ -86,7 +86,7 @@ foodcoopshop.ModalProductNameEdit = {
     getSuccessHandler : function(modalSelector) {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editName/',
+            '/admin/products/ajaxEditName/',
             {
                 productId: $('#dialogProductId').val(),
                 name: $('#dialogName').val(),
@@ -157,7 +157,7 @@ foodcoopshop.ModalProductNameEdit = {
 
         var manufacturerId = row.data('manufacturerId');
         foodcoopshop.Helper.ajaxCall(
-            '/admin/manufacturers/setElFinderUploadPath/' + manufacturerId,
+            '/admin/manufacturers/ajaxSetElFinderUploadPath/' + manufacturerId,
             {},
             {
                 onOk: function (data) {

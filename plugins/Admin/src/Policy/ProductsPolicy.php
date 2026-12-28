@@ -46,15 +46,15 @@ class ProductsPolicy implements RequestPolicyInterface
                 return $identity->isManufacturer();
             case 'generateProductCards':
                 return Configure::read('appDb.FCS_SELF_SERVICE_MODE_FOR_STOCK_PRODUCTS_ENABLED') && ($identity->isSuperadmin() || $identity->isAdmin());
-            case 'editPurchasePrice':
-            case 'calculateSellingPriceWithSurcharge':
+            case 'ajaxEditPurchasePrice':
+            case 'ajaxCalculateSellingPriceWithSurcharge':
                 return Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED') && ($identity->isSuperadmin() || $identity->isAdmin());
             case 'import':
             case 'export':
                 return $identity->isSuperadmin() || $identity->isAdmin();
-            case 'editPrice':
-            case 'editDeposit':
-            case 'editTax':
+            case 'ajaxEditPrice':
+            case 'ajaxEditDeposit':
+            case 'ajaxEditTax':
                 if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
                     if ($identity->isSuperadmin() || $identity->isAdmin()) {
                         if ((!empty($request->getData('productId')) && !$this->productExists($request))
@@ -73,7 +73,7 @@ class ProductsPolicy implements RequestPolicyInterface
                     }
                 }
                 return false;
-            case 'changePricesByPercentage':
+            case 'ajaxChangePricesByPercentage':
                 if (Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
                     return false;
                 }
@@ -81,7 +81,7 @@ class ProductsPolicy implements RequestPolicyInterface
                     return false;
                 }
                 return $this->manufacturerIsProductOwner($identity, $request);
-            case 'duplicate': 
+            case 'ajaxDuplicate': 
                 if ($identity->isSuperadmin() || $identity->isAdmin()) {
                     return true;
                 }
@@ -90,7 +90,7 @@ class ProductsPolicy implements RequestPolicyInterface
                 }
                 return true;
             case 'index':
-            case 'add':
+            case 'ajaxAdd':
             case 'ajaxGetProductsForDropdown':
                 return true;
             default:
@@ -111,7 +111,7 @@ class ProductsPolicy implements RequestPolicyInterface
     protected function productAttributeBelongsToProduct(ServerRequest $request): bool
     {
         switch ($request->getParam('action')) {
-            case 'editProductAttribute':
+            case 'ajaxEditProductAttribute':
                 $productId = $request->getData('productId');
                 $productAttributeId = $request->getData('productAttributeId');
                 break;

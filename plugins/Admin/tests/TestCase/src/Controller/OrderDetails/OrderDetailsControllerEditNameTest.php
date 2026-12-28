@@ -41,7 +41,7 @@ class OrderDetailsControllerEditNameTest extends OrderDetailsControllerTestCase
     private function editOrderDetailName(int $orderDetailId, string $productName): void
     {
         $this->ajaxPost(
-            '/admin/order-details/editProductName/',
+            '/admin/order-details/ajaxEditProductName/',
             [
                 'orderDetailId' => $orderDetailId,
                 'productName' => $productName,

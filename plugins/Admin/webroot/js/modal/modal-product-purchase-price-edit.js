@@ -52,7 +52,7 @@ foodcoopshop.ModalProductPurchasePriceEdit = {
     getSuccessHandler : function(modalSelector) {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editPurchasePrice/',
+            '/admin/products/ajaxEditPurchasePrice/',
             {
                 productId: $('#dialogPurchasePriceProductId').val(),
                 purchasePrice: $('#dialogPurchasePricePrice').val()

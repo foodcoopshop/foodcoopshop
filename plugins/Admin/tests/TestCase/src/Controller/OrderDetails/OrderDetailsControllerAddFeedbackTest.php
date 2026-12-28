@@ -121,17 +121,17 @@ class OrderDetailsControllerAddFeedbackTest extends OrderDetailsControllerTestCa
         $orderDetailsTable->updateAll(['id_customer' => Configure::read('test.customerId')], ['id_order_detail' => 1]);
         $this->loginAsCustomer();
 
-        $this->ajaxPost('/admin/order-details/setElFinderUploadPath/1');
+        $this->ajaxPost('/admin/order-details/ajaxSetElFinderUploadPath/1');
         $this->assertJsonOk();
 
-        $this->ajaxPost('/admin/order-details/setElFinderUploadPath/2');
+        $this->ajaxPost('/admin/order-details/ajaxSetElFinderUploadPath/2');
         $this->assertAccessDeniedFlashMessage();
     }
 
     private function addFeedbackToOrderDetail(int $orderDetailId, string $orderDetailFeedback): ?object
     {
         $this->ajaxPost(
-            '/admin/order-details/addFeedback/',
+            '/admin/order-details/ajaxAddFeedback/',
             [
                 'orderDetailId' => $orderDetailId,
                 'orderDetailFeedback' => $orderDetailFeedback,

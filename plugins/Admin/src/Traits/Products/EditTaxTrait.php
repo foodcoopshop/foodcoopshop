@@ -24,7 +24,7 @@ use Cake\Http\Response;
 trait EditTaxTrait 
 {
 
-    public function editTax(): ?Response
+    public function ajaxEditTax(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

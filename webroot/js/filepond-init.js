@@ -23,7 +23,7 @@ const { locale } = await import('/node_modules/filepond/cdn/locales/' + localeFi
 
 /**
  * Posts the file to the upload form's action url and expects the json response of
- * ToolsController::doTmpImageUpload / doTmpFileUpload ({status, filename, msg}).
+ * ToolsController::ajaxDoTmpImageUpload / ajaxDoTmpFileUpload ({status, filename, msg}).
  *
  * FilePond's FormPostStore is not used because it sends a DELETE request to the same url
  * when an uploaded file is removed from the list, which the server does not support.

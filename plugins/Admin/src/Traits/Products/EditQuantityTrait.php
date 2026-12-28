@@ -26,7 +26,7 @@ use Cake\Http\Response;
 trait EditQuantityTrait
 {
 
-    public function editQuantity(): ?Response
+    public function ajaxEditQuantity(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

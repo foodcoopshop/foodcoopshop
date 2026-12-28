@@ -53,7 +53,7 @@ foodcoopshop.ModalProductDepositEdit = {
     getSuccessHandler : function(modalSelector) {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/editDeposit/',
+            '/admin/products/ajaxEditDeposit/',
             {
                 productId: $('#dialogDepositProductId').val(),
                 deposit: $('#dialogDepositDeposit').val(),

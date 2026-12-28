@@ -54,9 +54,9 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                     return (int) $customerId == $identity->getId();
                 }
                 return false;
-            case 'editProductName':
+            case 'ajaxEditProductName':
                 return $identity->isSuperadmin();
-            case 'addFeedback':
+            case 'ajaxAddFeedback':
                 if (!Configure::read('appDb.FCS_FEEDBACK_TO_PRODUCTS_ENABLED')) {
                     return false;
                 }
@@ -67,14 +67,14 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                     return $this->isOwnOrderDetail($identity, $request->getData('orderDetailId'));
                 }
                 return false;
-            case 'editPickupDayComment':
-            case 'editProductsPickedUp':
+            case 'ajaxEditPickupDayComment':
+            case 'ajaxEditProductsPickedUp':
                 if ($identity->isSuperadmin() || $identity->isAdmin()) {
                     return true;
                 }
                 // customers are only allowed to change their own pickup day
                 if ($identity->isCustomer()) {
-                    $customerIds = $request->getParam('action') == 'editPickupDayComment'
+                    $customerIds = $request->getParam('action') == 'ajaxEditPickupDayComment'
                         ? [$request->getData('customerId')]
                         : (array) $request->getData('customerIds');
                     if (empty($customerIds)) {
@@ -88,7 +88,7 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                     return true;
                 }
                 return false;
-            case 'setElFinderUploadPath':
+            case 'ajaxSetElFinderUploadPath':
                 if ($identity->isSuperadmin() || $identity->isAdmin()) {
                     return true;
                 }
@@ -96,16 +96,16 @@ class OrderDetailsPolicy implements RequestPolicyInterface
                     return $this->isOwnOrderDetail($identity, $request->getParam('pass')[0] ?? null);
                 }
                 return false;
-            case 'delete':
-            case 'editProductPrice':
-            case 'editProductAmount':
-            case 'editProductQuantity':
-            case 'editCustomer':
-            case 'editPickupDay':
+            case 'ajaxDelete':
+            case 'ajaxEditProductPrice':
+            case 'ajaxEditProductAmount':
+            case 'ajaxEditProductQuantity':
+            case 'ajaxEditCustomer':
+            case 'ajaxEditPickupDay':
                 if ($identity->isSuperadmin() || $identity->isAdmin()) {
                     return true;
                 }
-                if ($request->getParam('action') == 'editCustomer' && ($identity->isManufacturer() || $identity->isCustomer())) {
+                if ($request->getParam('action') == 'ajaxEditCustomer' && ($identity->isManufacturer() || $identity->isCustomer())) {
                     return false;
                 }
                 /*

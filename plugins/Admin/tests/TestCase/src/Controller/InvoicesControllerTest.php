@@ -112,7 +112,7 @@ class InvoicesControllerTest extends AppCakeTestCase
         $paymentIds = Hash::extract($payments, '{n}.id');
 
         $this->ajaxPost(
-            '/admin/invoices/cancel/',
+            '/admin/invoices/ajaxCancel/',
             [
                 'invoiceId' => $invoice->id,
             ]

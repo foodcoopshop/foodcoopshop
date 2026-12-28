@@ -66,7 +66,7 @@ foodcoopshop.ModalProductCalculateSellingPriceWithSurcharge = {
 
     getSuccessHandler : function(modalSelector, productIds) {
         foodcoopshop.Helper.ajaxCall(
-            '/admin/products/calculate-selling-price-with-surcharge',
+            '/admin/products/ajaxCalculateSellingPriceWithSurcharge',
             {
                 productIds: productIds,
                 surcharge: $('#dialogProductSurcharge').val()

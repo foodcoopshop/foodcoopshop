@@ -63,7 +63,7 @@ foodcoopshop.ModalOrderDetailProductCustomerEdit = {
     getSuccessHandler : function(modalSelector) {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/editCustomer/',
+            '/admin/order-details/ajaxEditCustomer/',
             {
                 orderDetailId: $('#dialogOrderDetailEditCustomerOrderDetailId').val(),
                 customerId: $('#dialogOrderDetailEditCustomerId').val(),

@@ -26,7 +26,7 @@ use Cake\Http\Response;
 trait EditPickupDayTrait 
 {
     
-    public function editPickupDay(): ?Response
+    public function ajaxEditPickupDay(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

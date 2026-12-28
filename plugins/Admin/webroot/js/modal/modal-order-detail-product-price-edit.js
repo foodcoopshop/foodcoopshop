@@ -70,7 +70,7 @@ foodcoopshop.ModalOrderDetailProductPriceEdit = {
         var productPrice = $('#dialogOrderDetailProductPricePrice').val();
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/editProductPrice/',
+            '/admin/order-details/ajaxEditProductPrice/',
             {
                 orderDetailId: $('#dialogOrderDetailProductPriceOrderDetailId').val(),
                 productPrice: productPrice,

@@ -189,7 +189,7 @@ class OrderDetailsControllerEditPriceTest extends OrderDetailsControllerTestCase
     private function editOrderDetailPrice(int $orderDetailId, string $productPrice, string $editPriceReason, bool $sendEmailToCustomer): void
     {
         $this->post(
-            '/admin/order-details/editProductPrice/',
+            '/admin/order-details/ajaxEditProductPrice/',
             [
                 'orderDetailId' => $orderDetailId,
                 'productPrice' => $productPrice,

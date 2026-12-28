@@ -32,7 +32,7 @@ foodcoopshop.ModalInvoiceForCustomerCancel = {
     getSuccessHandler : function(invoiceId) {
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/invoices/cancel',
+            '/admin/invoices/ajaxCancel',
             {
                 invoiceId: invoiceId
             },

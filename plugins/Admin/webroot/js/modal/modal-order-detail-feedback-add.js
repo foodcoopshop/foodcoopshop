@@ -60,7 +60,7 @@ foodcoopshop.ModalOrderDetailFeedbackAdd = {
         }
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/addFeedback/',
+            '/admin/order-details/ajaxAddFeedback/',
             {
                 orderDetailId: $('#dialogOrderDetailId').val(),
                 orderDetailFeedback: $('#dialogOrderDetailFeedback').val(),
@@ -90,7 +90,7 @@ foodcoopshop.ModalOrderDetailFeedbackAdd = {
         var manufacturerName = row.find('td:nth-child(5) a').text();
 
         foodcoopshop.Helper.ajaxCall(
-            '/admin/order-details/setElFinderUploadPath/' + orderDetailId,
+            '/admin/order-details/ajaxSetElFinderUploadPath/' + orderDetailId,
             {},
             {
                 onOk: function (data) {

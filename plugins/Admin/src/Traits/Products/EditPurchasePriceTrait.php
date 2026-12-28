@@ -24,7 +24,7 @@ use Cake\Http\Response;
 trait EditPurchasePriceTrait 
 {
 
-    public function editPurchasePrice(): ?Response
+    public function ajaxEditPurchasePrice(): ?Response
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

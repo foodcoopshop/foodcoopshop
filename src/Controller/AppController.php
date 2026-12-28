@@ -47,6 +47,15 @@ class AppController extends Controller
         ];
     }
 
+    /**
+     * actions called by javascript do not send form tokens (csrf token is still checked) and need to be prefixed with "ajax"
+     * never prefix actions that process a form rendered by FormHelper
+     */
+    protected function isAjaxAction(): bool
+    {
+        return str_starts_with((string) $this->getRequest()->getParam('action'), 'ajax');
+    }
+
     public function beforeFilter(EventInterface $event): void
     {
 
@@ -54,7 +63,7 @@ class AppController extends Controller
         $this->identity = $identity;
         $this->set('identity', $identity);
 
-        if ($this->formProtectionEnabled && !$this->getRequest()->is('json')) {
+        if ($this->formProtectionEnabled && !$this->isAjaxAction()) {
             $this->loadComponent('FormProtection');
         }
 

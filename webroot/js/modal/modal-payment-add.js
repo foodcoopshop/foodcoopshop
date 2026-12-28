@@ -180,10 +180,10 @@ foodcoopshop.ModalPaymentAdd = {
         };
         
         if (customerId > 0) {
-            postUrl += '/admin/payments/addCustomerPayment/' + customerId;
+            postUrl += '/admin/payments/ajaxAddCustomerPayment/' + customerId;
         }
         if (manufacturerId > 0) {
-            postUrl += '/admin/payments/addManufacturerPayment/' + manufacturerId;
+            postUrl += '/admin/payments/ajaxAddManufacturerPayment/' + manufacturerId;
             postData.text = text;
             postData.dateAdd = dateAdd;
         }

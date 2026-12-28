@@ -253,7 +253,7 @@ echo $this->Form->end(); ?>
 <?php
 echo $this->element('imageUploadForm', [
     'id' => $customer->id_customer,
-    'action' => '/admin/tools/doTmpImageUpload/',
+    'action' => '/admin/tools/ajaxDoTmpImageUpload/',
     'imageExists' => $imageExists,
     'existingImageSrc' => $imageSrc
 ]);

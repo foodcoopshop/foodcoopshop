@@ -32,7 +32,7 @@ foodcoopshop.Admin = {
         $('#latest-invoices-tooltip-wrapper-' + customerId).hover(function() {
             getCreditBalanceTimeouts[customerId] = setTimeout(function() {
                 foodcoopshop.Helper.ajaxCall(
-                    '/admin/customers/getCreditBalance/' + customerId,
+                    '/admin/customers/ajaxGetCreditBalance/' + customerId,
                     {},
                     {
                         onOk: function (data) {
@@ -779,7 +779,7 @@ foodcoopshop.Admin = {
 
     populateDropdownWithCustomers : function(selectedCustomerIds, includeManufacturers, includeOfflineCustomers, selector, onChange) {
         this.populateDropdownWithData(
-            '/admin/customers/getCustomersForDropdown/' + includeManufacturers + '/' + includeOfflineCustomers,
+            '/admin/customers/ajaxGetCustomersForDropdown/' + includeManufacturers + '/' + includeOfflineCustomers,
             selector,
             selectedCustomerIds,
             onChange

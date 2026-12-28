@@ -22,7 +22,7 @@ use App\Services\SanitizeService;
 trait EditCommentTrait
 {
 
-    public function editComment(): void
+    public function ajaxEditComment(): void
     {
         $this->request = $this->request->withParam('_ext', 'json');
 

@@ -27,7 +27,7 @@ use Cake\I18n\DateTime;
 trait AddCustomerPaymentTrait
 {
 
-    public function addCustomerPayment(int $customerId): ?Response
+    public function ajaxAddCustomerPayment(int $customerId): ?Response
     {
         $type = (int) $this->getRequest()->getData('type');
         
