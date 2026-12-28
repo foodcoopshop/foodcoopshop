@@ -257,13 +257,8 @@ class ListTcpdfService extends AppTcpdfService
         bool $renderSpacer=true,
         ): void
     {
-        $colspan = $this->getCorrectColspan($headers);
-
         // currently used for recognizing if sum-only-mode is used (invoices)
-        $detailsHidden = false;
-        if ($colspan == 2) {
-            $detailsHidden = true;
-        }
+        $detailsHidden = $this->getCorrectColspan($headers) == 2;
 
         $trStyles = ' style="background-color:#cecece;font-weight:bold;"';
         if ($detailsHidden) {
@@ -288,13 +283,11 @@ class ListTcpdfService extends AppTcpdfService
         $indexForWidth ++;
 
         if (in_array(__('Price_excl.'), $headers)) {
-            $colspan --;
             $this->table .= '<td' . $this->getTableCellStyleAttribute() . ' align="right" width="' . $widths[$indexForWidth] . '">' . Configure::read('app.numberHelper')->formatAsDecimal($priceExclSum) . '</td>';
             $indexForWidth ++;
         }
 
         if (in_array(__('VAT'), $headers)) {
-            $colspan --;
             $taxRateString = '';
             if ($detailsHidden) {
                 $taxRateString = ' (' . Configure::read('app.numberHelper')->formatTaxRate($taxRate) . '%)';
@@ -305,9 +298,11 @@ class ListTcpdfService extends AppTcpdfService
 
         if (!Configure::read('appDb.FCS_PURCHASE_PRICE_ENABLED')) {
             $this->table .= '<td' . $this->getTableCellStyleAttribute() . ' align="right" width="' . $widths[$indexForWidth] . '">' . Configure::read('app.numberHelper')->formatAsDecimal($priceInclSum) . '</td>';
+            $indexForWidth ++;
         }
-        $indexForWidth ++;
 
+        // the row must not contain more columns than the header, otherwise it exceeds the table width
+        $colspan = count($headers) - $indexForWidth;
         if ($colspan > 0) {
             $this->table .= '<td' . $this->getTableCellStyleAttribute() . ' colspan="' . $colspan . '">' . ($showPricePerUnitMessage ? ' * ' . __('Price_per_weight') : '') . '</td>';
         }
@@ -355,7 +350,8 @@ class ListTcpdfService extends AppTcpdfService
         string|float|null $sumPriceIncl,
         ): void
     {
-        $colspan = $this->getCorrectColspan($headers);
+        // the row must not contain more columns than the header, otherwise it exceeds the table width
+        $colspan = count($headers) - 1;
 
         $this->addSpacerRow($headers);
 
@@ -378,9 +374,8 @@ class ListTcpdfService extends AppTcpdfService
             $this->table .= '<td' . $this->getTableCellStyleAttribute() . ' align="right">' . $sumTax . '</td>';
         }
 
-        if (is_null($sumPriceIncl)) {
-            $colspan++;
-        } else {
+        if (!is_null($sumPriceIncl)) {
+            $colspan --;
             $this->table .= '<td' . $this->getTableCellStyleAttribute() . ' align="right">' . $sumPriceIncl . '</td>';
         }
 
