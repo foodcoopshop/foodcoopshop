@@ -14,6 +14,8 @@ declare(strict_types=1);
  * @copyright     Copyright (c) Mario Rothauer, https://www.rothauer-it.com
  * @link          https://www.foodcoopshop.com
  */
+use App\Services\DeliveryRhythmService;
+use App\Services\PickupDayExceptionService;
 use App\Test\TestCase\AppCakeTestCase;
 use App\Test\TestCase\Traits\AppIntegrationTestTrait;
 use App\Test\TestCase\Traits\AssertPagesForErrorsTrait;
@@ -157,6 +159,54 @@ class ConfigurationsControllerTest extends AppCakeTestCase
     {
         $this->changeConfigurationEditForm('FCS_NO_DELIVERY_DAYS_GLOBAL', ['2018-02-02','2018-02-09']);
         $this->assertResponseContains('Für die folgenden Liefertag(e) sind bereits Bestellungen vorhanden: 02.02.2018 (3x).');
+    }
+
+    public function testPickupDayExceptionsRenderedFormWithAddedAndRemovedRow(): void
+    {
+        $name = PickupDayExceptionService::CONFIGURATION_NAME;
+        $rows = $this->getPickupDayExceptionRows();
+        $this->changeConfiguration($name, (string) json_encode([$rows[0]]));
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getConfigurationEdit($name));
+
+        $this->postRenderedForm($this->Slug->getConfigurationEdit($name), 'configurationEditForm', function (array $data) use ($rows): array {
+            $this->assertSame($rows[0], $data['Configurations']['value'][0]);
+            unset($data['Configurations']['value'][0]);
+            $data['Configurations']['value'][2] = $rows[1];
+            return $data;
+        });
+
+        $this->assertFlashMessage('Die Einstellung wurde erfolgreich geändert.');
+        $this->assertSame(json_encode([$rows[1]]), $this->getTableLocator()->get('Configurations')->get($name)->value);
+    }
+
+    public function testPickupDayExceptionsRenderedFormRejectsUnknownField(): void
+    {
+        $name = PickupDayExceptionService::CONFIGURATION_NAME;
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getConfigurationEdit($name));
+
+        $this->postRenderedForm($this->Slug->getConfigurationEdit($name), 'configurationEditForm', function (array $data): array {
+            $data['Configurations']['type'] = 'text';
+            return $data;
+        });
+
+        $this->assertResponseCode(400);
+        $this->assertSame('json', $this->getTableLocator()->get('Configurations')->get($name)->type);
+    }
+
+    /**
+     * @return list<array{original_pickup_day: string, pickup_day: string, order_possible_until: string}>
+     */
+    private function getPickupDayExceptionRows(): array
+    {
+        $service = new PickupDayExceptionService();
+        $days = array_slice(array_keys((new DeliveryRhythmService())->getNextWeeklyDeliveryDays()), 2, 2);
+        return array_map(fn(string $day): array => [
+            'original_pickup_day' => $day,
+            'pickup_day' => $service->addDays($day, -1),
+            'order_possible_until' => $service->addDays($day, -3),
+        ], $days);
     }
 
     public function testShowProductsForGuestsDisabledAndLoggedIn(): void

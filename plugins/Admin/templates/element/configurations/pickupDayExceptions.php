@@ -40,8 +40,10 @@ $columnLabels = [
     'order_possible_until' => __('Order_possible_until') . ' (' . __('midnight') . ')',
 ];
 
-// rows are added and removed dynamically
-$this->Form->unlockField('Configurations.value');
+// rows are added and removed dynamically, unlocked fields only match the end of the field name
+foreach(array_keys($selects) as $key) {
+    $this->Form->unlockField($key);
+}
 
 $this->element('addScript', ['script' =>
     Configure::read('app.jsNamespace') . '.Admin.initPickupDayExceptions(' . count($rows) . ', ' . json_encode(PickupDayExceptionService::PICKUP_DAY_OFFSETS) . ', ' . json_encode(PickupDayExceptionService::ORDER_POSSIBLE_UNTIL_OFFSETS) . ');'

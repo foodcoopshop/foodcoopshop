@@ -46,6 +46,41 @@ trait AppIntegrationTestTrait
     }
 
     /**
+     * submits a form of the last response with its rendered form token, same as a browser after dom changes
+     * (post() generates the token from the posted data and therefore does not detect missing unlocked fields)
+     * @param \Closure(array<mixed>): array<mixed> $changeData
+     */
+    public function postRenderedForm(string $url, string $formId, \Closure $changeData): void
+    {
+        $form = \Dom\HTMLDocument::createFromString($this->_getBodyAsString(), LIBXML_NOERROR)->getElementById($formId);
+        $this->assertNotNull($form, 'form not found: ' . $formId);
+
+        $pairs = [];
+        foreach ($form->querySelectorAll('input[name], select[name], textarea[name]') as $field) {
+            if (in_array($field->getAttribute('type'), ['checkbox', 'radio']) && !$field->hasAttribute('checked')) {
+                continue;
+            }
+            $value = match ($field->localName) {
+                'textarea' => $field->textContent,
+                'select' => ($field->querySelector('option[selected]') ?? $field->querySelector('option'))?->getAttribute('value'),
+                default => $field->getAttribute('value'),
+            };
+            $pairs[] = urlencode((string) $field->getAttribute('name')) . '=' . urlencode((string) $value);
+        }
+        parse_str(implode('&', $pairs), $data);
+        $this->assertArrayHasKey('_Token', $data);
+        unset($data['_csrfToken']); // is added by post()
+
+        $securityToken = $this->_securityToken;
+        $this->_securityToken = false;
+        try {
+            $this->post($url, $changeData($data));
+        } finally {
+            $this->_securityToken = $securityToken;
+        }
+    }
+
+    /**
      * @param array<mixed> $data
      */
     public function postWithoutFormProtection(string $url, array $data): void

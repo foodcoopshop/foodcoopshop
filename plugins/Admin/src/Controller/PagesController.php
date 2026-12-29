@@ -5,6 +5,7 @@ namespace Admin\Controller;
 
 use App\Controller\Component\StringComponent;
 use Cake\Core\Configure;
+use Cake\Event\EventInterface;
 use Cake\Http\Exception\NotFoundException;
 use App\Services\SanitizeService;
 use App\Model\Entity\Page;
@@ -31,6 +32,13 @@ class PagesController extends AdminAppController
 {
 
     use UploadTrait;
+
+    public function beforeFilter(EventInterface $event): void
+    {
+        parent::beforeFilter($event);
+        // blocks are added and removed dynamically
+        $this->FormProtection->setConfig('unlockedActions', ['editHome']);
+    }
 
     public function home(): void
     {

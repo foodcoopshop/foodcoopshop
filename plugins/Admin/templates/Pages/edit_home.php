@@ -70,8 +70,6 @@ echo $this->Form->create($page, [
     'id' => 'pageEditForm'
 ]);
 
-$this->Form->unlockField('Blocks');
-
 echo $this->Form->hidden('referer', ['value' => $referer]);
 
 echo '<div class="page-header-layout">';

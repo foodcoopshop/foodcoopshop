@@ -461,4 +461,26 @@ class AdminPagesControllerTest extends AppCakeTestCase
         $this->assertSame('', $savedBlock->heading);
         $this->assertSame('', $savedBlock->content);
     }
+
+    public function testEditHomeRenderedFormWithAddedAndRemovedBlock(): void
+    {
+        $this->loginAsSuperadmin();
+        $this->get($this->Slug->getPageEditHome());
+
+        $this->postRenderedForm($this->Slug->getPageEditHome(), 'pageEditForm', function (array $data): array {
+            $this->assertArrayHasKey('block-1', $data['Blocks']);
+            $data['Blocks']['new-block-0-1'] = array_merge($data['Blocks']['__INDEX__'], [
+                'heading' => 'Hinzugefügter Block',
+                'content' => '<p>Blockinhalt</p>',
+            ]);
+            unset($data['Blocks']['block-1']);
+            return $data;
+        });
+
+        $this->assertFlashMessage(__('The homepage has been changed successfully.'));
+        $blocks = $this->getTableLocator()->get('Blocks')->find()->all()->toList();
+        $this->assertCount(1, $blocks);
+        $this->assertNotEquals(1, $blocks[0]->id);
+        $this->assertSame('Hinzugefügter Block', $blocks[0]->heading);
+    }
 }
