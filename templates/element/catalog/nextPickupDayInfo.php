@@ -21,7 +21,7 @@ use Cake\Core\Configure;
 use Cake\ORM\TableRegistry;
 
 /**
- * the regular pickup day is shown once above the product list,
+ * the pickup day for orders placed now is shown once above the product list (it changes as soon as the order deadline is over),
  * product cards only show a pickup day if it differs (see catalog/product)
  */
 if (Configure::read('appDb.FCS_CUSTOMER_CAN_SELECT_PICKUP_DAY')
@@ -50,6 +50,6 @@ if ($productsTable->deliveryBreakGlobalEnabled(Configure::read('appDb.FCS_NO_DEL
 
 echo '<p class="pc-next-pickup-day">';
     echo '<i class="fas fa-fw fa-calendar-day"></i> ';
-    echo __('Next pickup day: {0}', ['<b>' . $nextPickupDay . '</b>']);
+    echo __('Pickup day for new orders: {0}', ['<b>' . $nextPickupDay . '</b>']);
     echo '<span> · ' . __('applies to all products without their own date') . '</span>';
 echo '</p>';

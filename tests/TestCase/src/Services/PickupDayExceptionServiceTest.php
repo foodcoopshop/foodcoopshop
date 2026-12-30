@@ -100,6 +100,20 @@ class PickupDayExceptionServiceTest extends AppCakeTestCase
         $this->assertEquals('2026-12-20', $deliveryRhythmService->getLastOrderDay('2026-12-24', 'week', MyTimeHelper::MONDAY, null));
     }
 
+    public function testPickupDayForNewOrdersAfterOrderDeadlineOfException(): void
+    {
+        $this->changeConfiguration(PickupDayExceptionService::CONFIGURATION_NAME, (string) json_encode([
+            ['original_pickup_day' => '2027-01-01', 'pickup_day' => '2026-12-30', 'order_possible_until' => '2026-12-28'],
+        ]));
+        $deliveryRhythmService = new DeliveryRhythmService();
+        $this->assertEquals('2026-12-30', date('Y-m-d', $deliveryRhythmService->getDeliveryDayWithPickupDayExceptions((int) strtotime('2026-12-28'))));
+        // the moved pickup day is still to come, but new orders are assigned to the following one
+        $this->assertEquals('2027-01-08', date('Y-m-d', $deliveryRhythmService->getDeliveryDayWithPickupDayExceptions((int) strtotime('2026-12-29'))));
+        $this->loginAsCustomer();
+        $this->get($this->Slug->getManufacturerDetail(5, 'Demo Gemüse-Hersteller'));
+        $this->assertResponseContains('Abholtag für neue Bestellungen: <b>');
+    }
+
     public function testGetPickupDaysForSendingOrderLists(): void
     {
         $this->prepareChristmasExceptions();
